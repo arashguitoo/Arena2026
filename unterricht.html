@@ -216,22 +216,22 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="unterricht/schlange.js?v=20261127d"></script>
-<script src="unterricht/wdh1.js?v=20261127d"></script>
-<script src="unterricht/duell.js?v=20261127d"></script>
-<script src="unterricht/wdh2.js?v=20261127d"></script>
-<script src="unterricht/ketten.js?v=20261127d"></script>
-<script src="unterricht/spiele.js?v=20261127d"></script>
-<script src="unterricht/spiele2.js?v=20261127d"></script>
-<script src="unterricht/auto30.js?v=20261127d"></script>
-<script src="namecheck.js?v=1"></script>
-<script src="hilfe.js?v=20261127d"></script>
-<script src="challenge/w1.js?v=20261127d"></script>
-<script src="unterricht/freitag.js?v=20261127d"></script>
-<script src="unterricht/freitag2.js?v=20261127d"></script>
-<script src="unterricht/tag5.js?v=20261127d"></script>
-<script src="nachzuegler.js?v=20261127d"></script>
-<script src="lernwelt.js?v=20261127d"></script>
+<script src="unterricht/schlange.js?v=20261130a"></script>
+<script src="unterricht/wdh1.js?v=20261130a"></script>
+<script src="unterricht/duell.js?v=20261130a"></script>
+<script src="unterricht/wdh2.js?v=20261130a"></script>
+<script src="unterricht/ketten.js?v=20261130a"></script>
+<script src="unterricht/spiele.js?v=20261130a"></script>
+<script src="unterricht/spiele2.js?v=20261130a"></script>
+<script src="unterricht/auto30.js?v=20261130a"></script>
+<script src="namecheck.js?v=2"></script>
+<script src="hilfe.js?v=20261130a"></script>
+<script src="challenge/w1.js?v=20261130a"></script>
+<script src="unterricht/freitag.js?v=20261130a"></script>
+<script src="unterricht/freitag2.js?v=20261130a"></script>
+<script src="unterricht/tag5.js?v=20261130a"></script>
+<script src="nachzuegler.js?v=20261130a"></script>
+<script src="lernwelt.js?v=20261130a"></script>
 <script>
 /* =========================================================
    LIVE-UNTERRICHT – Lehrtafel + Aufgaben freigeben (wie der Persisch-Live-Unterricht)
@@ -751,7 +751,9 @@ function leitung(){
   }
   function piep(){ try{ const c=new (window.AudioContext||window.webkitAudioContext)(); [0,0.35].forEach(t=>{ const o=c.createOscillator(), g=c.createGain(); o.frequency.value=660; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.25,c.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.3); o.start(c.currentTime+t); o.stop(c.currentTime+t+.3); }); }catch(e){} }
   const inf=()=>S.info||{};
-  const spieler=()=>Object.entries(S.spieler||{}).filter(([,x])=>x&&x.name).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
+  /* Nur wer in der Klassenliste steht (gelöschte Personen erscheinen nicht mehr). Demo-Personen bleiben. */
+  let KLASSE=null; try{ db.ref(`jugendliga/${KURS}/public/names`).on("value", s=>{ KLASSE=s.val()||{}; }); }catch(e){}
+  const spieler=()=>Object.entries(S.spieler||{}).filter(([p,x])=>x&&x.name&&(!KLASSE||KLASSE[p])).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
   const online=()=>spieler().filter(([,x])=>x.online!==false);
   const nm=p=>esc(((S.spieler||{})[p]||{}).name||"?");
   const aktA=()=>{ const au=inf().auf; return au&&au.id?aufgabe(au.id):null; };

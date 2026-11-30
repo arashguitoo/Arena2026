@@ -51,7 +51,7 @@ table.t th,table.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-a
 <script>window.UNTERRICHT_PLAENE = window.UNTERRICHT_PLAENE || {};</script>
 <script src="unterricht/auto30.js"></script>
 <script src="unterricht/freitag-team.js"></script>
-<script src="namecheck.js?v=1"></script>
+<script src="namecheck.js?v=2"></script>
 <script src="hilfe.js"></script>
 <script>
 /* =========================================================
@@ -120,15 +120,15 @@ function lernende(){
     const sp=(await R("sp").once("value")).val()||{};
     const ids=Object.keys(namen).sort((a,b)=>String(namen[a]).localeCompare(namen[b]));
     app.innerHTML=`<div class="wrap"><div class="card" style="margin-top:4vh"><h2>🎮 Team-Spiel</h2><p class="muted">Tippe auf deinen Namen. Du spielst allein am Handy – deine Punkte zählen für dein Team!</p>${hinweis?`<p style="color:var(--bad);font-weight:700">${esc(hinweis)}</p>`:""}
-      <div class="namen">${ids.map(p=>`<button data-p="${p}" ${sp[p]?"disabled":""}>${esc(namen[p])}</button>`).join("")}</div>
+      <div class="namen">${ids.map(p=>`<button data-p="${p}">${esc(namen[p])}</button>`).join("")}</div>
       <p class="small muted" style="margin-top:12px">Durchgestrichen = spielt schon. Dein Name fehlt? Sag es der Lehrkraft.</p></div></div>`;
-    $$("[data-p]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.p; const sp2=(await R("sp").once("value")).val()||{}; if(sp2[p]) return namenWahl("Dieser Name spielt schon.");
+    $$("[data-p]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.p; const sp2=(await R("sp").once("value")).val()||{}; if(sp2[p]){ me={pid:p, name:namen[p]}; try{ localStorage.setItem(MEKEY, JSON.stringify(me)); }catch(e){} return los(); }
       const z={}; TEAMS.forEach(t=>z[t.k]=0); Object.values(sp2).forEach(x=>{ if(x&&z[x.team]!==undefined) z[x.team]++; });
       const min=Math.min(...Object.values(z)); const frei=TEAMS.filter(t=>z[t.k]===min); const team=frei[Math.floor(Math.random()*frei.length)].k;
       me={pid:p, name:namen[p]}; try{ localStorage.setItem(MEKEY, JSON.stringify(me)); }catch(e){}
       await R(`sp/${p}`).set({name:namen[p], team, ts:firebase.database.ServerValue.TIMESTAMP}); los(); }); }
 
-  function los(){ if(window.HILFE&&me) HILFE.laden(db, KURS, me.pid); app.innerHTML=`<div class="wrap"><div class="card">Einen Moment …</div></div>`; setTimeout(()=>{ if(!gestartet) starte(); }, 400);
+  function los(){ if(window.HILFE&&me) HILFE.laden(db, KURS, me.pid); if(!gestartet) app.innerHTML=`<div class="wrap"><div class="card">Einen Moment …</div></div>`; setTimeout(()=>{ if(!gestartet) starte(); }, 400);
     setTimeout(()=>{ if(!gestartet && me && !SP[me.pid]){ try{ localStorage.removeItem(MEKEY); }catch(e){} me=null; namenWahl(); } }, 4000); }
 
   function starte(){ if(gestartet||!me) return; if(!SP[me.pid]){ return; } gestartet=true;
