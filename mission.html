@@ -71,23 +71,40 @@ table.t th,table.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-a
 .thema{border-radius:12px;padding:8px 10px;background:var(--soft);border:1px solid var(--line)} .thema .bal{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0} .thema .bal i{display:block;height:100%}
 .text-k{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff} .text-k.ok{border-color:var(--ok);background:var(--ok-2)} .text-k.nein{opacity:.5}
 .text-k textarea{width:100%;min-height:80px;font-size:16px;border-radius:8px;border:2px solid var(--pri);padding:6px}
-/* Zeitung */
-.zeitung{background:#FFFDF7;color:#111;font-family:"Source Serif 4",Georgia,serif;max-width:1000px;margin:0 auto;padding:28px 34px;box-shadow:var(--schatten)}
-.zeitung .titel{text-align:center;border-bottom:4px double #111;padding-bottom:8px;margin-bottom:6px}
-.zeitung .titel h1{font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:52px;margin:0}
-.zeitung .unter{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid #111;padding:4px 0 6px;margin-bottom:14px}
-.zeitung .spalten{column-count:3;column-gap:26px;column-rule:1px solid #ccc}
-.zeitung .ressort{break-inside:avoid-column;margin-bottom:16px} .zeitung .ressort h2{font-family:"Source Serif 4",Georgia,serif;font-size:22px;border-bottom:2px solid #111;margin-bottom:6px}
-.zeitung .beitrag{break-inside:avoid;margin-bottom:10px;font-size:16px;line-height:1.45} .zeitung .beitrag i{display:block;font-size:13px;color:#555;margin-top:2px}
-@media (max-width:800px){ .zeitung .spalten{column-count:1} .zeitung .titel h1{font-size:34px} }
-@media print{ body{background:#fff} .nodruck{display:none!important} .zeitung{box-shadow:none;padding:0} }
+/* Zeitung: A4-Seiten (Bildschirm = Vorschau, Drucken = PDF) */
+.foto-vorschau{max-width:100%;max-height:260px;border-radius:12px;display:block;margin:8px auto}
+.mini{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:6px 0;display:block}
+.zeitung{color:#111;font-family:"Source Serif 4",Georgia,serif}
+.seite{background:#FFFDF7;width:210mm;max-width:100%;min-height:297mm;margin:0 auto 18px;padding:14mm 14mm 12mm;box-shadow:0 4px 24px rgba(0,0,0,.18);position:relative}
+.kopfz{display:flex;justify-content:space-between;font-size:11pt;border-bottom:1.5px solid #111;padding-bottom:3px;margin-bottom:10px;font-family:"Outfit",sans-serif;font-weight:700}
+.masthead{text-align:center;border-top:6px double #111;border-bottom:6px double #111;padding:6px 0 4px;margin-bottom:4px}
+.masthead h1{font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:46pt;letter-spacing:-.5px;margin:0;line-height:1.05}
+.masthead .slogan{font-style:italic;font-size:12pt}
+.unterz{display:flex;justify-content:space-between;font-size:10.5pt;border-bottom:1px solid #111;padding:3px 0 5px;margin-bottom:12px;font-family:"Outfit",sans-serif}
+.aufmacher h2{font-family:"Source Serif 4",Georgia,serif;font-size:28pt;line-height:1.1;margin:4px 0 8px}
+.aufmacher img{width:100%;max-height:115mm;object-fit:cover;display:block;border:1px solid #111}
+.bu{font-size:9.5pt;font-style:italic;color:#444;margin:3px 0 10px}
+.vorwort{font-size:12.5pt;line-height:1.5;column-count:2;column-gap:8mm} .vorwort::first-letter{font-size:34pt;float:left;line-height:.9;margin:4px 6px 0 0;font-weight:900}
+.inhalt{border:2px solid #111;padding:8px 12px;margin-top:12px;font-family:"Outfit",sans-serif;font-size:11pt} .inhalt b{font-size:12pt} .inhalt div{display:flex;justify-content:space-between;border-bottom:1px dotted #999;padding:2px 0}
+.ressort-titel{font-family:"Source Serif 4",Georgia,serif;font-size:30pt;font-weight:900;border-bottom:3px solid #111;margin:0 0 10px;line-height:1.1}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm} .zwei>div+div{border-left:1px solid #bbb;padding-left:8mm;margin-left:-4mm}
+.beitrag{break-inside:avoid;margin-bottom:12px;font-size:12pt;line-height:1.45;white-space:pre-line}
+.beitrag img{width:100%;height:58mm;object-fit:cover;display:block;border:1px solid #111;margin-bottom:4px}
+.beitrag .von{display:block;font-size:10pt;font-style:italic;color:#555;margin-top:2px;white-space:normal}
+.lkfoto{break-inside:avoid;margin-bottom:12px} .lkfoto img{width:100%;height:58mm;object-fit:cover;display:block;border:1px solid #111}
+.impressum{border-top:1.5px solid #111;margin-top:14px;padding-top:6px;font-size:9.5pt;font-family:"Outfit",sans-serif;break-inside:avoid}
+.seitenzahl{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:9.5pt;font-family:"Outfit",sans-serif}
+@media screen and (max-width:800px){ .seite{padding:16px;min-height:auto} .masthead h1{font-size:30px} .vorwort{column-count:1} .zwei{grid-template-columns:1fr} .zwei>div+div{border:0;padding:0;margin:0} }
+@media print{ @page{size:A4;margin:0} body{background:#fff!important} .nodruck{display:none!important} .breit{padding:0!important;max-width:none!important}
+  .seite{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:0;overflow:hidden;break-after:page} .seite:last-child{break-after:auto}
+  .vorwort{column-count:2!important} .zwei{grid-template-columns:1fr 1fr!important} }
 </style>
 </head>
 <body>
 <div id="app"><div class="wrap"><div class="card">Einen Moment …</div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="mission/ploen1.js?v=1"></script>
+<script src="mission/ploen1.js?v=2"></script>
 <script src="namecheck.js?v=2"></script>
 <script src="hilfe.js?v=2"></script>
 <script>
@@ -116,6 +133,10 @@ const norm=s=>String(s||"").toLowerCase().replace(/[.,!?;:"„“]/g,"").replace
 const woerter=s=>String(s||"").trim().split(/\s+/).filter(w=>/[a-zäöüß]/i.test(w)).length;
 const ST=M?M.stationen:[]; const STI=Object.fromEntries(ST.map(s=>[s.id,s]));
 const NCHK=M?M.check.length:0;
+/* Foto verkleinern (max. 1000 px, JPEG ≤ ca. 300 KB) */
+function bildLesen(file, max){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>{ const img=new Image(); img.onload=()=>{ const m=max||1000; let w=img.width, h=img.height; const f=Math.min(1, m/Math.max(w,h)); w=Math.round(w*f); h=Math.round(h*f);
+  const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); let q=.82, d=c.toDataURL("image/jpeg",q); while(d.length>400000&&q>.35){ q-=.1; d=c.toDataURL("image/jpeg",q); } res(d); }; img.onerror=rej; img.src=fr.result; }; fr.onerror=rej; fr.readAsDataURL(file); }); }
+const FOTO_HINWEIS="Fotos von Sachen, Orten, Essen, Tieren … Keine anderen Personen ohne Erlaubnis! Die Lehrkraft prüft jedes Foto.";
 
 /* ---------- gemeinsame Daten & Auswertung ---------- */
 let SP={}, CHK={}, STD={}, TXT={}, TR={};
@@ -235,7 +256,7 @@ function lernende(){
     const s=STI[sid];
     if(!z||fertigSt(me.pid,sid)) z={ phase: fertigSt(me.pid,sid)?"fertig":"story", queue:s.aufgaben.map((_,k)=>k), fb:null, gelegt:[], entwurf:"" };
     sicht={art:"station", sid, z}; male(); window.scrollTo(0,0); }
-  function merk(){ try{ localStorage.setItem(LS(sicht.sid), JSON.stringify(sicht.z)); }catch(e){} }
+  function merk(){ try{ const z=Object.assign({}, sicht.z, {bild:null}); localStorage.setItem(LS(sicht.sid), JSON.stringify(z)); }catch(e){} }
   function station(){ const s=STI[sicht.sid]; const z=sicht.z; const A=(((STD[me.pid]||{})[s.id]||{}).a)||{};
     const zur=`<button class="btn ghost klein" id="zurueck">◀ Karte</button>`;
     const textBox=s.text?`<details class="zettel" ${z.phase==="story"||z.textAuf||(z.phase==="aufgabe"&&!(s.aufgaben[z.fb?z.fb.k:z.queue[0]]||{}).th)?"open":""} id="zt"><summary>${esc(s.text.kopf)}</summary><div style="margin-top:6px">${esc(s.text.inhalt)}</div></details>`:"";
@@ -261,12 +282,17 @@ function lernende(){
         <div class="zettel" style="margin-bottom:10px"><b>Hilfe-Sätze</b>${esc(w.muster)}</div>
         <textarea class="schreib" id="txt" placeholder="Schreib hier …" spellcheck="false" autocomplete="off">${esc(z.entwurf)}</textarea>
         <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="small ${n>=w.min?"":"muted"}" id="wz">${n} Wörter ${n>=w.min?"✅":`(mindestens ${w.min})`}</span></div>
+        <div style="margin-top:12px;border-top:1px dashed var(--line);padding-top:10px">${z.bild?`<img class="foto-vorschau" src="${z.bild}" alt="">`:""}
+          <label class="btn ghost wide">📷 ${z.bild?"Anderes Foto wählen":"Foto für die Zeitung (freiwillig)"}<input type="file" accept="image/*" id="foto" style="display:none"></label>
+          ${z.bild?`<button class="btn ghost klein" id="fotoWeg" style="margin-top:6px">✕ Foto entfernen</button>`:""}<p class="small muted" style="margin:6px 0 0">${FOTO_HINWEIS}</p></div>
         <button class="btn wide gruen" id="abgeben" style="margin-top:10px;min-height:54px" ${n>=w.min?"":"disabled"}>📨 Abgeben & Buchstaben holen</button>
         <p class="small muted">Die Lehrkraft liest deinen Text. Die besten Texte kommen in die Zeitung – mit deinem Namen!</p></div>`;
     } else {
       const tx=(TXT[me.pid]||{})[s.id]||{};
       h+=`<div class="story mitte"><div style="font-size:18px">Station geschafft! Dein Buchstabe für das Team:</div><div style="font-family:var(--head);font-weight:900;font-size:90px;color:var(--gold);line-height:1.1">${esc(s.buchstabe)}</div><div class="small" style="opacity:.8">Er liegt jetzt im Tresor – gemischt mit den anderen.</div></div>
-        <div class="card"><b>📰 Dein Text:</b><div style="white-space:pre-line;margin-top:4px">${esc(tx.k||tx.t||"")}</div>${tx.ok===true?`<div class="melde ok">📰 Kommt in die Zeitung!</div>`:tx.k?`<div class="small muted">✎ Die Lehrkraft hat deinen Text verbessert.</div>`:""}</div>
+        <div class="card"><b>📰 Dein Text:</b><div style="white-space:pre-line;margin-top:4px">${esc(tx.k||tx.t||"")}</div>${tx.ok===true?`<div class="melde ok">📰 Kommt in die Zeitung!</div>`:tx.k?`<div class="small muted">✎ Die Lehrkraft hat deinen Text verbessert.</div>`:""}
+          <div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px">${tx.hatBild?`<b>📷 Dein Foto:</b> ${tx.bildOk===true?"✅ kommt in die Zeitung!":tx.bildOk===false?"kommt leider nicht in die Zeitung.":"wird von der Lehrkraft geprüft …"}`:""}
+          <label class="btn ghost wide" style="margin-top:6px">📷 ${tx.hatBild?"Anderes Foto schicken":"Foto nachreichen (freiwillig)"}<input type="file" accept="image/*" id="foto2" style="display:none"></label><p class="small muted" style="margin:6px 0 0">${FOTO_HINWEIS}</p></div></div>
         <button class="btn wide" id="zurueck2" style="min-height:56px;font-size:20px">◀ Zur Karte – nächste Station!</button>`;
     }
     h+=`</div>`; app.innerHTML=h; bindeSt(); if(window.HILFE) HILFE.binden(app); }
@@ -289,8 +315,13 @@ function lernende(){
       if(!z.queue.length) z.phase="schreiben"; merk(); male(); window.scrollTo(0,0); };
     const tx=$("#txt"); if(tx){ tx.oninput=()=>{ z.entwurf=tx.value; merk(); const n=woerter(tx.value); const w=s.schreiben;
       $("#wz").textContent=`${n} Wörter ${n>=w.min?"✅":`(mindestens ${w.min})`}`; $("#wz").className="small "+(n>=w.min?"":"muted"); $("#abgeben").disabled=n<w.min; }; }
+    const fo=$("#foto"); if(fo) fo.onchange=async()=>{ const f=fo.files[0]; if(!f) return; try{ z.bild=await bildLesen(f); }catch(e){ alert("Dieses Foto geht leider nicht."); } male(); };
+    const fw=$("#fotoWeg"); if(fw) fw.onclick=()=>{ z.bild=null; male(); };
+    const f2=$("#foto2"); if(f2) f2.onchange=async()=>{ const f=f2.files[0]; if(!f) return; let d=null; try{ d=await bildLesen(f); }catch(e){ return alert("Dieses Foto geht leider nicht."); }
+      await R(`bild/${me.pid}/${s.id}`).set({d, ts:firebase.database.ServerValue.TIMESTAMP}); await R(`txt/${me.pid}/${s.id}`).update({hatBild:true, bildOk:null}); alert("📷 Danke! Die Lehrkraft schaut sich dein Foto an."); };
     const ab=$("#abgeben"); if(ab) ab.onclick=async()=>{ ab.disabled=true; const t=z.entwurf.trim().slice(0,1200);
-      await R(`txt/${me.pid}/${s.id}`).set({t, ts:firebase.database.ServerValue.TIMESTAMP});
+      if(z.bild){ await R(`bild/${me.pid}/${s.id}`).set({d:z.bild, ts:firebase.database.ServerValue.TIMESTAMP}); }
+      await R(`txt/${me.pid}/${s.id}`).set(Object.assign({t, ts:firebase.database.ServerValue.TIMESTAMP}, z.bild?{hatBild:true}:{})); z.bild=null;
       await R(`st/${me.pid}/${s.id}/done`).set(firebase.database.ServerValue.TIMESTAMP);
       z.phase="fertig"; merk(); male(); window.scrollTo(0,0); }; }
 }
@@ -304,6 +335,7 @@ function leitung(){
   const neu=()=>{ if(edit) return; male(); };
   R("sp").on("value",s=>{ SP=s.val()||{}; neu(); }); R("chk").on("value",s=>{ CHK=s.val()||{}; neu(); });
   R("st").on("value",s=>{ STD=s.val()||{}; neu(); }); R("txt").on("value",s=>{ TXT=s.val()||{}; neu(); }); R("tr").on("value",s=>{ TR=s.val()||{}; neu(); });
+  let BILD={}, LK={}; R("bild").on("value",s=>{ BILD=s.val()||{}; neu(); }); R("lk").on("value",s=>{ LK=s.val()||{}; neu(); });
   const LINK=location.host+location.pathname+(MKEY!=="ploen1"?"?m="+MKEY:"");
   function male(){ const y=window.scrollY;
     let h=`<div class="breit"><div class="reiter nodruck">${[["karte","🗺️ Beamer: Teams"],["klasse","👥 Klasse & Lernstand"],["zeitung","📰 Zeitung"]].map(([k,n])=>`<button class="${reiter===k?"an":""}" data-r="${k}">${n}</button>`).join("")}
@@ -340,20 +372,61 @@ function leitung(){
       <div class="card nodruck"><button class="btn rot" id="reset">🗑 Neue Mission (alle Daten von heute löschen)</button></div>`;
     return h; }
 
-  function zeitung(){ const texte=[]; Object.entries(TXT).forEach(([p,o])=>Object.entries(o||{}).forEach(([sid,x])=>{ if(x&&STI[sid]) texte.push({p,sid,x,name:(SP[p]||{}).name||"?"}); }));
-    const frei=texte.filter(z=>z.x.ok===true);
-    let h=`<div class="card nodruck"><h2>📰 Redaktion</h2><p class="muted small">Lies die Texte. <b>✓ Zeitung</b> = kommt in die Zeitung. <b>✎</b> = verbessern (die Person sieht die Korrektur). Unten siehst du die Zeitung – zum Zeigen am Beamer oder zum Drucken.</p>
-      <button class="btn" id="druck">🖨️ Zeitung drucken</button> <span class="small muted">${frei.length} von ${texte.length} Texten in der Zeitung</span></div>`;
+  /* ---------- Redaktion & Zeitung ---------- */
+  const alleTexte=()=>{ const t=[]; Object.entries(TXT).forEach(([p,o])=>Object.entries(o||{}).forEach(([sid,x])=>{ if(x&&STI[sid]) t.push({p,sid,x,name:(SP[p]||{}).name||"?"}); })); return t; };
+  const bildVon=(p,sid)=>(((BILD[p]||{})[sid])||{}).d||null;
+  const lkBilder=sid=>Object.entries(((LK.bilder||{})[sid])||{}).filter(([,b])=>b&&b.d).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0));
+  function zeitung(){ const texte=alleTexte(); const frei=texte.filter(z=>z.x.ok===true);
+    const fotosOffen=texte.filter(z=>z.x.hatBild&&bildVon(z.p,z.sid)&&z.x.bildOk==null).length;
+    let h=`<div class="card nodruck"><h2>📰 Redaktion</h2><p class="muted small" style="margin-top:0">Texte: <b>✓ Zeitung</b> / <b>✎ verbessern</b> / <b>✗</b>. Fotos der Kids: <b>✓ Foto drucken</b> oder <b>✗</b> – nichts kommt ohne dich in die Zeitung. Eigene Fotos fügst du pro Ressort hinzu. Unten siehst du die Zeitung Seite für Seite.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button class="btn" id="druck">📄 Zeitung als PDF speichern</button><span class="small muted">${frei.length} von ${texte.length} Texten frei · ${fotosOffen?`<b style="color:var(--bad)">${fotosOffen} Fotos warten auf dich</b>`:"alle Fotos geprüft"}</span></div>
+      <p class="small muted" style="margin:8px 0 0">PDF: Im Druckfenster als Ziel <b>„Als PDF speichern“</b> wählen, Papier A4, Ränder „Keine“, Hintergrundgrafiken an. · Zeitung von einem anderen Tag: an den Link <code>&runde=JJJJMMTT</code> hängen.</p></div>
+      <div class="card nodruck"><h3>🖋️ Titelseite</h3><label class="small"><b>Vorwort der Redaktion</b> (erscheint auf Seite 1)</label>
+        <textarea id="vorwort" maxlength="900" style="width:100%;min-height:80px;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px;margin:4px 0" placeholder="z. B. Liebe Leserinnen und Leser, …">${esc(LK.vorwort||"")}</textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="small">Ausgabe Nr. <input id="nr" value="${esc(LK.nr||"1")}" style="width:60px;border:2px solid var(--line);border-radius:8px;padding:4px"></label><button class="btn gruen klein" id="tsave">💾 Speichern</button></div></div>`;
     h+=`<div class="nodruck" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px">${ST.map(s=>{ const L=texte.filter(z=>z.sid===s.id).sort((a,b)=>(a.x.ts||0)-(b.x.ts||0));
-      return `<div class="card"><h3>${esc(s.schreiben.ressort)} <span class="small muted">(${s.e} ${esc(s.titel)})</span></h3>${L.map(z=>{ const key=z.p+"/"+z.sid; const ed=edit===key;
+      return `<div class="card"><h3>${esc(s.schreiben.ressort)} <span class="small muted">(${s.e} ${esc(s.titel)})</span></h3>${L.map(z=>{ const key=z.p+"/"+z.sid; const ed=edit===key; const bd=bildVon(z.p,z.sid);
         return `<div class="text-k ${z.x.ok===true?"ok":z.x.ok===false?"nein":""}"><b>${esc(z.name)}</b>${z.x.k?` <span class="tag gold">verbessert</span>`:""}
           ${ed?`<textarea id="edt">${esc(z.x.k||z.x.t)}</textarea><div style="margin-top:6px"><button class="btn gruen klein" data-save="${key}">💾 Speichern & in die Zeitung</button> <button class="btn ghost klein" data-abbr="1">Abbrechen</button></div>`
             :`<div style="white-space:pre-line;margin:4px 0">${esc(z.x.k||z.x.t)}</div>${z.x.k?`<div class="small muted" style="white-space:pre-line">Original: ${esc(z.x.t)}</div>`:""}
-            <div style="margin-top:6px"><button class="btn gruen klein" data-ok="${key}">✓ Zeitung</button> <button class="btn ghost klein" data-edit="${key}">✎ verbessern</button> <button class="btn ghost klein" data-nein="${key}">✗ nicht drucken</button></div>`}</div>`; }).join("")||'<p class="small muted">Noch keine Texte.</p>'}</div>`; }).join("")}</div>`;
-    const heute=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-    h+=`<div class="zeitung" style="margin-top:16px"><div class="titel"><h1>${esc(M.zeitung)}</h1></div><div class="unter"><span>${esc(heute)}</span><span>Von uns – für alle in Plön</span><span>Ausgabe Nr. 1</span></div>
-      <div class="spalten">${ST.map(s=>{ const L=frei.filter(z=>z.sid===s.id); if(!L.length) return ""; return `<div class="ressort"><h2>${esc(s.schreiben.ressort)}</h2>${L.map(z=>`<div class="beitrag">${esc(z.x.k||z.x.t)}<i>– ${esc(z.name)}</i></div>`).join("")}</div>`; }).join("")||'<p>Noch keine Texte freigegeben.</p>'}</div></div>`;
+            <div style="margin-top:6px"><button class="btn gruen klein" data-ok="${key}">✓ Zeitung</button> <button class="btn ghost klein" data-edit="${key}">✎ verbessern</button> <button class="btn ghost klein" data-nein="${key}">✗ nicht drucken</button></div>`}
+          ${bd?`<div style="margin-top:8px;padding:6px;border-radius:10px;background:${z.x.bildOk===true?"var(--ok-2)":z.x.bildOk===false?"var(--bad-2)":"var(--gold-2)"}"><img class="mini" src="${bd}" alt=""><b class="small">📷 ${z.x.bildOk===true?"Foto kommt in die Zeitung":z.x.bildOk===false?"Foto wird nicht gedruckt":"Foto wartet auf deine Prüfung"}</b><br>
+            <button class="btn gruen klein" data-bok="${key}">✓ Foto drucken</button> <button class="btn ghost klein" data-bnein="${key}">✗ Foto nicht drucken</button></div>`:""}</div>`; }).join("")||'<p class="small muted">Noch keine Texte.</p>'}
+        <div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:8px">${lkBilder(s.id).map(([id,b])=>`<div class="text-k"><img class="mini" src="${b.d}" alt=""><span class="small">${esc(b.cap||"")}</span> <button class="btn ghost klein" data-lkweg="${s.id}/${id}">✕ entfernen</button></div>`).join("")}
+          <label class="btn ghost klein">📷 Eigenes Foto für dieses Ressort<input type="file" accept="image/*" data-lkfoto="${s.id}" style="display:none"></label></div></div>`; }).join("")}</div>`;
+    h+=`<h2 class="nodruck" style="margin:22px 0 10px">👀 Vorschau – so sieht das PDF aus</h2>`+zeitungHtml(frei);
     return h; }
+
+  function zeitungHtml(frei){ const heute=new Date(TAG.slice(0,4), Number(TAG.slice(4,6))-1, Number(TAG.slice(6,8))).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    const nr=LK.nr||"1"; const mitBild=z=>z.x.bildOk===true&&bildVon(z.p,z.sid);
+    const ressorts=ST.filter(s=>frei.some(z=>z.sid===s.id)||lkBilder(s.id).length);
+    const cover=(()=>{ for(const s of ST){ const l=lkBilder(s.id); if(l.length) return {d:l[0][1].d, cap:l[0][1].cap||""}; } const z=frei.find(mitBild); return z?{d:bildVon(z.p,z.sid), cap:`Foto: ${z.name}`}:null; })();
+    const autoren=[...new Set(frei.map(z=>z.name))].sort((a,b)=>a.localeCompare(b));
+    const vorwort=LK.vorwort||`Liebe Leserinnen und Leser, in dieser Ausgabe erzählen wir von einem ganz normalen Tag in Plön – vom Wecker am Morgen bis zur Nachricht am Abend. Wir haben geschrieben, fotografiert und viel Deutsch gelernt. Viel Spaß beim Lesen!`;
+    const kopfz=(r,n)=>`<div class="kopfz"><span>${esc(M.zeitung)}</span><span>${esc(r)}</span><span>${esc(heute)}</span></div>`;
+    /* Seiten selbst aufteilen (2 Spalten, Höhen in mm geschätzt) – so stimmen Seitenzahlen und Inhaltsverzeichnis, auch bei vielen Texten */
+    const zeilen=t=>String(t||"").split("\n").reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/42)),0);
+    const SPALTE=228, ERSTE=208;
+    const seitenVon=s=>{ const L=frei.filter(z=>z.sid===s.id).sort((a,b)=>(mitBild(b)?1:0)-(mitBild(a)?1:0));
+      const teile=[...lkBilder(s.id).map(([,b])=>({h:68, html:`<div class="lkfoto"><img src="${b.d}" alt=""><div class="bu">${esc(b.cap||"")}</div></div>`})),
+        ...L.map(z=>{ const t=z.x.k||z.x.t; return {h:zeilen(t)*6.3+10+(mitBild(z)?63:0), html:`<div class="beitrag">${mitBild(z)?`<img src="${bildVon(z.p,z.sid)}" alt="">`:""}${esc(t)}<span class="von">– ${esc(z.name)}</span></div>`}; })];
+      const seiten=[]; let sp=[[]], rest=ERSTE;
+      teile.forEach(x=>{ if(x.h>rest && sp[sp.length-1].length){ if(sp.length===2){ seiten.push(sp); sp=[[]]; rest=SPALTE; } else { sp.push([]); rest=seiten.length?SPALTE:ERSTE; } }
+        sp[sp.length-1].push(x.html); rest-=x.h; });
+      seiten.push(sp); return seiten; };
+    let n=1; const inhalt=ressorts.map(s=>{ const seiten=seitenVon(s); const r={s, seite:n+1, seiten}; n+=seiten.length; return r; });
+    let h=`<div class="zeitung"><section class="seite"><div class="masthead"><h1>${esc(M.zeitung)}</h1><div class="slogan">Von uns – für alle in Plön</div></div>
+      <div class="unterz"><span>${esc(heute)}</span><span>Ausgabe Nr. ${esc(nr)}</span><span>Preis: unbezahlbar</span></div>
+      <div class="aufmacher"><h2>Ein Tag in Plön – erzählt von uns</h2>${cover?`<img src="${cover.d}" alt=""><div class="bu">${esc(cover.cap)}</div>`:""}</div>
+      <div class="vorwort">${esc(vorwort)}</div>
+      ${inhalt.length?`<div class="inhalt"><b>In dieser Ausgabe</b>${inhalt.map(x=>`<div><span>${esc(x.s.schreiben.ressort)}</span><span>Seite ${x.seite}</span></div>`).join("")}</div>`:`<p class="nodruck muted">Noch keine Texte freigegeben.</p>`}
+      <div class="seitenzahl">Seite 1 von ${n}</div></section>`;
+    inhalt.forEach(({s, seite, seiten},i)=>{ seiten.forEach((sp,k)=>{ const nr2=seite+k; const letzte=i===inhalt.length-1&&k===seiten.length-1;
+      h+=`<section class="seite">${kopfz(s.schreiben.ressort+(k?" (Fortsetzung)":""), nr2)}${k?"":`<h2 class="ressort-titel">${esc(s.schreiben.ressort)}</h2>`}
+        <div class="zwei"><div>${(sp[0]||[]).join("")}</div><div>${(sp[1]||[]).join("")}</div></div>
+        ${letzte?`<div class="impressum"><b>Impressum</b> · ${esc(M.zeitung)}, Ausgabe Nr. ${esc(nr)} · Jugendintegrationskurs der AWO Plön · Redaktion: ${autoren.map(esc).join(", ")||"–"}</div>`:""}
+        <div class="seitenzahl">Seite ${nr2} von ${n}</div></section>`; }); });
+    return h+`</div>`; }
 
   function bind(){
     const setz=(key,obj)=>{ const [p,sid]=key.split("/"); R(`txt/${p}/${sid}`).update(obj); };
@@ -363,9 +436,16 @@ function leitung(){
     $$("[data-abbr]").forEach(b=>b.onclick=()=>{ edit=null; male(); });
     $$("[data-save]").forEach(b=>b.onclick=()=>{ const k=b.dataset.save; const v=$("#edt").value.trim(); edit=null; setz(k,{k:v, ok:true}); male(); });
     const dr=$("#druck"); if(dr) dr.onclick=()=>window.print();
+    $$("[data-bok]").forEach(b=>b.onclick=()=>setz(b.dataset.bok,{bildOk:true}));
+    $$("[data-bnein]").forEach(b=>b.onclick=()=>setz(b.dataset.bnein,{bildOk:false}));
+    $$("[data-lkfoto]").forEach(i=>i.onchange=async()=>{ const f=i.files[0]; if(!f) return; let d; try{ d=await bildLesen(f, 1400); }catch(e){ return alert("Dieses Foto geht leider nicht."); }
+      const cap=prompt("Bildunterschrift (optional):","")||""; R(`lk/bilder/${i.dataset.lkfoto}`).push({d, cap:cap.slice(0,140), ts:Date.now()}); });
+    $$("[data-lkweg]").forEach(b=>b.onclick=()=>{ if(confirm("Foto entfernen?")) R(`lk/bilder/${b.dataset.lkweg}`).remove(); });
+    const ts=$("#tsave"); if(ts){ ts.onmousedown=e=>e.preventDefault(); ts.onclick=async()=>{ await R("lk").update({vorwort:$("#vorwort").value.trim().slice(0,900)||null, nr:$("#nr").value.trim()||"1"}); edit=null; male(); }; }
+    const vw=$("#vorwort"); if(vw){ vw.onfocus=()=>{ edit="vorwort"; }; vw.onblur=()=>{ setTimeout(()=>{ if(edit==="vorwort") edit=null; },300); }; }
     $$("[data-team]").forEach(b=>b.onclick=()=>{ const p=b.dataset.team; const i=TEAMS.findIndex(t=>t.k===(SP[p]||{}).team); R(`sp/${p}/team`).set(TEAMS[(i+1)%TEAMS.length].k); });
     $$("[data-skip]").forEach(b=>b.onclick=()=>{ if(confirm(`${(SP[b.dataset.skip]||{}).name}: Check überspringen? (Dann gibt es keine Pflicht-Stationen.)`)) R(`chk/${b.dataset.skip}/skip`).set(true); });
-    $$("[data-abm]").forEach(b=>b.onclick=()=>{ const p=b.dataset.abm; if(confirm(`${(SP[p]||{}).name||"?"} abmelden? Alles von diesem Namen wird gelöscht, das Handy wählt den Namen neu.`)){ ["sp","chk","st","txt"].forEach(k=>R(`${k}/${p}`).remove()); } });
+    $$("[data-abm]").forEach(b=>b.onclick=()=>{ const p=b.dataset.abm; if(confirm(`${(SP[p]||{}).name||"?"} abmelden? Alles von diesem Namen wird gelöscht, das Handy wählt den Namen neu.`)){ ["sp","chk","st","txt","bild"].forEach(k=>R(`${k}/${p}`).remove()); } });
     const rs=$("#reset"); if(rs) rs.onclick=()=>{ if(confirm("Wirklich alles von heute löschen (Teams, Check, Stationen, Texte, Tresore)?")) R().remove(); }; }
 }
 if(!M) app.innerHTML=`<div class="wrap"><div class="card">Mission nicht gefunden.</div></div>`;
