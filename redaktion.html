@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2A44">
+<meta name="robots" content="noindex, nofollow">
+<title>Redaktion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Source+Serif+4:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#F4F1EA; --card:#fff; --ink:#1E2A44; --muted:#6B7280; --line:#E5E0D5; --soft:#FAF8F3; --nacht:#1E2A44; --pri:#2F6FDB; --pri-2:#E3EDFF; --ok:#14A37F; --ok-2:#E2F6EF; --bad:#E2483D; --bad-2:#FDE8E6; --gold:#F5B82E; --gold-2:#FFF7E0;
+  --head:"Outfit",system-ui,sans-serif; --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --schatten:0 1px 0 var(--line),0 8px 24px rgba(30,42,68,.06); }
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-user-select:none;user-select:none}
+button,textarea,input,select{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0 0 8px} .muted{color:var(--muted)} .small{font-size:14px} .mitte{text-align:center}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px 40px} .breit{max-width:1300px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--schatten);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--pri-2);color:var(--pri)} .btn.rot{background:var(--bad)} .btn.gruen{background:var(--ok)} .btn.wide{width:100%} .btn:disabled{opacity:.45;cursor:default}
+.btn.klein{min-height:34px;padding:4px 12px;font-size:14px;border-radius:9px}
+.kopf{position:sticky;top:0;z-index:10;background:var(--nacht);color:#fff}
+.kopf .in{max-width:640px;margin:0 auto;padding:8px 12px;display:flex;gap:10px;align-items:center;min-height:54px}
+.kopf b{font-family:var(--head);font-size:18px} .kopf .r{margin-left:auto;font-size:14px;opacity:.85}
+.namen{display:flex;flex-wrap:wrap;gap:8px} .namen button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
+.banner{background:linear-gradient(135deg,#1E2A44,#33476F);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.banner h2{font-family:"Source Serif 4",Georgia,serif;font-size:28px;margin:0}
+.auftr{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:16px;padding:12px;cursor:pointer;text-align:left;width:100%;margin-bottom:10px}
+.auftr .ic{font-size:36px;text-align:center} .auftr b{font-family:var(--head);font-size:18px} .auftr .st{font-size:13px;font-weight:800;text-align:right}
+.auftr.fertig{border-color:var(--ok);background:var(--ok-2)} .auftr.zu{opacity:.45;cursor:default} .auftr.neu{border-color:var(--gold)}
+.beispiel{background:var(--gold-2);border:2px dashed #F5D27A;border-radius:14px;padding:10px 12px;margin-bottom:12px;white-space:pre-line}
+.beispiel b{display:block;font-family:var(--head);margin-bottom:2px;white-space:normal}
+/* Satzbaukasten */
+.satz{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;font-size:20px;line-height:2.1}
+.satz.voll{border-color:var(--ok)}
+.slot{display:inline-block;min-width:70px;border:0;border-bottom:3px solid var(--pri);background:var(--pri-2);color:var(--pri);border-radius:8px 8px 0 0;padding:0 10px;font-weight:800;font-size:19px;cursor:pointer;line-height:1.6}
+.slot.leer{color:#93A7CF} .slot.an{background:var(--pri);color:#fff}
+.wahl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;line-height:1.3}
+.wahl button{border:2px solid var(--pri);background:#fff;color:var(--pri);border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;cursor:pointer}
+.wahl button.eigen{border-style:dashed;color:var(--muted);border-color:var(--muted)}
+.eigenfeld{display:flex;gap:6px;margin-top:6px} .eigenfeld input{flex:1;border:2px solid var(--pri);border-radius:10px;padding:8px;font-size:17px;-webkit-user-select:text;user-select:text}
+.hinweis{background:var(--bad-2);color:#9B2C22;border-radius:12px;padding:8px 12px;font-weight:700;margin:8px 0}
+textarea.frei{width:100%;min-height:70px;border:2px solid var(--line);border-radius:12px;padding:8px;font-size:17px;-webkit-user-select:text;user-select:text}
+.vorschau{background:#FFFDF7;border:1px solid #ddd;border-radius:6px;padding:14px;font-family:"Source Serif 4",Georgia,serif;font-size:18px;white-space:pre-line;margin:10px 0}
+.foto-v{max-width:100%;max-height:240px;border-radius:12px;display:block;margin:8px auto}
+.fragen{display:grid;gap:8px} .fragen button{border:3px solid var(--line);background:#fff;border-radius:14px;padding:10px 12px;text-align:left;font-weight:700;font-size:17px;cursor:pointer}
+.fragen button.an{border-color:var(--pri);background:var(--pri-2)}
+.opts{display:grid;gap:10px} .opt{border:3px solid var(--line);background:#fff;border-radius:14px;min-height:52px;padding:10px 14px;text-align:left;cursor:pointer;font-weight:700;font-size:18px}
+.bal{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;margin:4px 0;font-size:15px;font-weight:700}
+.bal .s{height:16px;background:var(--line);border-radius:8px;overflow:hidden} .bal .s i{display:block;height:100%;background:var(--pri)}
+/* Lehrkraft */
+.reiter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px} .reiter button{border:0;border-radius:999px;padding:10px 18px;font-weight:800;background:#fff;cursor:pointer;box-shadow:var(--schatten)} .reiter button.an{background:var(--nacht);color:#fff}
+table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:15px}
+table.t th,table.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} table.t th{background:var(--soft);font-size:12.5px;text-transform:uppercase}
+.tk{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff;white-space:pre-line} .tk.ok{border-color:var(--ok);background:var(--ok-2)} .tk.nein{opacity:.5}
+.tk textarea{width:100%;min-height:90px;border-radius:8px;border:2px solid var(--pri);padding:6px;font-size:15px}
+.mini{width:100%;max-height:200px;object-fit:cover;border-radius:10px;margin:6px 0;display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:12px}
+.beamer-bal .bal{grid-template-columns:260px 1fr 50px;font-size:clamp(18px,1.8vw,28px)} .beamer-bal .bal .s{height:30px;border-radius:15px}
+/* Zeitung: A4-Seiten */
+.zeitung{color:#111;font-family:"Source Serif 4",Georgia,serif}
+.seite{background:#FFFDF7;width:210mm;max-width:100%;min-height:297mm;margin:0 auto 18px;padding:14mm 14mm 12mm;box-shadow:0 4px 24px rgba(0,0,0,.18);position:relative}
+.kopfz{display:flex;justify-content:space-between;font-size:11pt;border-bottom:1.5px solid #111;padding-bottom:3px;margin-bottom:10px;font-family:"Outfit",sans-serif;font-weight:700}
+.masthead{text-align:center;border-top:6px double #111;border-bottom:6px double #111;padding:6px 0 4px;margin-bottom:4px}
+.masthead h1{font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:46pt;letter-spacing:-.5px;margin:0;line-height:1.05} .masthead .slogan{font-style:italic;font-size:12pt}
+.unterz{display:flex;justify-content:space-between;font-size:10.5pt;border-bottom:1px solid #111;padding:3px 0 5px;margin-bottom:12px;font-family:"Outfit",sans-serif}
+.aufmacher h2{font-family:"Source Serif 4",Georgia,serif;font-size:28pt;line-height:1.1;margin:4px 0 8px}
+.aufmacher img{width:100%;height:105mm;object-fit:cover;display:block;border:1px solid #111}
+.bu{font-size:9.5pt;font-style:italic;color:#444;margin:3px 0 8px}
+.vorwort{font-size:12.5pt;line-height:1.5;column-count:2;column-gap:8mm} .vorwort::first-letter{font-size:34pt;float:left;line-height:.9;margin:4px 6px 0 0;font-weight:900}
+.inhalt{border:2px solid #111;padding:8px 12px;margin-top:12px;font-family:"Outfit",sans-serif;font-size:11pt} .inhalt div{display:flex;justify-content:space-between;border-bottom:1px dotted #999;padding:2px 0}
+.ressort-titel{font-family:"Source Serif 4",Georgia,serif;font-size:30pt;font-weight:900;border-bottom:3px solid #111;margin:0 0 10px;line-height:1.1}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm} .zwei>div+div{border-left:1px solid #bbb;padding-left:8mm;margin-left:-4mm}
+.bt{break-inside:avoid;margin-bottom:12px;font-size:12pt;line-height:1.45;white-space:pre-line}
+.bt img{width:100%;height:58mm;object-fit:cover;display:block;border:1px solid #111;margin-bottom:4px}
+.bt .von{display:block;font-size:10pt;font-style:italic;color:#555;margin-top:2px;white-space:normal}
+.bt h3{font-family:"Source Serif 4",Georgia,serif;font-size:16pt;margin:0 0 4px;white-space:normal} .bt .q{font-weight:700}
+.box{border:1.5px solid #111;padding:8px 10px} .box.anz{border-style:dashed}
+.chart .z{display:grid;grid-template-columns:36mm 1fr 8mm;gap:2mm;align-items:center;font-size:10pt;font-family:"Outfit",sans-serif;margin:1.2mm 0} .chart .z i{display:block;height:4mm;background:#111} .chart .z span.s{background:#e9e4d8}
+.loesungen{transform:rotate(180deg);font-size:9.5pt;border-top:1px solid #111;padding-top:4px;margin-top:6px;font-family:"Outfit",sans-serif}
+.impressum{border-top:1.5px solid #111;margin-top:14px;padding-top:6px;font-size:9.5pt;font-family:"Outfit",sans-serif}
+.seitenzahl{position:absolute;bottom:6mm;left:0;right:0;text-align:center;font-size:9.5pt;font-family:"Outfit",sans-serif}
+@media screen and (max-width:800px){ .seite{padding:16px;min-height:auto} .masthead h1{font-size:30px} .vorwort{column-count:1} .zwei{grid-template-columns:1fr} .zwei>div+div{border:0;padding:0;margin:0} }
+@media print{ @page{size:A4;margin:0} body{background:#fff!important} .nodruck{display:none!important} .breit{padding:0!important;max-width:none!important}
+  .seite{box-shadow:none;margin:0;width:210mm;height:297mm;min-height:0;overflow:hidden;break-after:page} .seite:last-child{break-after:auto} .vorwort{column-count:2!important} .zwei{grid-template-columns:1fr 1fr!important} }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><div class="card">Einen Moment …</div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="redaktion/ausgabe1.js?v=1"></script>
+<script src="namecheck.js?v=2"></script>
+<script src="hilfe.js?v=2"></script>
+<script>
+/* =========================================================
+   REDAKTION – Wir machen eine Zeitung (Interviews, Umfrage, Steckbrief, Bericht, Fotos, Anzeigen, Rätsel)
+   Lernende: redaktion.html          Lehrkraft: redaktion.html?leitung=1     (optional &runde=2 für eine neue Ausgabe)
+   Daten: ligaspiel/ploen-jik/red_{AUSGABE}_{RUNDE}/
+     sp/{pid}{name} · paar/{pid}=wen ich interviewe · um/{frage}/{pid}=Index · b/{pid}/{auftrag}{t,ts,ok,k,hatBild,bildOk,...}
+     bild/{pid}/{auftrag}{d} · lk{vorwort,nr,bilder/{id}{d,cap}}
+   ========================================================= */
+const KURS="ploen-jik";
+const cfg={apiKey:"AIzaSyBDChXlm34Kr7Gg0Dw458GiiwoLnWJAnxM",authDomain:"lern-deutsch-arash.firebaseapp.com",databaseURL:"https://lern-deutsch-arash-default-rtdb.europe-west1.firebasedatabase.app",projectId:"lern-deutsch-arash"};
+let db=null; try{ if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(cfg); db=firebase.database(); }catch(e){}
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search); const app=$("#app");
+const AKEY=P.get("a")||"ausgabe1"; const Z=(window.REDAKTIONEN||{})[AKEY];
+const RUNDE=(P.get("runde")||"1").replace(/[^\w-]/g,"");
+const R=p=>db.ref(`ligaspiel/${KURS}/red_${AKEY}_${RUNDE}${p?"/"+p:""}`);
+const AUF=Z?Z.auftraege:[]; const AUFI=Object.fromEntries(AUF.map(a=>[a.id,a]));
+const gross=s=>String(s||"").replace(/^\s*(\S)/,(m,c)=>m.replace(c,c.toUpperCase()));
+function bildLesen(file, max){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>{ const img=new Image(); img.onload=()=>{ const m=max||1000; let w=img.width, h=img.height; const f=Math.min(1, m/Math.max(w,h)); w=Math.round(w*f); h=Math.round(h*f);
+  const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); let q=.82, d=c.toDataURL("image/jpeg",q); while(d.length>400000&&q>.35){ q-=.1; d=c.toDataURL("image/jpeg",q); } res(d); }; img.onerror=rej; img.src=fr.result; }; fr.onerror=rej; fr.readAsDataURL(file); }); }
+
+let SP={}, PAAR={}, UM={};
+const umStand=q=>{ const n=q.o.map(()=>0); Object.values(UM[q.id]||{}).forEach(i=>{ if(n[i]!==undefined) n[i]++; }); return n; };
+const umFertig=p=>Z.umfrage.every(q=>(UM[q.id]||{})[p]!==undefined);
+const werMich=p=>Object.keys(PAAR).find(x=>PAAR[x]===p);
+function balken(q, klasse){ const n=umStand(q); const max=Math.max(1,...n); return `<div class="${klasse||""}">${q.o.map((o,i)=>`<div class="bal"><span>${esc(o)}</span><span class="s"><i style="width:${n[i]/max*100}%"></i></span><span>${n[i]}</span></div>`).join("")}</div>`; }
+
+/* ---------- Satzbaukasten: Teile ↔ Werte ---------- */
+const slots=saetze=>{ const r=[]; saetze.forEach((s,i)=>s.forEach((t,j)=>{ if(typeof t==="object") r.push({i,j,t}); })); return r; };
+const satzText=(satz, werte, start)=>{ let k=start; return gross(satz.map(t=>typeof t==="object"?(werte[k++]||"…"):t).join("")); };
+function texte(saetze, werte){ let k=0; return saetze.map(s=>{ const t=satzText(s, werte, k); k+=s.filter(x=>typeof x==="object").length; return t; }); }
+
+/* =========================================================
+   LERNENDE
+   ========================================================= */
+function lernende(){
+  let me=null, sicht={art:"start"}, gestartet=false, MEIN={};
+  const MEKEY=`red_me_${AKEY}_${RUNDE}`;
+  try{ me=JSON.parse(localStorage.getItem(MEKEY)||"null"); }catch(e){}
+  R("sp").on("value",s=>{ SP=s.val()||{}; neu(); });
+  R("paar").on("value",s=>{ PAAR=s.val()||{}; neu(); });
+  R("um").on("value",s=>{ UM=s.val()||{}; neu(true); });
+  if(me) los(); else namenWahl();
+  function neu(umfrage){ if(!me) return; if(!gestartet) return starte(); if(sicht.art==="start") male(); else if(umfrage&&sicht.art==="auftrag"&&AUFI[sicht.id]&&AUFI[sicht.id].nachUmfrage){ const e=$("#umfrageLive"); if(e) e.innerHTML=Z.umfrage.slice(0,3).map(q=>`<b class="small">${esc(q.f)}</b>${balken(q)}`).join(""); } }
+  async function namenWahl(){ let namen={}; try{ namen=(await db.ref(`jugendliga/${KURS}/public/names`).once("value")).val()||{}; }catch(e){}
+    const ids=Object.keys(namen).sort((a,b)=>String(namen[a]).localeCompare(namen[b]));
+    app.innerHTML=`<div class="wrap"><div class="banner" style="margin-top:3vh"><h2>📰 ${esc(Z.zeitung)}</h2><div>Heute seid ihr die Redaktion! Interviews, Umfrage, Fotos, Anzeigen, Rätsel – am Ende druckt die Lehrkraft eure Zeitung.</div></div>
+      <div class="card"><h3>Wer bist du?</h3><div class="namen">${ids.map(p=>`<button data-p="${p}">${esc(namen[p])}</button>`).join("")}</div></div></div>`;
+    $$("[data-p]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.p; me={pid:p, name:namen[p]}; try{ localStorage.setItem(MEKEY, JSON.stringify(me)); }catch(e){}
+      const alt=(await R(`sp/${p}`).once("value")).val(); if(!alt) await R(`sp/${p}`).set({name:namen[p], ts:firebase.database.ServerValue.TIMESTAMP}); los(); }); }
+  function los(){ if(window.HILFE) HILFE.laden(db, KURS, me.pid); R(`b/${me.pid}`).on("value",s=>{ MEIN=s.val()||{}; if(gestartet&&sicht.art==="start") male(); }); setTimeout(()=>{ if(!gestartet) starte(); }, 500); }
+  function starte(){ if(gestartet||!me) return; if(!SP[me.pid]){ if(Object.keys(SP).length){ try{ localStorage.removeItem(MEKEY); }catch(e){} me=null; return namenWahl(); } return; } gestartet=true; male(); }
+  const kopf=()=>`<div class="kopf"><div class="in"><b>📰 ${esc(me.name)}</b><span class="r">Redaktion</span></div></div>`;
+  const zurStart=()=>{ sicht={art:"start"}; male(); window.scrollTo(0,0); };
+  function male(){ if(!me) return; if(SP[me.pid]===undefined&&Object.keys(SP).length){ try{ localStorage.removeItem(MEKEY); }catch(e){} me=null; gestartet=false; return namenWahl(); }
+    const a=sicht.art; if(a==="umfrage") return umfrage(); if(a==="interview") return interview(); if(a==="auftrag") return auftrag(); return start(); }
+
+  function status(id){ const b=MEIN[id]; if(!b) return ""; return b.ok===true?"📰 in der Zeitung!":b.k?"✎ verbessert":b.ok===false?"✗ nicht gedruckt":"✅ abgegeben"; }
+  function start(){ const pid=me.pid; const um=umFertig(pid); const ziel=PAAR[pid];
+    const liste=[{id:"umfrage", icon:"📊", titel:"Umfrage", st:um?"✅ fertig":"zuerst!", zu:false, fertig:um},
+      {id:"interview", icon:"🎤", titel:"Interview", st:MEIN.interview?status("interview"):ziel?`mit ${esc((SP[ziel]||{}).name||"?")}`:"🔒 warte auf Paare", zu:!ziel&&!MEIN.interview, fertig:!!MEIN.interview},
+      ...AUF.map(a=>({id:a.id, icon:a.icon, titel:a.titel, st:MEIN[a.id]?status(a.id):a.nachUmfrage&&!um?"🔒 erst Umfrage":"", zu:a.nachUmfrage&&!um&&!MEIN[a.id], fertig:!!MEIN[a.id]}))];
+    const n=liste.filter(x=>x.fertig).length;
+    let h=kopf()+`<div class="wrap"><div class="banner"><h2>📰 ${esc(Z.zeitung)}</h2><div>Du bist Reporter/in! Mach alle Aufträge. ${n} von ${liste.length} geschafft.</div></div>`;
+    if(ziel) h+=`<div class="card" style="border:3px solid var(--gold)">🎤 <b>Du interviewst: ${esc((SP[ziel]||{}).name||"?")}</b>${werMich(pid)?`<br>🎙️ Dich interviewt: <b>${esc((SP[werMich(pid)]||{}).name||"?")}</b>`:""}<div class="small muted">Sucht euch einen ruhigen Platz und sprecht miteinander!</div></div>`;
+    h+=liste.map(x=>`<button class="auftr ${x.fertig?"fertig":""} ${x.zu?"zu":""} ${!x.fertig&&!x.zu&&x.id==="umfrage"?"neu":""}" data-a="${x.id}" ${x.zu?"disabled":""}><span class="ic">${x.icon}</span><span><b>${esc(x.titel)}</b></span><span class="st">${x.st}</span></button>`).join("");
+    h+=`</div>`; app.innerHTML=h;
+    $$("[data-a]").forEach(b=>b.onclick=()=>{ const id=b.dataset.a; if(id==="umfrage") sicht={art:"umfrage"}; else if(id==="interview") sicht={art:"interview", schritt:0, wahl:[], werte:{}, akt:0}; else sicht={art:"auftrag", id, werte:{}, akt:0, frei:"", bild:null, loes:{}}; male(); window.scrollTo(0,0); }); }
+
+  /* ---------- 📊 Umfrage ---------- */
+  function umfrage(){ const pid=me.pid; const q=Z.umfrage.find(q=>(UM[q.id]||{})[pid]===undefined);
+    let h=kopf()+`<div class="wrap"><button class="btn ghost klein" id="zur" style="margin-bottom:8px">◀ Redaktion</button>`;
+    if(q){ const nr=Z.umfrage.indexOf(q)+1; h+=`<div class="card"><div class="small muted">📊 Umfrage · Frage ${nr} von ${Z.umfrage.length}</div><h2 style="margin-top:6px">${esc(q.f)}</h2><div class="opts">${q.o.map((o,i)=>`<button class="opt" data-u="${i}">${esc(o)}</button>`).join("")}</div><p class="small muted">Tippe einfach deine Antwort. Es gibt kein Richtig oder Falsch.</p></div>`; }
+    else h+=`<div class="card"><h2>📊 Danke! So hat die Klasse bis jetzt geantwortet:</h2>${Z.umfrage.map(q=>`<b>${esc(q.f)}</b>${balken(q)}`).join("<hr style='border:0;border-top:1px solid var(--line)'>")}</div><button class="btn wide" id="zur2">◀ Zurück zur Redaktion</button>`;
+    h+=`</div>`; app.innerHTML=h; $("#zur").onclick=zurStart; const z2=$("#zur2"); if(z2) z2.onclick=zurStart;
+    $$("[data-u]").forEach(b=>b.onclick=async()=>{ await R(`um/${q.id}/${pid}`).set(Number(b.dataset.u)); UM[q.id]=Object.assign({}, UM[q.id], {[pid]:Number(b.dataset.u)}); umfrage(); }); }
+
+  /* ---------- Satzbaukasten (gemeinsam) ---------- */
+  function baukasten(saetze, z, start0){ let k=start0||0; let h="";
+    saetze.forEach((s,i)=>{ const anz=s.filter(t=>typeof t==="object").length; const voll=Array.from({length:anz},(_,q)=>z.werte[k+q]).every(Boolean);
+      let html="", akt=null;
+      s.forEach(t=>{ if(typeof t==="string") html+=esc(t); else { const kk=k++; const w=z.werte[kk]; if(z.akt===kk) akt={kk,t}; html+=`<button class="slot ${w?"":"leer"} ${z.akt===kk?"an":""}" data-slot="${kk}">${w?esc(w):(t.ph?esc(t.ph):"…")}</button>`; } });
+      html=html.replace(/^(\s*)([a-zäöü])/,(m,a,c)=>a+c.toUpperCase());
+      h+=`<div class="satz ${voll?"voll":""}">${html}${akt?`<div class="wahl">${akt.t.o.map(o=>`<button data-w="${akt.kk}|${esc(o)}">${esc(o)}</button>`).join("")}${akt.t.e?`<button class="eigen" data-eigen="${akt.kk}">✏️ eigenes Wort</button>`:""}</div>${z.eigenAuf===akt.kk||(!akt.t.o.length)?`<div class="eigenfeld"><input id="eigenIn" maxlength="40" placeholder="${esc(akt.t.ph||"Schreib hier …")}" value="${esc(z.werte[akt.kk]||"")}" autocomplete="off"><button class="btn klein" data-eok="${akt.kk}">OK</button></div>`:""}`:""}</div>`; });
+    return h; }
+  function bindeBaukasten(z, gesamt, nachher, start0){ start0=start0||0;
+    const naechste=()=>{ for(let q=start0;q<start0+gesamt;q++) if(!z.werte[q]) return q; return -1; };
+    $$("[data-slot]").forEach(b=>b.onclick=()=>{ z.akt=Number(b.dataset.slot); z.eigenAuf=null; nachher(); });
+    $$("[data-w]").forEach(b=>b.onclick=()=>{ const i=b.dataset.w.indexOf("|"); const kk=Number(b.dataset.w.slice(0,i)); z.werte[kk]=b.dataset.w.slice(i+1); z.akt=naechste(); z.eigenAuf=null; nachher(); });
+    $$("[data-eigen]").forEach(b=>b.onclick=()=>{ z.eigenAuf=Number(b.dataset.eigen); nachher(); setTimeout(()=>{ const i=$("#eigenIn"); if(i) i.focus(); },30); });
+    const ok=()=>{ const i=$("#eigenIn"); const b=$("[data-eok]"); if(!i||!b) return; const v=i.value.trim().replace(/[.!?]+$/,""); if(!v) return; z.werte[Number(b.dataset.eok)]=v; z.akt=naechste(); z.eigenAuf=null; nachher(); };
+    $$("[data-eok]").forEach(b=>b.onclick=ok); const ei=$("#eigenIn"); if(ei) ei.onkeydown=e=>{ if(e.key==="Enter") ok(); }; }
+
+  /* ---------- 🎤 Interview ---------- */
+  function interview(){ const z=sicht; const ziel=PAAR[me.pid]; const zn=(SP[ziel]||{}).name||"?"; const I=Z.interview;
+    let h=kopf()+`<div class="wrap"><button class="btn ghost klein" id="zur" style="margin-bottom:8px">◀ Redaktion</button>`;
+    if(MEIN.interview&&z.schritt===0&&!z.neu){ h+=`<div class="card"><h2>🎤 Dein Interview mit ${esc(MEIN.interview.pn||zn)}</h2><div class="vorschau">${esc(MEIN.interview.k||MEIN.interview.t)}</div><b>${status("interview")}</b><br><button class="btn ghost" id="nochmal" style="margin-top:10px">↺ Neu machen</button></div></div>`;
+      app.innerHTML=h; $("#zur").onclick=zurStart; $("#nochmal").onclick=()=>{ z.neu=true; male(); }; return; }
+    if(!ziel){ h+=`<div class="card">⏳ Die Lehrkraft bildet gleich die Interview-Paare.</div></div>`; app.innerHTML=h; $("#zur").onclick=zurStart; return; }
+    if(z.schritt===0){
+      h+=`<div class="card"><h2>🎤 Interview mit ${esc(zn)}</h2><p><b>Schritt 1:</b> Wähle mindestens ${I.min} Fragen (höchstens 7). Du stellst sie ${esc(zn)} gleich mündlich.</p>
+        <div class="beispiel"><b>💡 Tipp</b>Im Interview sagt man „du“. Die Frage beginnt mit einem W-Wort, das Verb kommt an Platz 2: „Was <u>machst</u> du gern?“</div>
+        <div class="fragen">${I.fragen.map((q,i)=>`<button class="${z.wahl.includes(i)?"an":""}" data-fr="${i}">${z.wahl.includes(i)?"☑":"☐"} ${esc(q.f)}</button>`).join("")}</div>
+        <button class="btn wide" id="weiter" style="margin-top:12px;min-height:54px" ${z.wahl.length>=I.min?"":"disabled"}>Weiter: Fragen stellen ▶ (${z.wahl.length}/${I.min})</button></div>`; }
+    else if(z.schritt<=z.wahl.length){ const qi=z.wahl[z.schritt-1]; const q=I.fragen[qi]; const start0=z.schritt*100;
+      h+=`<div class="card"><div class="small muted">Frage ${z.schritt} von ${z.wahl.length}</div><p style="margin:6px 0">Frag ${esc(zn)}:</p><h2>„${esc(q.f)}“</h2>${q.th&&window.HILFE?HILFE.knopf(q.th):""}
+        <p class="small muted" style="margin-bottom:6px">Hör gut zu und tippe die Antwort an. Passt nichts? → ✏️ eigenes Wort.</p>${baukasten([q.a], z, start0)}
+        <div style="display:flex;gap:8px"><button class="btn ghost" id="zurueck" style="flex:1">◀</button><button class="btn" id="weiter" style="flex:3" ${slots([q.a]).every((_,j)=>z.werte[start0+j])?"":"disabled"}>${z.schritt<z.wahl.length?"Nächste Frage ▶":"Fertig ▶"}</button></div></div>`; }
+    else { const qa=interviewText();
+      h+=`<div class="card"><h2>📰 So steht es in der Zeitung</h2><div class="vorschau"><b>Im Gespräch: ${esc(zn)}</b>\n\n${esc(qa.t)}</div><button class="btn ghost" id="zurueck">◀ Ändern</button> <button class="btn gruen" id="abgeben" style="min-height:54px">📨 An die Redaktion schicken</button></div>`; }
+    h+=`</div>`; app.innerHTML=h; if(window.HILFE) HILFE.binden(app);
+    $("#zur").onclick=zurStart;
+    $$("[data-fr]").forEach(b=>b.onclick=()=>{ const i=Number(b.dataset.fr); if(z.wahl.includes(i)) z.wahl=z.wahl.filter(x=>x!==i); else if(z.wahl.length<7) z.wahl.push(i); male(); });
+    const we=$("#weiter"); if(we) we.onclick=()=>{ z.schritt++; z.akt=z.schritt<=z.wahl.length?z.schritt*100:null; z.eigenAuf=null; male(); window.scrollTo(0,0); };
+    const zu=$("#zurueck"); if(zu) zu.onclick=()=>{ z.schritt--; z.akt=z.schritt>0?z.schritt*100:null; male(); };
+    if(z.schritt>0&&z.schritt<=z.wahl.length){ const q=I.fragen[z.wahl[z.schritt-1]]; const n=slots([q.a]).length; const start0=z.schritt*100;
+      bindeBaukasten(z, n, ()=>male(), start0); }
+    const ab=$("#abgeben"); if(ab) ab.onclick=async()=>{ ab.disabled=true; const qa=interviewText(); await R(`b/${me.pid}/interview`).set({t:qa.t, qa:qa.liste, partner:ziel, pn:zn, ts:firebase.database.ServerValue.TIMESTAMP}); fertig("🎤", `Dein Interview mit ${zn} ist bei der Redaktion!`); }; }
+  function interviewText(){ const z=sicht; const I=Z.interview; const liste=z.wahl.map((qi,s)=>{ const q=I.fragen[qi]; return {f:q.f, a:satzText(q.a, z.werte, (s+1)*100)}; });
+    return {liste, t:liste.map(x=>`– ${x.f}\n${x.a}`).join("\n\n")}; }
+  function fertig(ic, txt){ app.innerHTML=kopf()+`<div class="wrap"><div class="card mitte" style="margin-top:4vh"><div style="font-size:70px">${ic}</div><h2>${esc(txt)}</h2><p class="muted">Die Lehrkraft liest alles und gibt es für die Zeitung frei.</p><button class="btn wide" id="zs" style="min-height:56px;font-size:20px">◀ Nächster Auftrag</button></div></div>`; $("#zs").onclick=zurStart; }
+
+  /* ---------- Weitere Aufträge ---------- */
+  function auftrag(){ const z=sicht; const a=AUFI[z.id]; const gesamt=slots(a.saetze).length;
+    if(MEIN[a.id]&&!z.neu){ const b=MEIN[a.id]; app.innerHTML=kopf()+`<div class="wrap"><button class="btn ghost klein" id="zur" style="margin-bottom:8px">◀ Redaktion</button><div class="card"><h2>${a.icon} ${esc(a.titel)}</h2><div class="vorschau">${esc(b.k||b.t)}</div><b>${status(a.id)}</b>${b.hatBild?`<div class="small">📷 Foto: ${b.bildOk===true?"✅ kommt in die Zeitung":b.bildOk===false?"wird nicht gedruckt":"wird geprüft"}</div>`:""}<br><button class="btn ghost" id="nochmal" style="margin-top:10px">↺ Neu machen</button></div></div>`;
+      $("#zur").onclick=zurStart; $("#nochmal").onclick=()=>{ z.neu=true; z.akt=0; male(); }; return; }
+    if(z.akt===undefined) z.akt=0;
+    const voll=slots(a.saetze).every((_,k)=>z.werte[k]); const hinweis=voll&&a.pruef?a.pruef(z.werte):"";
+    const loesOk=!a.loesung||(z.loes.art&&z.loes.wort&&z.loes.wort.trim());
+    const fotoOk=a.foto!=="pflicht"||z.bild;
+    let h=kopf()+`<div class="wrap"><button class="btn ghost klein" id="zur" style="margin-bottom:8px">◀ Redaktion</button><div class="card"><h2>${a.icon} ${esc(a.titel)} ${a.th&&window.HILFE?HILFE.knopf(a.th):""}</h2><p style="margin-top:0">${esc(a.info)}</p>
+      <details class="beispiel"><summary><b style="display:inline">💡 So kann es aussehen</b></summary>${esc(a.bsp)}</details>`;
+    if(a.nachUmfrage) h+=`<div id="umfrageLive" class="card" style="background:var(--soft)">${Z.umfrage.slice(0,3).map(q=>`<b class="small">${esc(q.f)}</b>${balken(q)}`).join("")}</div>`;
+    h+=`<p class="small muted" style="margin:4px 0">Tippe auf die blauen Lücken und wähle einen Baustein.</p>${baukasten(a.saetze, z)}`;
+    if(hinweis) h+=`<div class="hinweis">💡 ${esc(hinweis)}</div>`;
+    if(a.loesung) h+=`<div class="satz"><b>🔑 ${esc(a.loesung.f)}:</b><div class="wahl">${a.loesung.art.map(x=>`<button data-art="${x}" style="${z.loes.art===x?"background:var(--pri);color:#fff":""}">${x}</button>`).join("")}</div><div class="eigenfeld"><input id="loesIn" maxlength="30" placeholder="z. B. Tannenbaum" value="${esc(z.loes.wort||"")}"></div></div>`;
+    if(a.frei) h+=`<label class="small"><b>${esc(a.frei)}</b></label><textarea class="frei" id="frei" maxlength="300">${esc(z.frei)}</textarea>`;
+    if(a.foto) h+=`<div style="margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">${z.bild?`<img class="foto-v" src="${z.bild}" alt="">`:""}<label class="btn ${a.foto==="pflicht"&&!z.bild?"":"ghost"} wide">📷 ${z.bild?"Anderes Foto":a.foto==="pflicht"?"Foto machen / wählen":"Foto dazu (freiwillig)"}<input type="file" accept="image/*" id="foto" style="display:none"></label><p class="small muted" style="margin:6px 0 0">${esc(a.fotoInfo||"")}</p></div>`;
+    h+=`<button class="btn wide gruen" id="abgeben" style="margin-top:12px;min-height:54px" ${voll&&!hinweis&&loesOk&&fotoOk?"":"disabled"}>📨 An die Redaktion schicken</button>
+      ${!voll?`<p class="small muted mitte">Noch ${slots(a.saetze).filter((_,k)=>!z.werte[k]).length} Lücken offen.</p>`:""}</div></div>`;
+    app.innerHTML=h; if(window.HILFE) HILFE.binden(app);
+    $("#zur").onclick=zurStart; bindeBaukasten(z, gesamt, ()=>male());
+    $$("[data-art]").forEach(b=>b.onclick=()=>{ z.loes.art=b.dataset.art; male(); });
+    const li=$("#loesIn"); if(li) li.oninput=()=>{ z.loes.wort=li.value; const ab=$("#abgeben"); if(ab) ab.disabled=!(voll&&!hinweis&&z.loes.art&&li.value.trim()&&fotoOk); };
+    const fr=$("#frei"); if(fr) fr.oninput=()=>{ z.frei=fr.value; };
+    const fo=$("#foto"); if(fo) fo.onchange=async()=>{ const f=fo.files[0]; if(!f) return; try{ z.bild=await bildLesen(f); }catch(e){ alert("Dieses Foto geht leider nicht."); } male(); };
+    const ab=$("#abgeben"); if(ab) ab.onclick=async()=>{ ab.disabled=true; let t=texte(a.saetze, z.werte).join(a.id==="steckbrief"?"\n":" ");
+      if(z.frei&&z.frei.trim()) t+=" "+z.frei.trim();
+      const d={t, ts:firebase.database.ServerValue.TIMESTAMP}; if(a.loesung) d.loesung=`${z.loes.art} ${gross(z.loes.wort.trim())}`;
+      if(z.bild){ await R(`bild/${me.pid}/${a.id}`).set({d:z.bild, ts:firebase.database.ServerValue.TIMESTAMP}); d.hatBild=true; } else { await R(`bild/${me.pid}/${a.id}`).remove(); }
+      await R(`b/${me.pid}/${a.id}`).set(d); fertig(a.icon, `${a.titel}: geschafft!`); }; }
+}
+
+/* =========================================================
+   LEHRKRAFT
+   ========================================================= */
+function leitung(){
+  document.body.style.userSelect="auto";
+  let reiter="klasse", edit=null, B={}, BILD={}, LK={};
+  const neu=()=>{ if(!edit) male(); };
+  R("sp").on("value",s=>{ SP=s.val()||{}; neu(); }); R("paar").on("value",s=>{ PAAR=s.val()||{}; neu(); }); R("um").on("value",s=>{ UM=s.val()||{}; neu(); });
+  R("b").on("value",s=>{ B=s.val()||{}; neu(); }); R("bild").on("value",s=>{ BILD=s.val()||{}; neu(); }); R("lk").on("value",s=>{ LK=s.val()||{}; neu(); });
+  const LINK=location.host+location.pathname+(RUNDE!=="1"?"?runde="+RUNDE:"");
+  const nm=p=>(SP[p]||{}).name||"?";
+  const bildVon=(p,id)=>(((BILD[p]||{})[id])||{}).d||null;
+  const IDS=["interview", ...AUF.map(a=>a.id)]; const ICON=Object.assign({interview:"🎤"}, Object.fromEntries(AUF.map(a=>[a.id,a.icon]))); const TITEL=Object.assign({interview:"Interviews"}, Object.fromEntries(AUF.map(a=>[a.id,a.titel])));
+  function male(){ const y=window.scrollY;
+    let h=`<div class="breit"><div class="card nodruck"><h1>📰 ${esc(Z.zeitung)} – Redaktion${RUNDE!=="1"?` (Ausgabe ${esc(RUNDE)})`:""}</h1><p class="muted" style="margin:0">Lernende öffnen <b>${esc(LINK)}</b> – Anmeldung mit ihrem Code. Alles bleibt gespeichert, auch über mehrere Tage.</p></div>
+      <div class="reiter nodruck">${[["klasse","👥 Klasse & Interview-Paare"],["umfrage","📊 Umfrage (Beamer)"],["texte","✍️ Texte & Fotos prüfen"],["zeitung","📄 Zeitung & PDF"]].map(([k,n])=>`<button class="${reiter===k?"an":""}" data-r="${k}">${n}</button>`).join("")}</div>`;
+    h+= reiter==="klasse"?klasse():reiter==="umfrage"?umfrageB():reiter==="texte"?pruefen():zeitung();
+    h+=`</div>`; app.innerHTML=h; bind(); window.scrollTo(0,y); }
+
+  function klasse(){ const L=Object.entries(SP).sort((a,b)=>String(a[1].name).localeCompare(b[1].name)); const ohne=L.filter(([p])=>!PAAR[p]).length;
+    return `<div class="card"><h3>🎤 Interview-Paare</h3><p class="small muted" style="margin-top:0">Ringtausch: Jede Person interviewt eine andere und wird von einer anderen interviewt – klappt auch bei ungerader Zahl.</p>
+      <button class="btn" id="paare">🎲 Paare bilden (alle neu)</button> <button class="btn ghost" id="nachz" ${ohne&&Object.keys(PAAR).length?"":"disabled"}>➕ ${ohne} Nachzügler einbauen</button>
+      <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px">${Object.keys(PAAR).filter(p=>SP[p]).map(p=>`<span class="tag" style="border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--soft)">${esc(nm(p))} → ${esc(nm(PAAR[p]))}</span>`).join("")||'<span class="muted small">Noch keine Paare.</span>'}</div></div>
+      <div class="card"><table class="t"><tr><th>Name</th><th>📊</th>${IDS.map(id=>`<th title="${esc(TITEL[id])}">${ICON[id]}</th>`).join("")}<th></th></tr>${L.map(([p,x])=>`<tr><td><b>${esc(x.name)}</b></td><td>${umFertig(p)?"✅":"·"}</td>${IDS.map(id=>{ const b=(B[p]||{})[id]; return `<td>${!b?"·":b.ok===true?"📰":b.ok===false?"✗":"✅"}</td>`; }).join("")}<td><button class="btn ghost klein" data-abm="${p}">✕ abmelden</button></td></tr>`).join("")||`<tr><td colspan="${IDS.length+3}" class="muted">Noch niemand dabei.</td></tr>`}</table>
+      <p class="small muted">✅ abgegeben · 📰 in der Zeitung · ✗ nicht gedruckt</p></div>
+      <div class="card nodruck"><button class="btn rot" id="reset">🗑 Diese Ausgabe komplett löschen</button></div>`; }
+  function umfrageB(){ return `<div class="grid2">${Z.umfrage.map(q=>`<div class="card beamer-bal"><h2>${esc(q.f)}</h2>${balken(q)}</div>`).join("")}</div>`; }
+
+  function pruefen(){ const offenF=Object.entries(B).reduce((n,[p,o])=>n+Object.entries(o||{}).filter(([id,b])=>b&&b.hatBild&&b.bildOk==null&&bildVon(p,id)).length,0);
+    let h=`<div class="card"><p style="margin:0"><b>✓ Zeitung</b> = wird gedruckt · <b>✎</b> = verbessern (die Person sieht die Korrektur) · <b>✗</b> = nicht drucken. Fotos prüfst du extra. ${offenF?`<b style="color:var(--bad)">📷 ${offenF} Fotos warten auf dich.</b>`:""}</p></div><div class="grid2">`;
+    IDS.forEach(id=>{ const L=Object.entries(B).filter(([,o])=>o&&o[id]).map(([p,o])=>({p, b:o[id]})).sort((a,b)=>(a.b.ts||0)-(b.b.ts||0));
+      h+=`<div class="card"><h3>${ICON[id]} ${esc(TITEL[id])} <span class="small muted">(${L.length})</span> ${L.some(x=>x.b.ok==null)?`<button class="btn gruen klein" data-alle="${id}" style="float:right">✓ alle offenen freigeben</button>`:""}</h3>
+        ${L.map(({p,b})=>{ const key=p+"/"+id; const bd=bildVon(p,id);
+          return `<div class="tk ${b.ok===true?"ok":b.ok===false?"nein":""}"><b>${esc(nm(p))}</b>${id==="interview"?` → Interview mit ${esc(b.pn||"")}`:""}${b.k?` <span class="small" style="color:#B45309">(verbessert)</span>`:""}
+            ${edit===key?`<textarea id="edt">${esc(b.k||b.t)}</textarea><div><button class="btn gruen klein" data-save="${key}">💾 Speichern & freigeben</button> <button class="btn ghost klein" data-abbr="1">Abbrechen</button></div>`
+              :`\n${esc(b.k||b.t)}${b.loesung?`\n🔑 ${esc(b.loesung)}`:""}\n<button class="btn gruen klein" data-ok="${key}">✓ Zeitung</button> <button class="btn ghost klein" data-edit="${key}">✎ verbessern</button> <button class="btn ghost klein" data-nein="${key}">✗</button>`}
+            ${bd?`<div style="margin-top:6px;padding:6px;border-radius:10px;background:${b.bildOk===true?"var(--ok-2)":b.bildOk===false?"var(--bad-2)":"var(--gold-2)"}"><img class="mini" src="${bd}" alt=""><b class="small">📷 ${b.bildOk===true?"wird gedruckt":b.bildOk===false?"wird nicht gedruckt":"wartet auf dich"}</b> <button class="btn gruen klein" data-bok="${key}">✓ Foto</button> <button class="btn ghost klein" data-bnein="${key}">✗ Foto</button></div>`:""}</div>`; }).join("")||'<p class="small muted">Noch nichts.</p>'}</div>`; });
+    return h+`</div>`; }
+
+  /* ---------- Zeitung ---------- */
+  function frei(id){ return Object.entries(B).filter(([,o])=>o&&o[id]&&o[id].ok===true).map(([p,o])=>({p, b:o[id], name:nm(p), bild:o[id].bildOk===true?bildVon(p,id):null})).sort((a,b)=>(b.bild?1:0)-(a.bild?1:0)||(a.b.ts||0)-(b.b.ts||0)); }
+  function zeitung(){ const lkb=Object.entries(LK.bilder||{}).filter(([,b])=>b&&b.d);
+    return `<div class="card nodruck"><h3>🖋️ Titelseite & eigene Fotos</h3>
+      <label class="small"><b>Vorwort der Redaktion</b> (Seite 1)</label><textarea id="vorwort" maxlength="900" style="width:100%;min-height:80px;border:2px solid var(--line);border-radius:10px;padding:8px;font-size:15px;margin:4px 0" placeholder="Leer lassen = Standardtext">${esc(LK.vorwort||"")}</textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><label class="small">Ausgabe Nr. <input id="nr" value="${esc(LK.nr||RUNDE)}" style="width:60px;border:2px solid var(--line);border-radius:8px;padding:4px"></label><button class="btn gruen klein" id="tsave">💾 Speichern</button>
+        <label class="btn ghost klein">📷 Eigenes Foto hochladen<input type="file" accept="image/*" id="lkfoto" style="display:none"></label><span class="small muted">Dein erstes Foto wird das Titelbild, die anderen kommen auf die Foto-Seite.</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${lkb.map(([id,b])=>`<div style="width:160px"><img class="mini" src="${b.d}" alt=""><span class="small">${esc(b.cap||"")}</span> <button class="btn ghost klein" data-lkweg="${id}">✕</button></div>`).join("")}</div></div>
+      <div class="card nodruck"><button class="btn" id="druck">📄 Zeitung als PDF speichern</button> <span class="small muted">Im Druckfenster: Ziel <b>„Als PDF speichern“</b>, Papier A4, Ränder „Keine“, Hintergrundgrafiken an.</span></div>
+      <h2 class="nodruck">👀 Vorschau – so sieht das PDF aus</h2>${zeitungHtml()}`; }
+
+  function zeitungHtml(){ const heute=new Date().toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"});
+    const nr=LK.nr||RUNDE; const lkb=Object.entries(LK.bilder||{}).filter(([,b])=>b&&b.d).sort((a,b)=>(a[1].ts||0)-(b[1].ts||0)).map(([,b])=>b);
+    const zeilen=(t,breit)=>String(t||"").split("\n").reduce((n,x)=>n+Math.max(1,Math.ceil(x.length/(breit||42))),0);
+    const alleAut=new Set();
+    const merk=x=>{ alleAut.add(x.name); return x; };
+    /* Ressorts: Liste von Blöcken {h (mm), html} */
+    const R_=[];
+    const iv=frei("interview").map(merk);
+    if(iv.length) R_.push({t:"🎤 Interviews", teile:iv.map(x=>{ const qa=Object.values(x.b.qa||{}); const text=x.b.k?x.b.k:null;
+      const inhalt=text?esc(text):qa.map(q=>`<span class="q">${esc(q.f)}</span>\n${esc(q.a)}`).join("\n");
+      return {h:12+zeilen(text||qa.map(q=>q.f+"\n"+q.a).join("\n"))*6.3+qa.length*2, html:`<div class="bt"><h3>Im Gespräch: ${esc(x.b.pn||"")}</h3>${inhalt}<span class="von">Interview: ${esc(x.name)}</span></div>`}; })});
+    const umT=frei("statistik").map(merk);
+    R_.push({t:"📊 Unsere Umfrage", teile:[...Z.umfrage.map(q=>{ const n=umStand(q); const max=Math.max(1,...n); const ges=n.reduce((a,b)=>a+b,0);
+        return {h:14+q.o.length*6.2, html:`<div class="bt chart"><h3 style="font-size:13pt">${esc(q.f)}</h3>${q.o.map((o,i)=>`<div class="z"><span>${esc(o)}</span><span class="s"><i style="width:${n[i]/max*100}%"></i></span><span>${n[i]}</span></div>`).join("")}<span class="von">${ges} Antworten</span></div>`}; }),
+      ...umT.map(x=>({h:zeilen(x.b.k||x.b.t)*6.3+10, html:`<div class="bt">${esc(x.b.k||x.b.t)}<span class="von">– ${esc(x.name)}</span></div>`}))], nurWenn:Object.keys(UM).length>0});
+    const sb=frei("steckbrief").map(merk);
+    if(sb.length) R_.push({t:"🪪 Unsere Redaktion", teile:sb.map(x=>({h:(x.bild?63:0)+16+zeilen(x.b.k||x.b.t,38)*6.3, html:`<div class="bt box">${x.bild?`<img src="${x.bild}" alt="">`:""}<h3>${esc(x.name)}</h3>${esc(x.b.k||x.b.t)}</div>`}))});
+    const be=frei("bericht").map(merk);
+    if(be.length) R_.push({t:"📰 Aus dem Kurs", teile:be.map(x=>({h:(x.bild?63:0)+zeilen(x.b.k||x.b.t)*6.3+10, html:`<div class="bt">${esc(x.b.k||x.b.t)}<span class="von">– ${esc(x.name)}</span></div>`}))});
+    const fo=frei("foto").map(merk).filter(x=>x.bild);
+    if(fo.length||lkb.length>1) R_.push({t:"📸 Fotos aus Plön", teile:[...lkb.slice(1).map(b=>({h:72, html:`<div class="bt"><img src="${b.d}" alt=""><div class="bu">${esc(b.cap||"")}</div></div>`})),
+      ...fo.map(x=>({h:66+zeilen(x.b.k||x.b.t)*6.3+8, html:`<div class="bt"><img src="${x.bild}" alt="">${esc(x.b.k||x.b.t)}<span class="von">Foto: ${esc(x.name)}</span></div>`}))]});
+    const an=frei("anzeige").map(merk);
+    if(an.length) R_.push({t:"🏷️ Kleinanzeigen", teile:an.map(x=>({h:(x.bild?63:0)+zeilen(x.b.k||x.b.t,38)*6.3+18, html:`<div class="bt box anz">${x.bild?`<img src="${x.bild}" alt="">`:""}${esc(x.b.k||x.b.t)}\n<b>Melde dich bei ${esc(x.name)}!</b></div>`}))});
+    const ra=frei("raetsel").map(merk);
+    if(ra.length) R_.push({t:"🧩 Rätselecke", teile:[...ra.map((x,i)=>({h:zeilen(x.b.k||x.b.t)*6.3+16, html:`<div class="bt"><h3>Rätsel ${i+1}: Was bin ich?</h3>${esc(x.b.k||x.b.t)}<span class="von">von ${esc(x.name)}</span></div>`})),
+      {h:8+ra.length*5, html:`<div class="bt loesungen"><b>Lösungen:</b> ${ra.map((x,i)=>`${i+1}. ${esc(x.b.loesung||"?")}`).join(" · ")}</div>`}]});
+    const ressorts=R_.filter(r=>r.teile.length&&r.nurWenn!==false);
+    /* Seiten aufteilen */
+    const SPALTE=228, ERSTE=208;
+    const seitenVon=teile=>{ const seiten=[]; let sp=[[]], rest=ERSTE;
+      teile.forEach(x=>{ if(x.h>rest && sp[sp.length-1].length){ if(sp.length===2){ seiten.push(sp); sp=[[]]; rest=SPALTE; } else { sp.push([]); rest=seiten.length?SPALTE:ERSTE; } } sp[sp.length-1].push(x.html); rest-=x.h; });
+      seiten.push(sp); return seiten; };
+    let n=1; const inhalt=ressorts.map(r=>{ const seiten=seitenVon(r.teile); const o={r, seite:n+1, seiten}; n+=seiten.length; return o; });
+    const coverB=lkb[0]?{d:lkb[0].d, cap:lkb[0].cap||""}:(()=>{ const x=[...fo, ...sb, ...an].find(x=>x.bild); return x?{d:x.bild, cap:`Foto: ${x.name}`}:null; })();
+    const vorwort=LK.vorwort||`Liebe Leserinnen und Leser, heute waren wir die Redaktion! Wir haben Interviews geführt, eine Umfrage gemacht, fotografiert und geschrieben – alles auf Deutsch. Hier lest ihr, wer wir sind, was uns gefällt und was im Kurs passiert. Viel Spaß beim Lesen – und beim Rätseln!`;
+    const kopfz=(t,s)=>`<div class="kopfz"><span>${esc(Z.zeitung)}</span><span>${esc(t)}</span><span>${esc(heute)}</span></div>`;
+    let h=`<div class="zeitung"><section class="seite"><div class="masthead"><h1>${esc(Z.zeitung)}</h1><div class="slogan">${esc(Z.slogan)}</div></div>
+      <div class="unterz"><span>${esc(heute)}</span><span>Ausgabe Nr. ${esc(nr)}</span><span>Preis: unbezahlbar</span></div>
+      <div class="aufmacher"><h2>${esc(Z.aufmacher)}</h2>${coverB?`<img src="${coverB.d}" alt=""><div class="bu">${esc(coverB.cap)}</div>`:""}</div>
+      <div class="vorwort">${esc(vorwort)}</div>
+      ${inhalt.length?`<div class="inhalt"><b>In dieser Ausgabe</b>${inhalt.map(x=>`<div><span>${esc(x.r.t)}</span><span>Seite ${x.seite}</span></div>`).join("")}</div>`:`<p class="nodruck muted">Noch nichts freigegeben.</p>`}
+      <div class="seitenzahl">Seite 1 von ${n}</div></section>`;
+    inhalt.forEach(({r, seite, seiten},i)=>seiten.forEach((sp,k)=>{ const s=seite+k; const letzte=i===inhalt.length-1&&k===seiten.length-1;
+      h+=`<section class="seite">${kopfz(r.t+(k?" (Fortsetzung)":""), s)}${k?"":`<h2 class="ressort-titel">${esc(r.t)}</h2>`}<div class="zwei"><div>${(sp[0]||[]).join("")}</div><div>${(sp[1]||[]).join("")}</div></div>
+        ${letzte?`<div class="impressum"><b>Impressum</b> · ${esc(Z.zeitung)}, Ausgabe Nr. ${esc(nr)} · Jugendintegrationskurs der AWO Plön · Redaktion: ${[...alleAut].sort((a,b)=>a.localeCompare(b)).map(esc).join(", ")}</div>`:""}
+        <div class="seitenzahl">Seite ${s} von ${n}</div></section>`; }));
+    return h+`</div>`; }
+
+  function bind(){
+    $$("[data-r]").forEach(b=>b.onclick=()=>{ reiter=b.dataset.r; edit=null; male(); window.scrollTo(0,0); });
+    const setz=(key,obj)=>{ const [p,id]=key.split("/"); R(`b/${p}/${id}`).update(obj); };
+    $$("[data-ok]").forEach(b=>b.onclick=()=>setz(b.dataset.ok,{ok:true}));
+    $$("[data-nein]").forEach(b=>b.onclick=()=>setz(b.dataset.nein,{ok:false}));
+    $$("[data-bok]").forEach(b=>b.onclick=()=>setz(b.dataset.bok,{bildOk:true}));
+    $$("[data-bnein]").forEach(b=>b.onclick=()=>setz(b.dataset.bnein,{bildOk:false}));
+    $$("[data-alle]").forEach(b=>b.onclick=()=>{ const id=b.dataset.alle; Object.entries(B).forEach(([p,o])=>{ if(o&&o[id]&&o[id].ok==null) R(`b/${p}/${id}/ok`).set(true); }); });
+    $$("[data-edit]").forEach(b=>b.onclick=()=>{ edit=b.dataset.edit; male(); const t=$("#edt"); if(t) t.focus(); });
+    $$("[data-abbr]").forEach(b=>b.onclick=()=>{ edit=null; male(); });
+    $$("[data-save]").forEach(b=>b.onclick=()=>{ const v=$("#edt").value.trim(); const k=b.dataset.save; edit=null; setz(k,{k:v, ok:true}); male(); });
+    const pa=$("#paare"); if(pa) pa.onclick=()=>{ const ids=Object.keys(SP); if(ids.length<2) return alert("Es sind noch zu wenige Personen da."); if(Object.keys(PAAR).length&&!confirm("Alle Paare neu bilden?")) return;
+      const m=ids.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const o={}; m.forEach((p,i)=>o[p]=m[(i+1)%m.length]); R("paar").set(o); };
+    const nz=$("#nachz"); if(nz) nz.onclick=()=>{ const o=Object.assign({}, PAAR); Object.keys(SP).filter(p=>!o[p]).forEach(x=>{ const vor=Object.keys(o).filter(p=>SP[p]); const a=vor[Math.floor(Math.random()*vor.length)]; o[x]=o[a]; o[a]=x; }); R("paar").set(o); };
+    $$("[data-abm]").forEach(b=>b.onclick=()=>{ const p=b.dataset.abm; if(!confirm(`${nm(p)} abmelden? Alles von dieser Person wird gelöscht.`)) return;
+      const o=Object.assign({}, PAAR); const vor=Object.keys(o).find(x=>o[x]===p); if(vor) o[vor]=o[p]&&o[p]!==vor?o[p]:null; delete o[p]; R("paar").set(o);
+      ["sp","b","bild"].forEach(k=>R(`${k}/${p}`).remove()); Z.umfrage.forEach(q=>R(`um/${q.id}/${p}`).remove()); });
+    const rs=$("#reset"); if(rs) rs.onclick=()=>{ if(confirm("Wirklich alles dieser Ausgabe löschen (Texte, Fotos, Umfrage, Paare)?")) R().remove(); };
+    const dr=$("#druck"); if(dr) dr.onclick=()=>window.print();
+    const ts=$("#tsave"); if(ts){ ts.onmousedown=e=>e.preventDefault(); ts.onclick=async()=>{ await R("lk").update({vorwort:$("#vorwort").value.trim().slice(0,900)||null, nr:$("#nr").value.trim()||RUNDE}); edit=null; male(); }; }
+    const vw=$("#vorwort"); if(vw){ vw.onfocus=()=>{ edit="vorwort"; }; vw.onblur=()=>setTimeout(()=>{ if(edit==="vorwort") edit=null; },300); }
+    const lf=$("#lkfoto"); if(lf) lf.onchange=async()=>{ const f=lf.files[0]; if(!f) return; let d; try{ d=await bildLesen(f,1400); }catch(e){ return alert("Dieses Foto geht leider nicht."); } const cap=prompt("Bildunterschrift (optional):","")||""; R("lk/bilder").push({d, cap:cap.slice(0,140), ts:Date.now()}); };
+    $$("[data-lkweg]").forEach(b=>b.onclick=()=>{ if(confirm("Foto entfernen?")) R(`lk/bilder/${b.dataset.lkweg}`).remove(); }); }
+}
+if(!Z) app.innerHTML=`<div class="wrap"><div class="card">Ausgabe nicht gefunden.</div></div>`;
+else if(!db) app.innerHTML=`<div class="wrap"><div class="card">Keine Verbindung.</div></div>`;
+else if(P.get("leitung")) leitung(); else lernende();
+</script>
+</body>
+</html>
