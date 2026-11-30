@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2A44">
+<meta name="robots" content="noindex, nofollow">
+<title>Mission Plön</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Source+Serif+4:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{ --bg:#F4F1EA; --card:#fff; --ink:#1E2A44; --muted:#6B7280; --line:#E5E0D5; --soft:#FAF8F3; --nacht:#1E2A44; --pri:#2F6FDB; --pri-2:#E3EDFF; --ok:#14A37F; --ok-2:#E2F6EF; --bad:#E2483D; --bad-2:#FDE8E6; --gold:#F5B82E; --gold-2:#FFF7E0;
+  --head:"Outfit",system-ui,sans-serif; --body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --schatten:0 1px 0 var(--line),0 8px 24px rgba(30,42,68,.06); }
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;-webkit-user-select:none;user-select:none}
+button,textarea,input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0 0 8px} .muted{color:var(--muted)} .small{font-size:14px} .mitte{text-align:center}
+.wrap{max-width:640px;margin:0 auto;padding:12px 12px 40px} .breit{max-width:1300px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--schatten);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:12px;border:0;background:var(--pri);color:#fff;font-weight:700;cursor:pointer;text-decoration:none}
+.btn.ghost{background:var(--pri-2);color:var(--pri)} .btn.rot{background:var(--bad)} .btn.gruen{background:var(--ok)} .btn.wide{width:100%} .btn:disabled{opacity:.45;cursor:default}
+.btn.klein{min-height:34px;padding:4px 12px;font-size:14px;border-radius:9px}
+.kopf{position:sticky;top:0;z-index:10;background:var(--nacht);color:#fff}
+.kopf .in{max-width:640px;margin:0 auto;padding:8px 12px;display:flex;gap:10px;align-items:center;min-height:54px}
+.kopf b{font-family:var(--head);font-size:18px} .kopf .r{margin-left:auto;font-family:var(--head);font-weight:900;font-size:20px}
+.chip{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:800;font-size:14px;color:#fff}
+.tag{display:inline-block;border-radius:999px;padding:2px 10px;font-weight:700;font-size:13px;background:var(--soft);border:1px solid var(--line);margin:2px}
+.tag.rot{background:var(--bad-2);border-color:#F6C4BF;color:#9B2C22} .tag.gruen{background:var(--ok-2);border-color:#B5E6D5;color:#0B6E55} .tag.gold{background:var(--gold-2);border-color:#F5D27A;color:#7A5300}
+.fort{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 10px} .fort i{display:block;height:100%;background:var(--ok)}
+.runde{font-weight:800;color:var(--muted);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.frage{font-family:var(--head);font-weight:800;font-size:22px;margin:6px 0 14px}
+.opts{display:grid;gap:10px}
+.opt{border:3px solid var(--line);background:#fff;border-radius:14px;min-height:56px;padding:10px 14px;text-align:left;cursor:pointer;font-weight:700;font-size:18px}
+.opt.ok{border-color:var(--ok);background:var(--ok-2)} .opt.falsch{border-color:var(--bad);background:var(--bad-2)} .opt:disabled{cursor:default}
+.linie{min-height:60px;border:3px dashed var(--line);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.kachel{min-height:46px;padding:6px 12px;border-radius:10px;border:0;background:var(--pri);color:#fff;font-weight:700;font-size:18px;cursor:pointer} .kachel.weg{visibility:hidden}
+.melde{border-radius:14px;padding:10px 14px;margin-top:12px;font-weight:800;font-size:18px} .melde.ok{background:var(--ok-2);color:var(--ok)} .melde.falsch{background:var(--bad-2);color:var(--bad)}
+.namen{display:flex;flex-wrap:wrap;gap:8px} .namen button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer} .namen button:disabled{opacity:.35;text-decoration:line-through}
+/* Story & Texte */
+.story{font-size:18px;background:linear-gradient(135deg,#1E2A44,#33476F);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.story .uhr{font-family:var(--head);font-weight:900;font-size:34px;line-height:1} .story .ort{opacity:.8;font-weight:700}
+.zettel{background:#FFFBEB;border:2px solid #F5D27A;border-radius:14px;padding:12px 14px;font-size:17px;white-space:pre-line;margin-bottom:12px}
+.zettel b{display:block;margin-bottom:4px;font-family:var(--head)}
+details.zettel summary{cursor:pointer;font-weight:800;font-family:var(--head)}
+/* Karte */
+.tresor{background:var(--nacht);color:#fff;border-radius:18px;padding:14px;margin-bottom:12px}
+.slots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+.slot{width:42px;height:52px;border-radius:10px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:900;font-size:28px;color:var(--gold)}
+.slot.leer{color:rgba(255,255,255,.3)}
+.weg-liste{display:grid;gap:10px}
+.station{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;background:#fff;border:3px solid var(--line);border-radius:16px;padding:10px;cursor:pointer;text-align:left;width:100%}
+.station .z{font-family:var(--head);font-weight:900;font-size:18px;text-align:center} .station .z span{display:block;font-size:30px}
+.station.pflicht{border-color:var(--gold)} .station.fertig{border-color:var(--ok);background:var(--ok-2)}
+.station .rechts{text-align:right;font-size:13px;font-weight:700}
+.code-in{width:100%;font-size:28px;font-family:var(--head);font-weight:900;text-align:center;letter-spacing:.2em;text-transform:uppercase;border-radius:12px;border:3px solid var(--gold);padding:8px;color:var(--ink)}
+textarea.schreib{width:100%;min-height:150px;border:3px solid var(--line);border-radius:14px;padding:10px;font-size:18px;-webkit-user-select:text;user-select:text}
+.wackel{animation:w .4s} @keyframes w{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+/* Lehrkraft */
+.reiter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px} .reiter button{border:0;border-radius:999px;padding:10px 18px;font-weight:800;background:#fff;cursor:pointer;box-shadow:var(--schatten)} .reiter button.an{background:var(--nacht);color:#fff}
+.teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.team{border-radius:20px;padding:16px;color:#fff}
+.team h2{font-size:clamp(24px,2.6vw,40px)} .team .wl{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.team .wl span{width:clamp(44px,4.5vw,64px);height:clamp(44px,4.5vw,64px);border-radius:12px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:clamp(22px,2.4vw,34px);opacity:.35}
+.team .wl span.da{opacity:1;background:rgba(255,255,255,.95)}
+.team .offen{font-family:var(--head);font-weight:900;font-size:clamp(20px,2.2vw,32px);background:var(--gold);color:var(--nacht);border-radius:12px;padding:6px 12px;display:inline-block}
+table.t{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:15px}
+table.t th,table.t td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top} table.t th{background:var(--soft);font-size:12.5px;text-transform:uppercase}
+.themen{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.thema{border-radius:12px;padding:8px 10px;background:var(--soft);border:1px solid var(--line)} .thema .bal{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0} .thema .bal i{display:block;height:100%}
+.text-k{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;background:#fff} .text-k.ok{border-color:var(--ok);background:var(--ok-2)} .text-k.nein{opacity:.5}
+.text-k textarea{width:100%;min-height:80px;font-size:16px;border-radius:8px;border:2px solid var(--pri);padding:6px}
+/* Zeitung */
+.zeitung{background:#FFFDF7;color:#111;font-family:"Source Serif 4",Georgia,serif;max-width:1000px;margin:0 auto;padding:28px 34px;box-shadow:var(--schatten)}
+.zeitung .titel{text-align:center;border-bottom:4px double #111;padding-bottom:8px;margin-bottom:6px}
+.zeitung .titel h1{font-family:"Source Serif 4",Georgia,serif;font-weight:900;font-size:52px;margin:0}
+.zeitung .unter{display:flex;justify-content:space-between;font-size:14px;border-bottom:1px solid #111;padding:4px 0 6px;margin-bottom:14px}
+.zeitung .spalten{column-count:3;column-gap:26px;column-rule:1px solid #ccc}
+.zeitung .ressort{break-inside:avoid-column;margin-bottom:16px} .zeitung .ressort h2{font-family:"Source Serif 4",Georgia,serif;font-size:22px;border-bottom:2px solid #111;margin-bottom:6px}
+.zeitung .beitrag{break-inside:avoid;margin-bottom:10px;font-size:16px;line-height:1.45} .zeitung .beitrag i{display:block;font-size:13px;color:#555;margin-top:2px}
+@media (max-width:800px){ .zeitung .spalten{column-count:1} .zeitung .titel h1{font-size:34px} }
+@media print{ body{background:#fff} .nodruck{display:none!important} .zeitung{box-shadow:none;padding:0} }
+</style>
+</head>
+<body>
+<div id="app"><div class="wrap"><div class="card">Einen Moment …</div></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="mission/ploen1.js?v=1"></script>
+<script src="namecheck.js?v=1"></script>
+<script src="hilfe.js?v=2"></script>
+<script>
+/* =========================================================
+   MISSION PLÖN – große Wiederholung als Escape-Room
+   Ablauf am Handy: Name → Lern-Check (22 Fragen) → persönliche Karte (⭐ Pflicht-Stationen)
+   → Stationen „Ein Tag in Plön“ (Lesen, Grammatik, Sätze bauen, Schreiben für die Zeitung)
+   → jede Station = 1 Buchstabe fürs Team → alle Buchstaben → Tresor-Wort knacken.
+   Lernende: mission.html        Lehrkraft (Beamer, Klasse, Zeitung): mission.html?leitung=1
+   Daten: ligaspiel/ploen-jik/mi_{TAG}/ sp/{pid}{name,team} · chk/{pid}/{i}=1|0 · st/{pid}/{sid}{a:{k:1|0},done}
+          txt/{pid}/{sid}{t,ts,ok,k} · tr/{team}{ts,von}
+   ========================================================= */
+const KURS="ploen-jik";
+const cfg={apiKey:"AIzaSyBDChXlm34Kr7Gg0Dw458GiiwoLnWJAnxM",authDomain:"lern-deutsch-arash.firebaseapp.com",databaseURL:"https://lern-deutsch-arash-default-rtdb.europe-west1.firebasedatabase.app",projectId:"lern-deutsch-arash"};
+let db=null; try{ if(!firebase.apps||!firebase.apps.length) firebase.initializeApp(cfg); db=firebase.database(); }catch(e){}
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const P=new URLSearchParams(location.search); const app=$("#app");
+const MKEY=P.get("m")||"ploen1"; const M=(window.MISSIONEN||{})[MKEY];
+const d=new Date(); const TAG=(P.get("runde")||`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`)+"_"+MKEY;
+const R=p=>db.ref(`ligaspiel/${KURS}/mi_${TAG}${p?"/"+p:""}`);
+const TEAMS=[{k:"t0",n:"Ostsee",e:"🌊",f:"#2F6FDB"},{k:"t1",n:"Wald",e:"🌲",f:"#14A37F"},{k:"t2",n:"Sonne",e:"☀️",f:"#D97706"},{k:"t3",n:"Feuer",e:"🔥",f:"#E2483D"}].slice(0, Math.max(2, Math.min(4, Number(P.get("teams"))||3)));
+function hash(s){ let h=2166136261; for(const c of String(s)){ h^=c.charCodeAt(0); h=Math.imul(h,16777619); } return h>>>0; }
+function mischS(a,key){ let x=hash(key)||1; const r=()=>{ x^=x<<13; x^=x>>>17; x^=x<<5; return (x>>>0)/4294967296; }; a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+const norm=s=>String(s||"").toLowerCase().replace(/[.,!?;:"„“]/g,"").replace(/\s+/g," ").trim();
+const woerter=s=>String(s||"").trim().split(/\s+/).filter(w=>/[a-zäöüß]/i.test(w)).length;
+const ST=M?M.stationen:[]; const STI=Object.fromEntries(ST.map(s=>[s.id,s]));
+const NCHK=M?M.check.length:0;
+
+/* ---------- gemeinsame Daten & Auswertung ---------- */
+let SP={}, CHK={}, STD={}, TXT={}, TR={};
+const chkFertig=p=>{ const c=CHK[p]||{}; return !!c.skip || Object.keys(c).filter(k=>/^\d+$/.test(k)).length>=NCHK; };
+function schwach(p){ const c=CHK[p]||{}; const s=new Set(); M.check.forEach((it,i)=>{ if(c[i]===0) s.add(it.th); }); return [...s]; }
+function pflicht(p){ const sw=schwach(p); return ST.filter(s=>s.th.some(t=>sw.includes(t))).map(s=>s.id); }
+const fertigSt=(p,sid)=>!!(((STD[p]||{})[sid]||{}).done);
+function punkte(p){ let n=0; const S=STD[p]||{}; for(const sid in S){ const a=(S[sid]||{}).a||{}; for(const k in a) if(a[k]===1) n++; if(S[sid].done) n+=3; } const t=(SP[p]||{}).team; if(t&&TR[t]) n+=5; return n; }
+function teamBuchst(t){ const m=Object.entries(SP).filter(([,x])=>x&&x.team===t).map(([p])=>p); const r={};
+  ST.forEach(s=>{ const wer=m.filter(p=>fertigSt(p,s.id)); if(wer.length) r[s.id]=wer.map(p=>(SP[p]||{}).name); }); return r; }
+function tresorPlatz(t){ const o=Object.entries(TR).filter(([,x])=>x&&x.ts).sort((a,b)=>a[1].ts-b[1].ts).map(([k])=>k); return o.indexOf(t)+1; }
+
+/* =========================================================
+   LERNENDE
+   ========================================================= */
+function lernende(){
+  let me=null, sicht={art:"karte"}, gestartet=false;
+  const MEKEY=`mi_me_${TAG}`;
+  try{ me=JSON.parse(localStorage.getItem(MEKEY)||"null"); }catch(e){}
+  const neu=()=>{ if(!me) return; if(!gestartet) return starte(); if(["karte","checkEnde","checkStart"].includes(sicht.art)) male(); else kopfNeu(); };
+  R("sp").on("value",s=>{ SP=s.val()||{}; if(me&&gestartet&&!SP[me.pid]){ abgemeldet(); return; } neu(); });
+  R("chk").on("value",s=>{ CHK=s.val()||{}; if(me&&gestartet&&(sicht.art==="check"||sicht.art==="checkStart")&&(CHK[me.pid]||{}).skip){ sicht={art:"karte"}; male(); return; } neu(); });
+  R("st").on("value",s=>{ STD=s.val()||{}; neu(); });
+  R("txt").on("value",s=>{ TXT=s.val()||{}; neu(); });
+  R("tr").on("value",s=>{ TR=s.val()||{}; neu(); });
+  if(me) los(); else namenWahl();
+
+  function abgemeldet(){ try{ localStorage.removeItem(MEKEY); }catch(e){} me=null; gestartet=false; namenWahl("Bitte wähle deinen Namen."); }
+  async function namenWahl(hinweis){
+    let namen={}; try{ namen=(await db.ref(`jugendliga/${KURS}/public/names`).once("value")).val()||{}; }catch(e){}
+    const sp=(await R("sp").once("value")).val()||{};
+    const ids=Object.keys(namen).sort((a,b)=>String(namen[a]).localeCompare(namen[b]));
+    app.innerHTML=`<div class="wrap"><div class="story" style="margin-top:3vh"><div class="uhr">🔐 Mission Plön</div><div style="margin-top:8px">Ein Tag in Plön – 7 Stationen, 7 Buchstaben, 1 Tresor. Schafft es dein Team?</div></div>
+      <div class="card"><h3>Wer bist du?</h3>${hinweis?`<p style="color:var(--bad);font-weight:700">${esc(hinweis)}</p>`:""}
+      <div class="namen">${ids.map(p=>`<button data-p="${p}" ${sp[p]?"disabled":""}>${esc(namen[p])}</button>`).join("")}</div>
+      <p class="small muted" style="margin-top:12px">Durchgestrichen = ist schon dabei. Dein Name fehlt? Sag es der Lehrkraft.</p></div></div>`;
+    $$("[data-p]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.p; const sp2=(await R("sp").once("value")).val()||{}; if(sp2[p]) return namenWahl("Dieser Name ist schon dabei.");
+      const z={}; TEAMS.forEach(t=>z[t.k]=0); Object.values(sp2).forEach(x=>{ if(x&&z[x.team]!==undefined) z[x.team]++; });
+      const min=Math.min(...Object.values(z)); const frei=TEAMS.filter(t=>z[t.k]===min); const team=frei[Math.floor(Math.random()*frei.length)].k;
+      me={pid:p, name:namen[p]}; try{ localStorage.setItem(MEKEY, JSON.stringify(me)); }catch(e){}
+      await R(`sp/${p}`).set({name:namen[p], team, ts:firebase.database.ServerValue.TIMESTAMP}); los(); }); }
+
+  function los(){ if(window.HILFE&&me) HILFE.laden(db, KURS, me.pid); if(!gestartet) app.innerHTML=`<div class="wrap"><div class="card">Einen Moment …</div></div>`; setTimeout(()=>{ if(!gestartet) starte(); }, 400);
+    setTimeout(()=>{ if(!gestartet && me && !SP[me.pid]) abgemeldet(); }, 4000); }
+  function starte(){ if(gestartet||!me||!SP[me.pid]) return; gestartet=true;
+    sicht = chkFertig(me.pid) ? {art:"karte"} : {art:"checkStart"}; male(); }
+
+  const team=()=>TEAMS.find(t=>t.k===(SP[me.pid]||{}).team)||TEAMS[0];
+  function kopf(){ const t=team(); return `<div class="kopf"><div class="in"><b>${esc(me.name)}</b><span class="chip" style="background:${t.f}">${t.e} ${esc(t.n)}</span><span class="r" id="meinePkt">⭐ ${punkte(me.pid)}</span></div></div>`; }
+  function kopfNeu(){ const m=$("#meinePkt"); if(m) m.textContent="⭐ "+punkte(me.pid); }
+
+  function male(){ if(!me||!gestartet) return;
+    const a=sicht.art;
+    if(a==="checkStart") return checkStart(); if(a==="check") return checkFrage(); if(a==="checkEnde") return checkEnde();
+    if(a==="station") return station(); return karte(); }
+
+  /* ---------- Lern-Check ---------- */
+  function checkStart(){ app.innerHTML=kopf()+`<div class="wrap"><div class="story"><div class="uhr">🧭 Schritt 1: Der Check</div><div style="margin-top:8px">Bevor die Mission beginnt: ${NCHK} kurze Fragen. So sehen wir, was du schon gut kannst – und wo du noch üben musst.</div></div>
+    <div class="card"><ol style="margin:0;padding-left:20px;font-size:18px"><li>Lies genau. Es zählt der <b>erste</b> Klick.</li><li>Danach bekommst du deine <b>Karte</b>: ⭐ = deine Pflicht-Stationen.</li><li>Dann startet die Mission mit deinem Team!</li></ol>
+    <button class="btn wide" id="go" style="margin-top:14px;min-height:56px;font-size:20px">Los geht's ▶</button></div></div>`;
+    $("#go").onclick=()=>{ sicht={art:"check", fb:null}; male(); }; }
+  function checkReihe(){ return mischS(M.check.map((_,i)=>i), me.pid+"|chk"); }
+  function checkFrage(){ const c=CHK[me.pid]||{}; if(c.skip){ sicht={art:"karte"}; return male(); } const reihe=checkReihe();
+    let i=sicht.fb?sicht.fb.i:reihe.find(k=>c[k]===undefined);
+    if(i===undefined){ sicht={art:"checkEnde"}; return male(); }
+    const it=M.check[i]; const fb=sicht.fb; const n=reihe.filter(k=>c[k]!==undefined).length;
+    const ord=mischS(it.o.map((_,j)=>j), me.pid+"|c"+i);
+    app.innerHTML=kopf()+`<div class="wrap"><div class="runde">🧭 Check · Frage ${Math.min(n+(fb?0:1),NCHK)} von ${NCHK}</div><div class="fort"><i style="width:${n/NCHK*100}%"></i></div>
+      <div class="card"><div class="frage">${esc(it.f)}</div><div class="opts">${ord.map(j=>`<button class="opt ${fb?(j===0?"ok":fb.w===j?"falsch":""):""}" data-o="${j}" ${fb?"disabled":""}>${esc(it.o[j])}</button>`).join("")}</div>
+      ${fb?`<div class="melde ${fb.w===0?"ok":"falsch"}">${fb.w===0?"✅ Richtig!":"❌ Richtig ist: "+esc(it.o[0])}</div><button class="btn wide" id="weiter" style="margin-top:12px;min-height:54px">Weiter ▶</button>`:""}</div></div>`;
+    $$("[data-o]").forEach(b=>b.onclick=()=>{ const w=Number(b.dataset.o); sicht.fb={i,w}; R(`chk/${me.pid}/${i}`).set(w===0?1:0); male(); });
+    const w=$("#weiter"); if(w) w.onclick=()=>{ sicht={art:"check", fb:null}; male(); window.scrollTo(0,0); }; }
+  function checkEnde(){ const c=CHK[me.pid]||{}; const r=M.check.filter((_,i)=>c[i]===1).length; const sw=schwach(me.pid); const gut=Object.keys(M.themen).filter(t=>!sw.includes(t));
+    const pf=pflicht(me.pid);
+    app.innerHTML=kopf()+`<div class="wrap"><div class="story"><div class="uhr">🗺️ Deine Karte</div><div style="margin-top:8px">Du hast <b>${r} von ${NCHK}</b> richtig.</div></div>
+      <div class="card"><h3>💪 Das kannst du schon</h3>${gut.map(t=>`<span class="tag gruen">${esc(M.themen[t])}</span>`).join("")||'<span class="muted">Noch nichts – aber gleich!</span>'}
+      <h3 style="margin-top:14px">🎯 Das übst du heute</h3>${sw.map(t=>`<span class="tag rot">${esc(M.themen[t])}</span>`).join("")||'<span class="muted">Nichts! Du bist Profi – hilf deinem Team. 🦸</span>'}
+      ${pf.length?`<p style="margin-top:12px">Deine <b>⭐ Pflicht-Stationen</b>: ${pf.map(id=>STI[id].e+" "+esc(STI[id].titel)).join(" · ")}<br><span class="small muted">Diese Stationen machst du selbst – auch wenn dein Team den Buchstaben schon hat.</span></p>`:""}
+      <button class="btn wide" id="go" style="margin-top:14px;min-height:56px;font-size:20px">🔐 Zur Mission ▶</button></div></div>`;
+    $("#go").onclick=()=>{ sicht={art:"karte"}; male(); window.scrollTo(0,0); }; }
+
+  /* ---------- Karte: Ein Tag in Plön ---------- */
+  function karte(){ if(!chkFertig(me.pid)){ sicht={art:"checkStart"}; return male(); }
+    const t=team(); const tb=teamBuchst(t.k); const pf=pflicht(me.pid); const alle=ST.every(s=>tb[s.id]); const offen=TR[t.k];
+    const hab=ST.filter(s=>tb[s.id]).map(s=>s.buchstabe).sort();
+    const pfOffen=pf.filter(id=>!fertigSt(me.pid,id));
+    let h=kopf()+`<div class="wrap">`;
+    h+=`<div class="tresor"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-family:var(--head);font-size:20px">🔐 Tresor von Team ${t.e} ${esc(t.n)}</b><span class="small">${hab.length} / ${ST.length}</span></div>
+      <div class="slots">${ST.map((_,i)=>hab[i]?`<div class="slot">${hab[i]}</div>`:`<div class="slot leer">?</div>`).join("")}</div>`;
+    if(offen) h+=`<div class="mitte" style="font-family:var(--head);font-size:24px;font-weight:900;color:var(--gold)">🎉 OFFEN! Das Wort war ${esc(M.code)}.<br><span style="font-size:16px;color:#fff">Platz ${tresorPlatz(t.k)} · geknackt von ${esc(offen.von||"")}</span></div>`;
+    else if(alle) h+=`<p class="mitte" style="margin:6px 0">Ihr habt alle Buchstaben! Wie heißt das Wort?<br><span class="small" style="opacity:.8">Tipp: ${esc(M.codeTipp)}</span></p>
+      <input class="code-in" id="code" maxlength="${M.code.length+2}" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn wide" id="knack" style="margin-top:8px;background:var(--gold);color:var(--nacht)">🔓 Tresor öffnen</button><div id="codeMeld" class="mitte" style="margin-top:6px;font-weight:800"></div>`;
+    else h+=`<p class="small mitte" style="margin:2px 0 0;opacity:.85">Jede Station gibt eurem Team einen Buchstaben. Teilt euch auf! Die Buchstaben sind gemischt.</p>`;
+    h+=`</div>`;
+    if(pfOffen.length) h+=`<div class="card" style="border:3px solid var(--gold);padding:10px 14px"><b>⭐ Deine Pflicht:</b> ${pfOffen.map(id=>STI[id].e).join(" ")} <span class="small muted">– diese Stationen machst du selbst.</span></div>`;
+    else if(pf.length) h+=`<div class="card" style="border:3px solid var(--ok);padding:10px 14px"><b>✅ Alle Pflicht-Stationen geschafft!</b> <span class="small muted">Mach weiter – jede Station bringt Punkte.</span></div>`;
+    h+=`<h3 style="margin:14px 4px 8px">☀️ Ein Tag in Plön</h3><div class="weg-liste">`;
+    ST.forEach(s=>{ const ich=fertigSt(me.pid,s.id); const ist=pf.includes(s.id); const wer=tb[s.id];
+      const tx=(TXT[me.pid]||{})[s.id];
+      h+=`<button class="station ${ich?"fertig":ist?"pflicht":""}" data-st="${s.id}"><div class="z"><span>${s.e}</span>${esc(s.zeit)}</div>
+        <div><b style="font-size:18px">${esc(s.titel)}</b><div class="small muted">${esc(s.ort)}${ist&&!ich?" · <b style='color:#B45309'>⭐ Pflicht für dich</b>":""}</div>
+        ${tx&&tx.ok===true?`<div class="small" style="color:var(--ok);font-weight:800">📰 Dein Text kommt in die Zeitung!</div>`:""}</div>
+        <div class="rechts">${ich?"✅ fertig":""}${wer?`<div>🔑 ${esc(wer.slice(0,2).join(", "))}${wer.length>2?" …":""}</div>`:`<div class="muted">🔒</div>`}</div></button>`; });
+    h+=`</div></div>`;
+    const alt=$("#code"); const altV=alt?alt.value:"", altF=alt&&document.activeElement===alt;
+    app.innerHTML=h;
+    const nc=$("#code"); if(nc&&altV){ nc.value=altV; } if(nc&&altF) nc.focus();
+    $$("[data-st]").forEach(b=>b.onclick=()=>oeffne(b.dataset.st));
+    const k=$("#knack"); if(k) k.onclick=knacken; const ci=$("#code"); if(ci) ci.onkeydown=e=>{ if(e.key==="Enter") knacken(); }; }
+  async function knacken(){ const ci=$("#code"); const v=norm(ci.value).replace(/\s/g,"").toUpperCase();
+    if(v===M.code){ const t=team().k; await R(`tr/${t}`).transaction(x=>x||{ts:Date.now(), von:me.name}); }
+    else { ci.classList.remove("wackel"); void ci.offsetWidth; ci.classList.add("wackel"); $("#codeMeld").textContent="❌ Nein, das ist es nicht. Probiert es noch einmal!"; } }
+
+  /* ---------- Station ---------- */
+  const LS=sid=>`mi_st_${TAG}_${me.pid}_${sid}`;
+  function oeffne(sid){ let z=null; try{ z=JSON.parse(localStorage.getItem(LS(sid))||"null"); }catch(e){}
+    const s=STI[sid];
+    if(!z||fertigSt(me.pid,sid)) z={ phase: fertigSt(me.pid,sid)?"fertig":"story", queue:s.aufgaben.map((_,k)=>k), fb:null, gelegt:[], entwurf:"" };
+    sicht={art:"station", sid, z}; male(); window.scrollTo(0,0); }
+  function merk(){ try{ localStorage.setItem(LS(sicht.sid), JSON.stringify(sicht.z)); }catch(e){} }
+  function station(){ const s=STI[sicht.sid]; const z=sicht.z; const A=(((STD[me.pid]||{})[s.id]||{}).a)||{};
+    const zur=`<button class="btn ghost klein" id="zurueck">◀ Karte</button>`;
+    const textBox=s.text?`<details class="zettel" ${z.phase==="story"||z.textAuf||(z.phase==="aufgabe"&&!(s.aufgaben[z.fb?z.fb.k:z.queue[0]]||{}).th)?"open":""} id="zt"><summary>${esc(s.text.kopf)}</summary><div style="margin-top:6px">${esc(s.text.inhalt)}</div></details>`:"";
+    let h=kopf()+`<div class="wrap"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">${zur}<span class="runde">${s.e} ${esc(s.zeit)} · ${esc(s.ort)}</span></div>`;
+    if(z.phase==="story"){
+      h+=`<div class="story"><div class="uhr">${s.e} ${esc(s.zeit)} Uhr</div><div class="ort">${esc(s.ort)} · ${esc(s.titel)}</div><div style="margin-top:10px">${esc(s.story)}</div></div>${textBox}
+        <button class="btn wide" id="los" style="min-height:56px;font-size:20px">Aufgaben ▶</button>`;
+    } else if(z.phase==="aufgabe"){
+      const k=z.fb?z.fb.k:z.queue[0]; const it=s.aufgaben[k]; const fb=z.fb; const erst=A[k]===undefined;
+      const erledigt=s.aufgaben.length-z.queue.length+(fb&&fb.ok?0:0);
+      h+=textBox+`<div class="fort"><i style="width:${erledigt/(s.aufgaben.length+1)*100}%"></i></div><div class="card">${it.th&&window.HILFE?HILFE.knopf(it.th):""}`;
+      if(it.t==="m"){ const ord=mischS(it.o.map((_,j)=>j), me.pid+"|"+s.id+k+"|"+(z.runde||0));
+        h+=`<div class="frage">${esc(it.f)}</div><div class="opts">${ord.map(j=>`<button class="opt ${fb?(j===0&&fb.ok?"ok":fb.w===j?"falsch":""):""}" data-o="${j}" ${fb?"disabled":""}>${esc(it.o[j])}</button>`).join("")}</div>`; }
+      else { const pool=mischS(it.w.map((_,j)=>j), me.pid+"|"+s.id+k); const G=z.gelegt;
+        h+=`<div class="frage">🧩 Bau den Satz!</div><div class="linie">${G.map((j,q)=>`<button class="kachel" data-raus="${q}" ${fb?"disabled":""}>${esc(it.w[j])}</button>`).join("")}${G.length===it.w.length?`<b style="font-size:22px">${esc(it.p)}</b>`:""}</div>
+          <div class="pool">${pool.map(j=>`<button class="kachel ${G.includes(j)?"weg":""}" data-rein="${j}" ${fb?"disabled":""}>${esc(it.w[j])}</button>`).join("")}</div>
+          ${fb?"":`<div style="display:flex;gap:8px"><button class="btn ghost" id="leeren" style="flex:1">↺ neu</button><button class="btn" id="pruef" style="flex:2" ${G.length===it.w.length?"":"disabled"}>✓ Prüfen</button></div>`}`; }
+      if(fb) h+=`<div class="melde ${fb.ok?"ok":"falsch"}">${fb.ok?(fb.erst?"✅ Richtig! +1 ⭐":"✅ Richtig!"):"❌ Leider falsch. Die Aufgabe kommt gleich noch einmal – lies genau!"}</div><button class="btn wide" id="weiter" style="margin-top:12px;min-height:54px">Weiter ▶</button>`;
+      h+=`</div><p class="small muted mitte">Für den Buchstaben: alle Aufgaben richtig + ein kurzer Text.</p>`;
+    } else if(z.phase==="schreiben"){
+      const w=s.schreiben; const n=woerter(z.entwurf);
+      h+=`<div class="card"><div class="runde">📰 Für die ${esc(M.zeitung)} · Ressort ${esc(w.ressort)}</div><div class="frage" style="font-size:20px">${esc(w.auftrag)}</div>
+        <div class="zettel" style="margin-bottom:10px"><b>Hilfe-Sätze</b>${esc(w.muster)}</div>
+        <textarea class="schreib" id="txt" placeholder="Schreib hier …" spellcheck="false" autocomplete="off">${esc(z.entwurf)}</textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><span class="small ${n>=w.min?"":"muted"}" id="wz">${n} Wörter ${n>=w.min?"✅":`(mindestens ${w.min})`}</span></div>
+        <button class="btn wide gruen" id="abgeben" style="margin-top:10px;min-height:54px" ${n>=w.min?"":"disabled"}>📨 Abgeben & Buchstaben holen</button>
+        <p class="small muted">Die Lehrkraft liest deinen Text. Die besten Texte kommen in die Zeitung – mit deinem Namen!</p></div>`;
+    } else {
+      const tx=(TXT[me.pid]||{})[s.id]||{};
+      h+=`<div class="story mitte"><div style="font-size:18px">Station geschafft! Dein Buchstabe für das Team:</div><div style="font-family:var(--head);font-weight:900;font-size:90px;color:var(--gold);line-height:1.1">${esc(s.buchstabe)}</div><div class="small" style="opacity:.8">Er liegt jetzt im Tresor – gemischt mit den anderen.</div></div>
+        <div class="card"><b>📰 Dein Text:</b><div style="white-space:pre-line;margin-top:4px">${esc(tx.k||tx.t||"")}</div>${tx.ok===true?`<div class="melde ok">📰 Kommt in die Zeitung!</div>`:tx.k?`<div class="small muted">✎ Die Lehrkraft hat deinen Text verbessert.</div>`:""}</div>
+        <button class="btn wide" id="zurueck2" style="min-height:56px;font-size:20px">◀ Zur Karte – nächste Station!</button>`;
+    }
+    h+=`</div>`; app.innerHTML=h; bindeSt(); if(window.HILFE) HILFE.binden(app); }
+
+  function bindeSt(){ const s=STI[sicht.sid]; const z=sicht.z;
+    const zu=()=>{ merk(); sicht={art:"karte"}; male(); window.scrollTo(0,0); };
+    const zb=$("#zurueck"); if(zb) zb.onclick=zu; const zb2=$("#zurueck2"); if(zb2) zb2.onclick=zu;
+    const zt=$("#zt"); if(zt) zt.ontoggle=()=>{ z.textAuf=zt.open; };
+    const l=$("#los"); if(l) l.onclick=()=>{ z.phase="aufgabe"; z.textAuf=false; merk(); male(); };
+    const antw=ok=>{ const k=z.queue[0]; const A=(((STD[me.pid]||{})[s.id]||{}).a)||{}; const erst=A[k]===undefined;
+      if(erst) R(`st/${me.pid}/${s.id}/a/${k}`).set(ok?1:0);
+      z.fb={k, ok, erst, w:z._w}; merk(); male(); };
+    $$("[data-o]").forEach(b=>b.onclick=()=>{ const j=Number(b.dataset.o); z._w=j; antw(j===0); });
+    $$("[data-rein]").forEach(b=>b.onclick=()=>{ z.gelegt.push(Number(b.dataset.rein)); male(); });
+    $$("[data-raus]").forEach(b=>b.onclick=()=>{ z.gelegt.splice(Number(b.dataset.raus),1); male(); });
+    const le=$("#leeren"); if(le) le.onclick=()=>{ z.gelegt=[]; male(); };
+    const pr=$("#pruef"); if(pr) pr.onclick=()=>{ const it=s.aufgaben[z.queue[0]]; const satz=norm(z.gelegt.map(j=>it.w[j]).join(" ")); z._w=-1;
+      antw([it.w.join(" "), ...(it.a||[])].map(norm).includes(satz)); };
+    const we=$("#weiter"); if(we) we.onclick=()=>{ const k=z.queue.shift(); if(!z.fb.ok){ z.queue.push(k); z.runde=(z.runde||0)+1; } z.fb=null; z.gelegt=[];
+      if(!z.queue.length) z.phase="schreiben"; merk(); male(); window.scrollTo(0,0); };
+    const tx=$("#txt"); if(tx){ tx.oninput=()=>{ z.entwurf=tx.value; merk(); const n=woerter(tx.value); const w=s.schreiben;
+      $("#wz").textContent=`${n} Wörter ${n>=w.min?"✅":`(mindestens ${w.min})`}`; $("#wz").className="small "+(n>=w.min?"":"muted"); $("#abgeben").disabled=n<w.min; }; }
+    const ab=$("#abgeben"); if(ab) ab.onclick=async()=>{ ab.disabled=true; const t=z.entwurf.trim().slice(0,1200);
+      await R(`txt/${me.pid}/${s.id}`).set({t, ts:firebase.database.ServerValue.TIMESTAMP});
+      await R(`st/${me.pid}/${s.id}/done`).set(firebase.database.ServerValue.TIMESTAMP);
+      z.phase="fertig"; merk(); male(); window.scrollTo(0,0); }; }
+}
+
+/* =========================================================
+   LEHRKRAFT
+   ========================================================= */
+function leitung(){
+  document.body.style.userSelect="auto";
+  let reiter=P.get("zeitung")?"zeitung":"karte", edit=null;
+  const neu=()=>{ if(edit) return; male(); };
+  R("sp").on("value",s=>{ SP=s.val()||{}; neu(); }); R("chk").on("value",s=>{ CHK=s.val()||{}; neu(); });
+  R("st").on("value",s=>{ STD=s.val()||{}; neu(); }); R("txt").on("value",s=>{ TXT=s.val()||{}; neu(); }); R("tr").on("value",s=>{ TR=s.val()||{}; neu(); });
+  const LINK=location.host+location.pathname+(MKEY!=="ploen1"?"?m="+MKEY:"");
+  function male(){ const y=window.scrollY;
+    let h=`<div class="breit"><div class="reiter nodruck">${[["karte","🗺️ Beamer: Teams"],["klasse","👥 Klasse & Lernstand"],["zeitung","📰 Zeitung"]].map(([k,n])=>`<button class="${reiter===k?"an":""}" data-r="${k}">${n}</button>`).join("")}
+      <span style="margin-left:auto" class="small muted">Lernende öffnen: <b>${esc(LINK)}</b></span></div>`;
+    h+= reiter==="karte"?beamer():reiter==="klasse"?klasse():zeitung();
+    h+=`</div>`; app.innerHTML=h;
+    $$("[data-r]").forEach(b=>b.onclick=()=>{ reiter=b.dataset.r; edit=null; male(); window.scrollTo(0,0); });
+    bind(); window.scrollTo(0,y); }
+
+  function beamer(){
+    return `<div class="card"><h1 style="font-size:clamp(28px,3vw,48px)">🔐 Mission Plön – Ein Tag in Plön</h1><p style="font-size:clamp(16px,1.5vw,22px);margin:0">Öffne <b>${esc(LINK)}</b> · Check → Karte → Stationen → 7 Buchstaben → Tresor-Wort!</p></div>
+      <div class="teams">${TEAMS.map(t=>{ const tb=teamBuchst(t.k); const m=Object.values(SP).filter(x=>x&&x.team===t.k).map(x=>x.name); const o=TR[t.k];
+        return `<div class="team" style="background:${t.f}"><h2>${t.e} ${esc(t.n)}</h2><div style="font-weight:700;opacity:.9">${m.map(esc).join(" · ")||"–"}</div>
+          <div class="wl">${ST.map(s=>`<span class="${tb[s.id]?"da":""}" title="${esc(s.titel)}">${s.e}</span>`).join("")}</div>
+          <div style="font-family:var(--head);font-weight:900;font-size:clamp(20px,2vw,30px)">🔑 ${Object.keys(tb).length} / ${ST.length}</div>
+          ${o?`<div class="offen" style="margin-top:8px">🔓 Tresor offen! Platz ${tresorPlatz(t.k)}</div>`:""}</div>`; }).join("")}</div>`; }
+
+  function klasse(){ const L=Object.entries(SP).filter(([,x])=>x&&x.name).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
+    /* Lernstand pro Thema */
+    const TH=Object.keys(M.themen).map(th=>{ const idx=M.check.map((it,i)=>it.th===th?i:-1).filter(i=>i>=0); let r=0,n=0; const ex=[], sw=[];
+      L.forEach(([p,x])=>{ const c=CHK[p]||{}; const v=idx.map(i=>c[i]).filter(z=>z!==undefined); if(!v.length) return; r+=v.filter(z=>z===1).length; n+=v.length; if(v.length===idx.length&&v.every(z=>z===1)) ex.push(x.name); if(v.some(z=>z===0)) sw.push(x.name); });
+      return {th, q:n?r/n:null, ex, sw}; }).sort((a,b)=>(a.q??2)-(b.q??2));
+    let h=`<div class="card"><h2>🎯 Lernstand der Klasse (aus dem Check)</h2><p class="small muted">Oben die Themen, die am meisten wackeln. 🦸 = alle Fragen richtig – diese Personen können anderen helfen.</p><div class="themen">${TH.map(z=>{ const pz=z.q===null?null:Math.round(z.q*100); const f=pz===null?"#ccc":pz<60?"var(--bad)":pz<80?"var(--gold)":"var(--ok)";
+      return `<div class="thema"><b>${esc(M.themen[z.th])}</b> <span style="float:right;font-weight:800">${pz===null?"–":pz+" %"}</span><div class="bal"><i style="width:${pz||0}%;background:${f}"></i></div>
+        ${z.sw.length?`<div class="small">🎯 ${z.sw.map(esc).join(", ")}</div>`:""}${z.ex.length?`<div class="small" style="color:var(--ok)">🦸 ${z.ex.map(esc).join(", ")}</div>`:""}</div>`; }).join("")}</div></div>`;
+    h+=`<div class="card"><table class="t"><tr><th>Name</th><th>Team</th><th>Check</th><th>Übt heute</th><th>Stationen</th><th>⭐</th><th></th></tr>${L.map(([p,x])=>{ const t=TEAMS.find(t=>t.k===x.team)||TEAMS[0]; const c=CHK[p]||{};
+      const r=M.check.filter((_,i)=>c[i]===1).length, n=M.check.filter((_,i)=>c[i]!==undefined).length; const pf=pflicht(p);
+      return `<tr><td><b>${esc(x.name)}</b></td><td><button class="chip" style="background:${t.f};border:0;cursor:pointer" data-team="${p}" title="Team wechseln">${t.e} ${esc(t.n)}</button></td>
+        <td>${c.skip?"übersprungen":`${r}/${n}${n<NCHK?` <span class="small muted">(läuft)</span>`:""}`}</td>
+        <td>${schwach(p).map(th=>`<span class="tag rot">${esc(M.themen[th])}</span>`).join("")}</td>
+        <td style="font-size:20px">${ST.map(s=>fertigSt(p,s.id)?s.e:pf.includes(s.id)?`<span title="Pflicht offen" style="opacity:.35;outline:2px solid var(--gold);border-radius:6px">${s.e}</span>`:`<span style="opacity:.15">${s.e}</span>`).join(" ")}</td>
+        <td><b>${punkte(p)}</b></td><td style="white-space:nowrap">${chkFertig(p)?"":`<button class="btn ghost klein" data-skip="${p}">Check überspringen</button> `}<button class="btn ghost klein" data-abm="${p}">✕ abmelden</button></td></tr>`; }).join("")||'<tr><td colspan="7" class="muted">Noch niemand dabei.</td></tr>'}</table>
+      <p class="small muted">Stationen: farbig = fertig · gold umrandet = Pflicht noch offen · blass = noch nicht gemacht. Team-Chip antippen = Team wechseln (z. B. für Nachzügler).</p></div>
+      <div class="card nodruck"><button class="btn rot" id="reset">🗑 Neue Mission (alle Daten von heute löschen)</button></div>`;
+    return h; }
+
+  function zeitung(){ const texte=[]; Object.entries(TXT).forEach(([p,o])=>Object.entries(o||{}).forEach(([sid,x])=>{ if(x&&STI[sid]) texte.push({p,sid,x,name:(SP[p]||{}).name||"?"}); }));
+    const frei=texte.filter(z=>z.x.ok===true);
+    let h=`<div class="card nodruck"><h2>📰 Redaktion</h2><p class="muted small">Lies die Texte. <b>✓ Zeitung</b> = kommt in die Zeitung. <b>✎</b> = verbessern (die Person sieht die Korrektur). Unten siehst du die Zeitung – zum Zeigen am Beamer oder zum Drucken.</p>
+      <button class="btn" id="druck">🖨️ Zeitung drucken</button> <span class="small muted">${frei.length} von ${texte.length} Texten in der Zeitung</span></div>`;
+    h+=`<div class="nodruck" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px">${ST.map(s=>{ const L=texte.filter(z=>z.sid===s.id).sort((a,b)=>(a.x.ts||0)-(b.x.ts||0));
+      return `<div class="card"><h3>${esc(s.schreiben.ressort)} <span class="small muted">(${s.e} ${esc(s.titel)})</span></h3>${L.map(z=>{ const key=z.p+"/"+z.sid; const ed=edit===key;
+        return `<div class="text-k ${z.x.ok===true?"ok":z.x.ok===false?"nein":""}"><b>${esc(z.name)}</b>${z.x.k?` <span class="tag gold">verbessert</span>`:""}
+          ${ed?`<textarea id="edt">${esc(z.x.k||z.x.t)}</textarea><div style="margin-top:6px"><button class="btn gruen klein" data-save="${key}">💾 Speichern & in die Zeitung</button> <button class="btn ghost klein" data-abbr="1">Abbrechen</button></div>`
+            :`<div style="white-space:pre-line;margin:4px 0">${esc(z.x.k||z.x.t)}</div>${z.x.k?`<div class="small muted" style="white-space:pre-line">Original: ${esc(z.x.t)}</div>`:""}
+            <div style="margin-top:6px"><button class="btn gruen klein" data-ok="${key}">✓ Zeitung</button> <button class="btn ghost klein" data-edit="${key}">✎ verbessern</button> <button class="btn ghost klein" data-nein="${key}">✗ nicht drucken</button></div>`}</div>`; }).join("")||'<p class="small muted">Noch keine Texte.</p>'}</div>`; }).join("")}</div>`;
+    const heute=new Date().toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    h+=`<div class="zeitung" style="margin-top:16px"><div class="titel"><h1>${esc(M.zeitung)}</h1></div><div class="unter"><span>${esc(heute)}</span><span>Von uns – für alle in Plön</span><span>Ausgabe Nr. 1</span></div>
+      <div class="spalten">${ST.map(s=>{ const L=frei.filter(z=>z.sid===s.id); if(!L.length) return ""; return `<div class="ressort"><h2>${esc(s.schreiben.ressort)}</h2>${L.map(z=>`<div class="beitrag">${esc(z.x.k||z.x.t)}<i>– ${esc(z.name)}</i></div>`).join("")}</div>`; }).join("")||'<p>Noch keine Texte freigegeben.</p>'}</div></div>`;
+    return h; }
+
+  function bind(){
+    const setz=(key,obj)=>{ const [p,sid]=key.split("/"); R(`txt/${p}/${sid}`).update(obj); };
+    $$("[data-ok]").forEach(b=>b.onclick=()=>setz(b.dataset.ok,{ok:true}));
+    $$("[data-nein]").forEach(b=>b.onclick=()=>setz(b.dataset.nein,{ok:false}));
+    $$("[data-edit]").forEach(b=>b.onclick=()=>{ edit=b.dataset.edit; male(); const t=$("#edt"); if(t) t.focus(); });
+    $$("[data-abbr]").forEach(b=>b.onclick=()=>{ edit=null; male(); });
+    $$("[data-save]").forEach(b=>b.onclick=()=>{ const k=b.dataset.save; const v=$("#edt").value.trim(); edit=null; setz(k,{k:v, ok:true}); male(); });
+    const dr=$("#druck"); if(dr) dr.onclick=()=>window.print();
+    $$("[data-team]").forEach(b=>b.onclick=()=>{ const p=b.dataset.team; const i=TEAMS.findIndex(t=>t.k===(SP[p]||{}).team); R(`sp/${p}/team`).set(TEAMS[(i+1)%TEAMS.length].k); });
+    $$("[data-skip]").forEach(b=>b.onclick=()=>{ if(confirm(`${(SP[b.dataset.skip]||{}).name}: Check überspringen? (Dann gibt es keine Pflicht-Stationen.)`)) R(`chk/${b.dataset.skip}/skip`).set(true); });
+    $$("[data-abm]").forEach(b=>b.onclick=()=>{ const p=b.dataset.abm; if(confirm(`${(SP[p]||{}).name||"?"} abmelden? Alles von diesem Namen wird gelöscht, das Handy wählt den Namen neu.`)){ ["sp","chk","st","txt"].forEach(k=>R(`${k}/${p}`).remove()); } });
+    const rs=$("#reset"); if(rs) rs.onclick=()=>{ if(confirm("Wirklich alles von heute löschen (Teams, Check, Stationen, Texte, Tresore)?")) R().remove(); }; }
+}
+if(!M) app.innerHTML=`<div class="wrap"><div class="card">Mission nicht gefunden.</div></div>`;
+else if(!db) app.innerHTML=`<div class="wrap"><div class="card">Keine Verbindung.</div></div>`;
+else if(P.get("leitung")) leitung(); else lernende();
+</script>
+</body>
+</html>
