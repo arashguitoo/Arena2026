@@ -127,7 +127,7 @@ body.vollbild .reiter{display:none}
 <div id="app"><div class="wrap"><div class="card">Einen Moment …</div></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="zeitung/basis.js?v=1"></script>
+<script src="zeitung/basis.js?v=2"></script>
 <script src="zeitung/ausgaben.js?v=1"></script>
 <script src="namecheck.js?v=2"></script>
 <script src="hilfe.js?v=2"></script>
@@ -164,7 +164,7 @@ async function ausgabeLaden(){
   AKEY=(P.get("a")||"").replace(/[^\w-]/g,"");
   if(!AKEY){ try{ AKEY=(await ZR("aktuell").once("value")).val(); }catch(e){} }
   const L=window.ZEITUNG_LISTE||[]; if(!AKEY||!L.some(x=>x.id===AKEY)) AKEY=(L[L.length-1]||{}).id;
-  await ladeSkript(`zeitung/${AKEY}.js?v=1`); A=window.ZEITUNG_AUSGABEN[AKEY]; if(!A) throw new Error("Ausgabe fehlt");
+  await ladeSkript(`zeitung/${AKEY}.js?v=2`); A=window.ZEITUNG_AUSGABEN[AKEY]; if(!A) throw new Error("Ausgabe fehlt");
   AUF=A.auftraege.map(x=>{ if(typeof x==="string") return Object.assign({id:x}, B0.auftraege[x]);
     if(x.interview){ const r=A.interviews.find(i=>i.id===x.interview); return Object.assign({}, x, {runde:r, info:`Du interviewst eine Person aus der Klasse. Thema: ${r.titel}. Wähle Fragen, frag mündlich und tippe die Antworten an.`,
       schritte:[ ...(r.uebung?[Object.assign({typ:"uebung"}, r.uebung)]:[]), {typ:"interview", runde:r.id} ]}); }
@@ -185,6 +185,29 @@ let SP={}, PAAR={}, UM={}, LK={};
 const umStand=q=>{ const n=q.o.map(()=>0); Object.values(UM[q.id]||{}).forEach(i=>{ if(n[i]!==undefined) n[i]++; }); return n; };
 function balken(q){ const n=umStand(q); const max=Math.max(1,...n); return q.o.map((o,i)=>`<div class="bal"><span>${esc(o)}</span><span class="s"><i style="width:${n[i]/max*100}%"></i></span><span>${n[i]}</span></div>`).join(""); }
 
+/* ---------- Kettengeschichte: gemeinsame Helfer ----------
+   kette/{plan:{q:[pids], spk, A, B}, zug, pfad:{kapitel:Option}, saetze:{zug:{p,n,t,k,ts}}} · kettelive{p,d,ts} */
+let KETTE={};
+const KD=()=>A.kette;
+function kettePlan(K){ if(!K||!K.plan||!KD()) return null; const z=[]; const n=KD().kapitel.length;
+  KD().kapitel.forEach((_,ki)=>{ z.push({kap:ki, typ:"ordnen"}); for(let i=0;i<K.plan.spk;i++) z.push({kap:ki, typ:"schreiben"}); z.push({kap:ki, typ:ki===n-1?"ende":"entscheidung"}); }); return z; }
+function ketteVariante(K,ki){ const vs=KD().kapitel[ki].varianten; if(ki===0) return vs[0]; const v=Number(((K||{}).pfad||{})[ki-1])||0; return vs[Math.min(v,vs.length-1)]; }
+const ketteNamen=(K,t)=>String(t||"").replace(/\{A\}/g,((K||{}).plan||{}).A||"Lina").replace(/\{B\}/g,((K||{}).plan||{}).B||"Samir");
+const qVon=K=>Object.values(((K||{}).plan||{}).q||{});
+const schreiberVon=(K,z)=>{ const q=qVon(K); return q.length?q[z%q.length]:null; };
+function ketteKapitel(K){ const Z=kettePlan(K)||[]; const out=[];
+  Z.forEach((zg,z)=>{ const x=((K||{}).saetze||{})[z]; if(!x) return; if(!out[zg.kap]) out[zg.kap]={nr:zg.kap+1, titel:ketteNamen(K,ketteVariante(K,zg.kap).titel), teile:[]};
+    out[zg.kap].teile.push({t:ketteNamen(K, x.k||x.t), p:x.p, n:x.n, typ:zg.typ, z}); }); return out.filter(Boolean); }
+function ketteQueue(ids){ const m=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]); const r1=m(ids); let r2=m(ids); if(r2.length>1&&r2[0]===r1[r1.length-1]) r2.push(r2.shift()); return [...r1,...r2]; }
+function ketteStarten(ids, namen){ const spk=Math.max(1,Math.min(6,Math.round((2*ids.length-10)/5))); const ab=ids.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  return {plan:{q:ketteQueue(ids), spk, A:namen(ab[0])||"Lina", B:namen(ab[1])||"Samir"}, zug:0, pfad:{}, saetze:{}, start:Date.now()}; }
+/* Grammatik: Nach „Plötzlich, Dann …“ kommt das Verb (Platz 2) */
+function inversionsTipp(t, K){ const adv=["Plötzlich","Dann","Danach","Zum Glück","Leider","Deshalb","Später","Jetzt","Zuerst","Am Ende","Am Abend","Heute"]; const pron=["ich","du","er","sie","es","wir","ihr","man","der","die","das","ein","eine","alle"];
+  const namen=[((K||{}).plan||{}).A,((K||{}).plan||{}).B].filter(Boolean).map(x=>x.toLowerCase());
+  for(const satz of String(t).split(/(?<=[.!?])\s+/)) for(const a of adv){ if(satz.startsWith(a+" ")||satz.startsWith(a+", ")){ const w=(satz.slice(a.length).replace(/^[,\s]+/,"").split(/\s+/)[0]||""); const wl=w.toLowerCase().replace(/[^a-zäöüß]/g,"");
+      if(pron.includes(wl)||namen.includes(wl)) return `Nach „${a}“ kommt das Verb auf Platz 2: „${a} <Verb> ${w} …“ – zum Beispiel „${a} geht ${w} …“`; } }
+  return ""; }
+
 /* Satzbaukasten: Lücken zählen und Text bauen */
 const anzLuecken=saetze=>saetze.reduce((n,s)=>n+s.filter(t=>typeof t==="object").length,0);
 function satzText(satz, werte, start, an){ let k=start; return gross(satz.map(t=>typeof t==="object"?(werte[k++]||"…"):String(t).replace("{AN}", an||"…")).join("")); }
@@ -200,6 +223,7 @@ function lernende(){
   R("sp").on("value",s=>{ SP=s.val()||{}; neu(); });
   R("paar").on("value",s=>{ PAAR=s.val()||{}; neu(); });
   R("um").on("value",s=>{ UM=s.val()||{}; });
+  R("kette").on("value",s=>{ KETTE=s.val()||{}; if(!me||!gestartet) return; if(sicht.art==="kette") male(); else if(sicht.art==="start") male(); });
   R("lk").on("value",s=>{ const alt=JSON.stringify([LK.frei,LK.block]); LK=s.val()||{}; if(alt!==JSON.stringify([LK.frei,LK.block])) neu(); });
   if(me) los(); else namenWahl();
   function neu(){ if(!me) return; if(!gestartet) return starte(); if(sicht.art==="start") male(); }
@@ -218,7 +242,7 @@ function lernende(){
   const kopf=()=>`<div class="kopf"><div class="in"><b>📰 ${esc(me.name)}</b><span class="r">${PROBE?"👀 Vorschau – nichts zählt":`Ausgabe ${A.nr} · ${esc(A.thema)}`}</span></div></div>`;
   const zurStart=()=>{ sicht={art:"start"}; live({a:null}); male(); window.scrollTo(0,0); };
   function male(){ if(!me) return; if(!PROBE&&Object.keys(SP).length&&!SP[me.pid]){ try{ localStorage.removeItem(MEKEY); }catch(e){} me=null; gestartet=false; return namenWahl(); }
-    if(sicht.art==="auf") return auftrag(); return start(); }
+    if(sicht.art==="auf") return auftrag(); if(sicht.art==="kette") return ketteSicht(); return start(); }
 
   /* Live-Einblick für die Lehrkraft */
   let liveT=0, liveWart=null;
@@ -232,6 +256,8 @@ function lernende(){
     A.bloecke.forEach(bl=>{ const auf=bl.auf.map(id=>AUFI[id]).filter(Boolean); if(!auf.length) return; const offen=frei(bl.id);
       h+=`<div class="block">${offen?"":"🔒 "}${esc(bl.t)} ${jetzt===bl.id?`<span class="jetzt">JETZT</span>`:""}</div>`;
       auf.forEach(a=>{ if(a.einmalig&&GEB&&!MEIN[a.id]) { return; }
+        if(a.spezial==="kette"){ const Z=kettePlan(KETTE); const z=KETTE.zug||0; const dran=Z&&z<Z.length&&schreiberVon(KETTE,z)===me.pid; const fertigK=Z&&z>=Z.length;
+          h+=`<button class="auftr ${fertigK?"fertig":""} ${!offen?"zu":""} ${dran?"neu":""}" data-a="${a.id}" ${offen?"":"disabled"}><span class="ic">${a.icon}</span><span><b>${esc(a.titel)}</b></span><span class="st">${!offen?"kommt später":dran?"✍️ Du bist dran!":fertigK?"✅ fertig":Z?`Zug ${z+1}/${Z.length}`:"⏳"}</span></button>`; return; }
         const keys=keysVon(a); const fertigK=keys.filter(k=>MEIN[k]); ges++; if(fertigK.length) n++;
         const voll=fertigK.length>=keys.length; const st=!offen?"kommt später":a.mehrfach?`${fertigK.length}/${keys.length} ${fertigK.length?"✅":""}`:status(a.id);
         h+=`<button class="auftr ${fertigK.length?"fertig":""} ${!offen?"zu":""} ${offen&&!fertigK.length&&jetzt===bl.id?"neu":""}" data-a="${a.id}" ${offen?"":"disabled"}><span class="ic">${a.icon}</span><span><b>${esc(a.titel)}</b>${a.mehrfach&&!voll&&fertigK.length?`<div class="small muted">Tippe für noch einen Beitrag</div>`:""}</span><span class="st">${st}</span></button>`; }); });
@@ -239,7 +265,7 @@ function lernende(){
     $$("[data-a]").forEach(b=>b.onclick=()=>oeffne(b.dataset.a)); }
 
   /* ---------- einen Auftrag öffnen ---------- */
-  function oeffne(id){ const a=AUFI[id]; const keys=keysVon(a);
+  function oeffne(id){ const a=AUFI[id]; if(a.spezial==="kette"){ sicht={art:"kette", pz:0, gelegt:[], fb:null, entwurf:"", wahl:null, ord:[]}; male(); window.scrollTo(0,0); return; } const keys=keysVon(a);
     let key=keys.find(k=>!MEIN[k]); let fertigAnsicht=false; if(!key){ key=keys[keys.length-1]; fertigAnsicht=true; }
     if(!a.mehrfach&&MEIN[a.id]) fertigAnsicht=true;
     const schritte=a.schritte.filter(s=>!(s.nurErstes&&key!==a.id));
@@ -382,6 +408,67 @@ function lernende(){
   STEP.lesen.bind=s=>STEP.uebung.bind(s);
   function itemsVon(s){ if(s.typ==="lesen"&&!s.eigeneFragen) return artikelAktiv(LK).fragen; return s.items||[]; }
 
+  /* ---------- 📖 Kettengeschichte ---------- */
+  function ketteSicht(){ const K=KETTE; const Z=kettePlan(K); const z=K.zug||0; const z0=sicht;
+    let h=kopf()+`<div class="wrap"><button class="btn ghost klein" id="zur" style="margin-bottom:8px">◀ Redaktion</button><div class="banner"><h2>📖 ${esc(KD().titel)}</h2><div>Eine Kettengeschichte – jede Person schreibt weiter. Eure Entscheidungen bestimmen, wie es weitergeht!</div></div>`;
+    if(!Z){ h+=`<div class="card mitte"><div style="font-size:50px">⏳</div><h3>Gleich geht's los!</h3><p>Die Lehrkraft startet die Geschichte.</p>${PROBE?`<button class="btn" id="probeStart">👀 Ausprobieren (nur Vorschau)</button>`:""}</div>`+puzzleHtml()+`</div>`; app.innerHTML=h; $("#zur").onclick=zurStart; const ps=$("#probeStart"); if(ps) ps.onclick=()=>R("kette").set(ketteStarten([me.pid],()=>"")); bindePuzzle(); return; }
+    const kap=ketteKapitel(K); const fertig=z>=Z.length; const dran=!fertig&&schreiberVon(K,z)===me.pid; const zg=Z[z]; const V=zg?ketteVariante(K,zg.kap):null;
+    const geschichte=(nurLetzte)=>{ const L=nurLetzte?kap.slice(-1):kap; return L.map(k=>`<div style="margin-bottom:10px"><b style="font-family:var(--head)">Kapitel ${k.nr}: ${esc(k.titel)}</b><div>${k.teile.map(t=>`<span title="${esc(t.n||"")}" style="${t.p===me.pid?"background:#FFF2C4;border-radius:4px":""}">${esc(t.t)}</span>`).join(" ")}</div></div>`).join(""); };
+    if(fertig){ h+=`<div class="card mitte"><div style="font-size:54px">🎉</div><h2>Die Geschichte ist fertig!</h2><p>Sie kommt auf die letzte Seite der Zeitung.</p></div><div class="infobox">${geschichte(false)}</div></div>`; app.innerHTML=h; $("#zur").onclick=zurStart; return; }
+    if(kap.length) h+=`<details class="infobox" ${dran?"open":""}><summary>📖 Die Geschichte bis jetzt (${Object.keys(K.saetze||{}).length} Züge)</summary>${geschichte(kap.length>1&&!dran?false:false)}</details>`;
+    if(!dran){ let n=0; for(let j=z;j<Z.length;j++){ if(schreiberVon(K,j)===me.pid){ n=j-z; break; } if(j===Z.length-1) n=-1; }
+      h+=`<div class="card"><b>✍️ Jetzt schreibt: ${esc((SP[schreiberVon(K,z)]||{}).name||"…")}</b> · Zug ${z+1} von ${Z.length}<div class="small muted">${n>0?`Du bist in <b>${n}</b> ${n===1?"Zug":"Zügen"} dran – mach dich bereit!`:n<0?"Du warst schon dran – danke! Lies mit und löse Puzzles.":""}</div></div>`+puzzleHtml()+`</div>`;
+      app.innerHTML=h; $("#zur").onclick=zurStart; bindePuzzle(); return; }
+    /* Ich bin dran */
+    h+=`<div class="card" style="border:3px solid var(--gold)"><div class="small muted">✍️ Du bist dran! · Zug ${z+1} von ${Z.length} · Kapitel ${zg.kap+1}: ${esc(ketteNamen(K,V.titel))}</div>`;
+    if(zg.typ==="ordnen"){ const ord=mischS(V.ordnen.map((_,i)=>i), "k"+z); const G=z0.ord||[];
+      h+=`<h3 style="margin-top:6px">🧩 Neues Kapitel! Bring den Anfang in die richtige Reihenfolge.</h3><p class="small muted" style="margin-top:0">Tippe die Sätze nacheinander an. Achte auf Wörter wie „Plötzlich“ oder „Dann“.</p>
+        <div class="linie" style="flex-direction:column;align-items:stretch">${G.map((i,j)=>`<button class="opt" data-oraus="${j}" style="min-height:44px;font-size:16px;background:var(--pri-2)">${j+1}. ${esc(ketteNamen(K,V.ordnen[i]))}</button>`).join("")||'<span class="muted small" style="padding:8px">Hier kommt die Reihenfolge hin …</span>'}</div>
+        <div class="opts">${ord.filter(i=>!G.includes(i)).map(i=>`<button class="opt" data-orein="${i}" style="min-height:44px;font-size:16px">${esc(ketteNamen(K,V.ordnen[i]))}</button>`).join("")}</div>
+        ${z0.fb?`<div class="melde falsch">❌ Noch nicht richtig. Tippe einen Satz oben an, um ihn zurückzulegen.</div>`:""}
+        <button class="btn wide gruen" id="kSenden" style="margin-top:12px;min-height:54px" ${G.length===V.ordnen.length?"":"disabled"}>✓ Prüfen & weitergeben</button>`; }
+    else { const istEnt=zg.typ==="entscheidung"; const ent=istEnt?V.entscheidung:null;
+      h+=`<div class="infobox" style="margin-top:8px">${geschichte(true)}</div>`;
+      if(istEnt&&z0.wahl==null) h+=`<h3>🔀 Entscheide: ${esc(ketteNamen(K,ent.f))}</h3><p class="small muted" style="margin-top:0">Deine Wahl bestimmt das nächste Kapitel!</p><div class="opts">${ent.o.map((o,i)=>`<button class="opt" data-kw="${i}">${esc(ketteNamen(K,o))}</button>`).join("")}</div>`;
+      else { const min=zg.typ==="ende"?6:istEnt?4:5; const n=woerter(z0.entwurf); const tipp=inversionsTipp(z0.entwurf,K);
+        h+=`${istEnt?`<div class="melde ok">🔀 ${esc(ketteNamen(K,ent.o[z0.wahl]))}</div><h3>Schreib einen Satz: Was passiert jetzt?</h3>`:zg.typ==="ende"?`<h3>🏁 Du schreibst das ENDE der Geschichte!</h3><p style="margin-top:0">${esc(ketteNamen(K,V.auftrag))}</p>`:`<h3>Schreib weiter (1–2 Sätze)</h3><p style="margin-top:0">${esc(ketteNamen(K,V.auftrag))}</p>`}
+          <div class="chips">${(KD().chips||[]).map((c,i)=>`<button data-kc="${i}">${esc(ketteNamen(K,c))}</button>`).join("")}</div>
+          <textarea class="schreib" id="kTxt" maxlength="260" style="min-height:110px" placeholder="Schreib hier …">${esc(z0.entwurf)}</textarea>
+          <div class="small ${n>=min?"":"muted"}" id="kWz">${n} Wörter ${n>=min?"✅":`(mindestens ${min})`}</div><div id="kTipp">${tipp?`<div class="hinweis">💡 ${esc(tipp)}</div>`:""}</div>
+          <button class="btn wide gruen" id="kSenden" style="margin-top:10px;min-height:54px" ${n>=min?"":"disabled"}>📨 Weitergeben</button>${istEnt?`<button class="btn ghost klein" id="kNeuW" style="margin-top:8px">↺ andere Entscheidung</button>`:""}`; } }
+    h+=`</div></div>`; app.innerHTML=h; $("#zur").onclick=zurStart;
+    $$("[data-orein]").forEach(b=>b.onclick=()=>{ z0.ord=(z0.ord||[]).concat(Number(b.dataset.orein)); z0.fb=null; male(); });
+    $$("[data-oraus]").forEach(b=>b.onclick=()=>{ z0.ord.splice(Number(b.dataset.oraus),1); z0.fb=null; male(); });
+    $$("[data-kw]").forEach(b=>b.onclick=()=>{ z0.wahl=Number(b.dataset.kw); male(); });
+    const nw=$("#kNeuW"); if(nw) nw.onclick=()=>{ z0.wahl=null; male(); };
+    const tx=$("#kTxt"); if(tx){ const min=zg.typ==="ende"?6:zg.typ==="entscheidung"?4:5;
+      const upd=()=>{ z0.entwurf=tx.value; const n=woerter(tx.value); $("#kWz").textContent=`${n} Wörter ${n>=min?"✅":`(mindestens ${min})`}`; $("#kSenden").disabled=n<min; const tp=inversionsTipp(tx.value,K); $("#kTipp").innerHTML=tp?`<div class="hinweis">💡 ${esc(tp)}</div>`:"";
+        if(!PROBE){ clearTimeout(z0.lt); z0.lt=setTimeout(()=>R("kettelive").set({p:me.pid, d:tx.value.slice(0,260), ts:Date.now()}), 900); } };
+      tx.oninput=upd;
+      $$("[data-kc]").forEach(b=>{ b.onmousedown=e=>e.preventDefault(); b.onclick=()=>{ let c=ketteNamen(K,KD().chips[Number(b.dataset.kc)]).replace(/ …$/,"").replace(/…/,""); const pos=tx.selectionStart??tx.value.length; const vor=tx.value.slice(0,pos), nach=tx.value.slice(pos); const ein=(vor&&!/\s$/.test(vor)?" ":"")+c+" "; tx.value=vor+ein+nach; const p2=(vor+ein).length; tx.focus(); tx.setSelectionRange(p2,p2); upd(); }; }); }
+    const se=$("#kSenden"); if(se) se.onclick=async()=>{
+      let t="", wahl=null;
+      if(zg.typ==="ordnen"){ const G=z0.ord||[]; if(!G.every((v,i)=>v===i)){ z0.fb=true; return male(); } t=V.ordnen.join(" "); }
+      else { let e=z0.entwurf.trim(); if(!/[.!?“"]$/.test(e)) e+="."; e=gross(e); if(zg.typ==="entscheidung"){ wahl=z0.wahl; t=V.entscheidung.o[wahl]+" "+e; } else t=e; }
+      se.disabled=true; const zz=z;
+      await R("kette").transaction(K2=>{ if(!K2||(K2.zug||0)!==zz||schreiberVon(K2,zz)!==me.pid) return; K2.saetze=K2.saetze||{}; K2.saetze[zz]={p:me.pid, n:me.name, t, ts:Date.now()}; if(wahl!=null){ K2.pfad=K2.pfad||{}; K2.pfad[zg.kap]=wahl; } K2.zug=zz+1; return K2; });
+      if(!PROBE) R("kettelive").set({p:null, d:"", ts:Date.now()});
+      Object.assign(z0,{ord:[], fb:null, entwurf:"", wahl:null}); }; }
+  /* Satz-Puzzles zum Warten (aus den Sätzen der Geschichte) */
+  function puzzleHtml(){ const z0=sicht; const bank=KD().kapitel.flatMap(k=>k.varianten.flatMap(v=>v.ordnen)).map(t=>ketteNamen(KETTE,t)).filter(t=>t.split(" ").length<=9&&!/[„“–:]/.test(t));
+    if(!bank.length) return ""; const t=bank[z0.pz%bank.length]; const w=t.replace(/[.!?]$/,"").split(" "); const p=t.slice(-1); const pool=mischS(w.map((_,i)=>i), "pz"+z0.pz); const G=z0.gelegt||[];
+    return `<div class="card"><h3>🧩 Während du wartest: Satz-Puzzle ${z0.pz+1}</h3>${z0.pzOk?`<div class="small" style="color:var(--ok);font-weight:800">✅ ${z0.pzOk} gelöst</div>`:""}
+      <div class="linie">${G.map((j,q)=>`<button class="kachel" data-praus="${q}">${esc(w[j])}</button>`).join("")}${G.length===w.length?`<b style="font-size:22px">${esc(p)}</b>`:""}</div>
+      <div class="pool">${pool.map(j=>`<button class="kachel ${G.includes(j)?"weg":""}" data-prein="${j}">${esc(w[j])}</button>`).join("")}</div>
+      ${z0.fb==="pz"?`<div class="melde falsch">❌ Noch nicht. Tipp: Das Verb steht auf Platz 2!</div>`:""}
+      <div style="display:flex;gap:8px;margin-top:6px"><button class="btn ghost" id="pzLeer" style="flex:1">↺</button><button class="btn" id="pzPruef" style="flex:3" ${G.length===w.length?"":"disabled"}>✓ Prüfen</button></div></div>`; }
+  function bindePuzzle(){ const z0=sicht; const bank=KD().kapitel.flatMap(k=>k.varianten.flatMap(v=>v.ordnen)).map(t=>ketteNamen(KETTE,t)).filter(t=>t.split(" ").length<=9&&!/[„“–:]/.test(t)); if(!bank.length) return;
+    const t=bank[z0.pz%bank.length]; const w=t.replace(/[.!?]$/,"").split(" ");
+    $$("[data-prein]").forEach(b=>b.onclick=()=>{ z0.gelegt=(z0.gelegt||[]).concat(Number(b.dataset.prein)); z0.fb=null; male(); });
+    $$("[data-praus]").forEach(b=>b.onclick=()=>{ z0.gelegt.splice(Number(b.dataset.praus),1); z0.fb=null; male(); });
+    const l=$("#pzLeer"); if(l) l.onclick=()=>{ z0.gelegt=[]; male(); };
+    const p=$("#pzPruef"); if(p) p.onclick=()=>{ if(norm(z0.gelegt.map(j=>w[j]).join(" "))===norm(w.join(" "))){ z0.pz++; z0.pzOk=(z0.pzOk||0)+1; z0.gelegt=[]; z0.fb=null; } else z0.fb="pz"; male(); }; }
+
   /* ---------- Ergebnis zusammenbauen ---------- */
   function ergebnis(){ const z=sicht; const a=AUFI[z.id]; const teile=[]; let qa=null;
     z.schritte.forEach((s,i)=>{ const st=z.st[i]||{};
@@ -418,6 +505,7 @@ function leitung(){
   R("b").on("value",s=>{ B=s.val()||{}; neu(); }); R("bild").on("value",s=>{ BILD=s.val()||{}; neu(); }); R("lk").on("value",s=>{ LK=s.val()||{}; neu(); });
   R("live").on("value",s=>{ LIVE=s.val()||{}; if(reiter==="einblick"||reiter==="leinwand") neu(); }); R("ueb").on("value",s=>{ UEB=s.val()||{}; if(reiter==="einblick") neu(); });
   ZR("geb").on("value",s=>{ GEBALL=s.val()||{}; neu(); });
+  let KLIVE={}; R("kette").on("value",s=>{ KETTE=s.val()||{}; neu(); }); R("kettelive").on("value",s=>{ KLIVE=s.val()||{}; const d=$("#kLive"); if(d) d.textContent=KLIVE.d||""; });
   setInterval(()=>{ if(!edit&&(reiter==="leinwand"||reiter==="einblick")) male(); }, 15000);
   setInterval(()=>{ const u=$("#lwUhr"); if(u) u.textContent=uhr(); const c=$("#countdown"); if(c) c.textContent=rest(); }, 1000);
   const LINK=location.host+location.pathname;
@@ -427,9 +515,9 @@ function leitung(){
   const rest=()=>{ const b=LK.block; if(!b) return ""; const bl=A.bloecke.find(x=>x.id===b.id); if(!bl) return ""; const r=Math.round((b.start+bl.min*60000-Date.now())/1000); if(r<=0) return "Zeit um!"; return `${Math.floor(r/60)}:${String(r%60).padStart(2,"0")}`; };
   const alleBeitraege=()=>{ const L=[]; Object.entries(B).forEach(([p,o])=>Object.entries(o||{}).forEach(([k,b])=>{ const a=AUFI[idVonKey(k)]; if(a&&b) L.push({p, k, a, b, name:nm(p), bild:b.bildOk===true?bildVon(p,k):null}); })); return L; };
   function male(){ const y=window.scrollY;
-    let h=`<div class="breit"><div class="reiter nodruck">${[["leinwand","📺 Leinwand"],["einblick","👀 Live-Einblick"],["ablauf","🧭 Ablauf & Vorschau"],["interviews","🎤 Interviews"],["pruefen","✍️ Prüfen"],["zeitung","📄 Zeitung & PDF"]].map(([k,n])=>`<button class="${reiter===k?"an":""}" data-r="${k}">${n}</button>`).join("")}
+    let h=`<div class="breit"><div class="reiter nodruck">${[["leinwand","📺 Leinwand"],["einblick","👀 Live-Einblick"],["ablauf","🧭 Ablauf & Vorschau"],["interviews","🎤 Interviews"],["kette","📖 Kettengeschichte"],["pruefen","✍️ Prüfen"],["zeitung","📄 Zeitung & PDF"]].map(([k,n])=>`<button class="${reiter===k?"an":""}" data-r="${k}">${n}</button>`).join("")}
       <span class="small muted" style="margin-left:auto">Ausgabe ${A.nr}: <b>${esc(A.thema)}</b> · Kids: <b>${esc(LINK)}</b></span></div>`;
-    h+=({leinwand, einblick, ablauf, interviews, pruefen, zeitung})[reiter]();
+    h+=({leinwand, einblick, ablauf, interviews, kette:ketteTab, pruefen, zeitung})[reiter]();
     h+=`</div>`; app.innerHTML=h; bind(); window.scrollTo(0,y); if(reiter==="ablauf"||PROBEBOX) probeZeigen(); }
 
   /* ---------- 📺 Leinwand ---------- */
@@ -441,11 +529,32 @@ function leitung(){
     return `<div class="lw"><div class="kopfzeile"><span style="font-size:40px">📰</span><div><h1>${esc(B0.name)} · Redaktion live</h1><div>Ausgabe Nr. ${A.nr} – Thema der Woche: <b>${esc(A.thema)}</b> · ${on} von ${Object.keys(SP).length} gerade aktiv</div></div><span class="uhr" id="lwUhr">${uhr()}</span>
         <button class="btn ghost klein nodruck" id="voll" title="Vollbild">⛶</button></div>
       <div class="ablauf"><h3>⏱ Ablauf heute</h3>${A.bloecke.map(b=>`<div class="bz ${b.id===jetzt?"jetzt":blockFrei(LK,b.id)?"frei":""}"><b>${esc(b.t)}</b><span class="small">${b.min}′</span><button class="btn klein ${b.id===jetzt?"rot":"ghost"}" data-start="${b.id}">${b.id===jetzt?"läuft":"▶"}</button></div>`).join("")}</div>
-      <div><div class="jetztbox">${bl?`<div class="small muted">JETZT</div><h2 style="font-size:clamp(24px,2.4vw,40px)">${esc(bl.t)}</h2><div class="zeit" id="countdown">${rest()}</div><div style="margin-top:8px;font-size:clamp(16px,1.4vw,22px)">${bl.auf.map(id=>AUFI[id]?`${AUFI[id].icon} ${esc(AUFI[id].titel)}`:"").join(" · ")}</div>`:`<h2>Willkommen in der Redaktion!</h2><p style="font-size:20px">Öffnet <b>${esc(LINK)}</b> und meldet euch mit eurem Code an.</p>`}</div>
+      <div>${bl&&bl.kette&&KD()?ketteLeinwand():""}<div class="jetztbox" ${bl&&bl.kette?'style="display:none"':""}>${bl?`<div class="small muted">JETZT</div><h2 style="font-size:clamp(24px,2.4vw,40px)">${esc(bl.t)}</h2><div class="zeit" id="countdown">${rest()}</div><div style="margin-top:8px;font-size:clamp(16px,1.4vw,22px)">${bl.auf.map(id=>AUFI[id]?`${AUFI[id].icon} ${esc(AUFI[id].titel)}`:"").join(" · ")}</div>`:`<h2>Willkommen in der Redaktion!</h2><p style="font-size:20px">Öffnet <b>${esc(LINK)}</b> und meldet euch mit eurem Code an.</p>`}</div>
         <h3>🆕 Neu in der Redaktion</h3><div class="ticker">${L.slice(0,7).map((x,i)=>`<div class="${i===0&&Date.now()-(x.b.ts||0)<20000?"neu":""}"><span style="font-size:28px">${x.a.icon}</span><span><b>${esc(x.name)}</b> – ${esc(x.a.titel)}${x.b.ok===true?" 📰":""}</span></div>`).join("")||`<div>Noch nichts – gleich geht's los!</div>`}</div></div>
       <div><div class="card wachsen"><h3>📰 Die Zeitung wächst</h3>${ress.map(x=>`<div class="r"><span>${esc(x.r.t)}<i style="width:${x.n/maxN*100}%"></i></span><span>${x.n}</span></div>`).join("")}</div>
         ${foto?`<div class="card fotowand"><h3>📷 ${esc(foto.a.titel)}</h3><img src="${foto.bild}" alt=""><div class="small">Foto: ${esc(foto.name)}</div></div>`:""}
         ${q?`<div class="card"><h3>📊 ${esc(q.f)}</h3>${balken(q)}</div>`:""}</div></div>`; }
+
+  /* ---------- 📖 Kettengeschichte: Leinwand + Steuerung ---------- */
+  function ketteLeinwand(){ const K=KETTE; const Z=kettePlan(K); if(!Z) return `<div class="jetztbox"><h2>📖 ${esc(KD().titel)}</h2><p style="font-size:22px">Gleich geht's los! Jede Person ist ungefähr zweimal dran.</p><button class="btn" data-kstart="1">▶ Geschichte starten</button></div>`;
+    const z=K.zug||0; const kap=ketteKapitel(K); const w=schreiberVon(K,z); const zg=Z[z]; const letzte=Object.values(K.saetze||{}).sort((a,b)=>b.ts-a.ts)[0];
+    const nae=[1,2,3].map(i=>z+i<Z.length?nm(schreiberVon(K,z+i)):null).filter(Boolean);
+    return `<div class="jetztbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">📖 ${esc(KD().titel)}</h2><span class="small">Zug ${Math.min(z+1,Z.length)} von ${Z.length}</span></div>
+      <div style="font-family:var(--serif);font-size:clamp(18px,1.6vw,26px);line-height:1.5;max-height:46vh;overflow:auto;margin:10px 0" id="kScroll">${kap.map(k=>`<div style="margin-bottom:10px"><b style="font-family:var(--head)">Kapitel ${k.nr}: ${esc(k.titel)}</b><br>${k.teile.map(t=>esc(t.t)).join(" ")}</div>`).join("")||"<i>Noch leer …</i>"}${z<Z.length&&KLIVE.p===w&&KLIVE.d?`<span style="color:#6B7280;font-style:italic" id="kLive">${esc(KLIVE.d)}</span>`:`<span id="kLive" style="color:#6B7280;font-style:italic"></span>`}</div>
+      ${z<Z.length?`<div style="background:var(--gold-2);border-radius:14px;padding:10px 14px;font-size:clamp(18px,1.6vw,26px)">✍️ <b>${esc(nm(w))}</b> ${zg.typ==="ordnen"?"ordnet den Anfang von Kapitel "+(zg.kap+1):zg.typ==="entscheidung"?"entscheidet, wie es weitergeht!":zg.typ==="ende"?"schreibt das ENDE!":"schreibt weiter …"}${nae.length?`<div class="small">Danach: ${nae.map(esc).join(" → ")}</div>`:""}</div>
+        <div style="margin-top:8px"><button class="btn ghost klein" data-kskip="1">⏭ ${esc(nm(w))} später</button></div>`:`<div class="melde ok">🎉 Die Geschichte ist fertig!</div>`}</div>`; }
+  function ketteTab(){ if(!KD()) return `<div class="card">Diese Ausgabe hat keine Kettengeschichte.</div>`; const K=KETTE; const Z=kettePlan(K); const z=K.zug||0;
+    let h=`<div class="grid2"><div><div class="card"><h3>📖 ${esc(KD().titel)}</h3><p class="small muted" style="margin-top:0">Jede Person ist ca. 2-mal dran (Reihenfolge zufällig). Jedes Kapitel beginnt mit einer Ordnen-Aufgabe, dann schreiben mehrere weiter, am Ende entscheidet eine Person, wie es weitergeht. Wer wartet, löst Satz-Puzzles. Die Geschichte kommt auf die letzte Seite der Zeitung.</p>`;
+    if(!Z) h+=`<button class="btn" data-kstart="1">▶ Geschichte starten (${Object.keys(SP).length} Personen)</button>`;
+    else { const q=qVon(K); const i=z%q.length; const fehlt=Object.keys(SP).filter(p=>!q.includes(p));
+      h+=`<p><b>Hauptfiguren:</b> ${esc(K.plan.A)} und ${esc(K.plan.B)} · <b>Zug ${Math.min(z+1,Z.length)} von ${Z.length}</b> · ${K.plan.spk} Schreib-Züge pro Kapitel</p>
+        ${z<Z.length?`<p>✍️ Jetzt: <b>${esc(nm(schreiberVon(K,z)))}</b> <button class="btn ghost klein" data-kskip="1">⏭ später dran</button></p>`:`<div class="melde ok">🎉 Fertig!</div>`}
+        <button class="btn ghost klein" data-knachz="1" ${fehlt.length?"":"disabled"}>➕ ${fehlt.length} Nachzügler einreihen</button> <button class="btn rot klein" data-kneu="1">↺ Neu starten</button>
+        <div class="small" style="margin-top:10px"><b>Reihenfolge:</b> ${Z.map((_,j)=>j).filter(j=>j>=z).slice(0,40).map(j=>`<span style="${j===z?"background:var(--gold);border-radius:6px;padding:0 4px":""}">${esc(nm(schreiberVon(K,j)))}</span>`).join(" → ")}</div>
+        <div class="small" style="margin-top:8px">${[...new Set(q)].map(p=>`<span style="white-space:nowrap">${esc(nm(p))} <button class="btn ghost klein" data-kraus="${p}" title="fehlt / aus der Reihe nehmen" style="min-height:24px;padding:0 6px">✕</button></span>`).join(" ")}</div>`; }
+    h+=`</div></div><div class="card"><h3>📜 Die Geschichte</h3>${Z?Z.map((zg,j)=>{ const x=(K.saetze||{})[j]; if(!x) return ""; const key="k"+j; const kopf=(zg.typ==="ordnen")?`<h4 style="margin:12px 0 4px">Kapitel ${zg.kap+1}: ${esc(ketteNamen(K,ketteVariante(K,zg.kap).titel))}</h4>`:"";
+      return kopf+`<div class="tk" style="padding:6px 8px"><span class="small muted">${j+1}. ${esc(x.n||"")} ${zg.typ==="entscheidung"?"🔀":zg.typ==="ordnen"?"🧩":""}</span> ${edit===key?`<textarea id="edt">${esc(x.k||x.t)}</textarea><button class="btn gruen klein" data-ksave="${j}">💾</button> <button class="btn ghost klein" data-abbr="1">Abbrechen</button>`:`${esc(ketteNamen(K,x.k||x.t))}${x.k?` <span class="small" style="color:#B45309">(verbessert)</span>`:""} ${zg.typ==="ordnen"?"":`<button class="btn ghost klein" data-kedit="${key}" style="min-height:24px;padding:0 6px">✎</button>`}`}</div>`; }).join(""):'<p class="muted">Noch nicht gestartet.</p>'}</div></div>`;
+    return h; }
 
   /* ---------- 👀 Live-Einblick ---------- */
   function einblick(){ const L=Object.entries(SP).sort((a,b)=>String(a[1].name).localeCompare(b[1].name)); const ges=AUF.length;
@@ -555,6 +664,11 @@ function leitung(){
       if(r.extra==="geburtstage"){ if(!gebs.length&&!M.length) return; erste=208-128;
         oben=`<div class="monate">${B0.MONATE.map((m,i)=>`<div class="${i+1===monat?"heute":""}"><b>${m}</b>${gebs.filter(([,g])=>g.m===i+1).sort((a,b)=>a[1].t-b[1].t).map(([,g])=>`${g.t}. – ${esc(g.name)}`).join("<br>")}</div>`).join("")}</div>`;
         gebs.filter(([,g])=>g.text).forEach(([,g])=>teile.push({h:10+zeilen(g.text)*6.2, html:`<div class="bt"><b>${esc(g.name)}:</b> ${esc(g.text)}</div>`})); }
+      if(r.extra==="kette"){ const kap=ketteKapitel(KETTE); if(!kap.length||!KD()) return;
+        teile.push({h:14, html:`<div class="bt"><h3 style="font-size:17pt">${esc(KD().titel)}</h3><span class="von" style="margin-top:0">Eine Kettengeschichte – jeder Satz von einer anderen Person. Die Entscheidungen hat die Klasse getroffen.</span></div>`});
+        kap.forEach(k=>{ teile.push({h:9, html:`<div class="bt" style="margin-bottom:2px"><h3>Kapitel ${k.nr}: ${esc(k.titel)}</h3></div>`}); k.teile.forEach(t=>teile.push({h:zeilen(t.t)*6.2+2, html:`<div class="bt" style="margin-bottom:3px;text-indent:${t.typ==="ordnen"?"0":"4mm"}">${esc(t.t)}</div>`})); });
+        const au=[...new Set(Object.values(KETTE.saetze||{}).map(x=>x.n).filter(Boolean))].sort((a,b)=>a.localeCompare(b)); au.forEach(a=>autoren.add(a));
+        teile.push({h:12, html:`<div class="bt"><span class="von">Geschrieben von: ${au.map(esc).join(", ")}</span></div>`}); }
       if(!teile.length&&!oben) return;
       ressorts.push({r, teile, erste, oben}); });
     const SPALTE=230;
@@ -605,6 +719,14 @@ function leitung(){
     $$("[data-abm]").forEach(b=>b.onclick=()=>{ const p=b.dataset.abm; if(!confirm(`${nm(p)} abmelden? Alles von dieser Person in dieser Ausgabe wird gelöscht.`)) return;
       A.interviews.forEach(r=>{ const o=Object.assign({}, PAAR[r.id]||{}); if(!o[p]&&!Object.values(o).includes(p)) return; const vor=Object.keys(o).find(x=>o[x]===p); if(vor) o[vor]=o[p]&&o[p]!==vor?o[p]:null; delete o[p]; R(`paar/${r.id}`).set(o); });
       ["sp","b","bild","live","ueb"].forEach(k=>R(`${k}/${p}`).remove()); A.umfrage.forEach(q=>R(`um/${q.id}/${p}`).remove()); });
+    $$("[data-kstart]").forEach(b=>b.onclick=()=>{ const ids=Object.keys(SP); if(ids.length<2) return alert("Es sind noch zu wenige Personen angemeldet."); R("kette").set(ketteStarten(ids, p=>nm(p))); R("kettelive").remove(); });
+    $$("[data-kneu]").forEach(b=>b.onclick=()=>{ if(confirm("Kettengeschichte wirklich neu starten? Alle Sätze werden gelöscht.")){ R("kette").remove(); R("kettelive").remove(); } });
+    $$("[data-kskip]").forEach(b=>b.onclick=()=>{ const K=KETTE; const q=qVon(K); const i=(K.zug||0)%q.length, j=(i+1)%q.length; [q[i],q[j]]=[q[j],q[i]]; R("kette/plan/q").set(q); });
+    $$("[data-knachz]").forEach(b=>b.onclick=()=>{ const K=KETTE; const q=qVon(K); const i=(K.zug||0)%q.length; Object.keys(SP).filter(p=>!q.includes(p)).forEach(p=>{ q.splice(Math.min(q.length, i+2+Math.floor(Math.random()*3)),0,p); q.push(p); }); R("kette/plan/q").set(q); });
+    $$("[data-kraus]").forEach(b=>b.onclick=()=>{ const p=b.dataset.kraus; const K=KETTE; if(!confirm(`${nm(p)} aus der Reihe nehmen (z. B. fehlt)?`)) return; const q=qVon(K); const i=(K.zug||0)%q.length; const neuQ=q.filter((x,j)=>j<i||x!==p); if(neuQ.length<1) return; R("kette/plan/q").set(neuQ); });
+    $$("[data-kedit]").forEach(b=>b.onclick=()=>{ edit=b.dataset.kedit; male(); const t=$("#edt"); if(t) t.focus(); });
+    $$("[data-ksave]").forEach(b=>b.onclick=()=>{ const v=$("#edt").value.trim(); R(`kette/saetze/${b.dataset.ksave}/k`).set(v||null); edit=null; male(); });
+    const ks=$("#kScroll"); if(ks) ks.scrollTop=ks.scrollHeight;
     const rs=$("#reset"); if(rs) rs.onclick=()=>{ if(confirm(`Wirklich alles von Ausgabe ${A.nr} löschen (Texte, Fotos, Umfragen, Paare)? Die Geburtstage bleiben.`)) R().remove(); };
     const dr=$("#druck"); if(dr) dr.onclick=()=>window.print();
     const vo=$("#voll"); if(vo) vo.onclick=()=>{ document.body.classList.toggle("vollbild"); try{ if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }catch(e){} };

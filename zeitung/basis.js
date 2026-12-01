@@ -18,6 +18,7 @@
      datum    – Geburtstag (Tag + Monat) → dauerhaft gespeichert
      person   – eine Person aus der Klasse wählen → meta.an
      interview– Interview (Runde aus der Ausgabe)
+   Sonderauftrag: { spezial:"kette" } = Kettengeschichte der Ausgabe (kette: { titel, chips, kapitel:[{varianten:[…]}] })
    layout (wie es in der Zeitung aussieht): text · interview · kritik · foto · anzeige · raetsel · gruss · geburtstag · leserbrief
    ========================================================= */
 window.ZL = (o, e, ph) => ({ o, e: e ? 1 : 0, ph: ph || "" });
@@ -38,7 +39,8 @@ window.ZEITUNG_BASIS = {
     { id:"umfrage",     t:"📊 Umfragen" },
     { id:"markt",       t:"🏷️ Kleinanzeigen" },
     { id:"raetsel",     t:"🧩 Rätselecke" },
-    { id:"geburtstage", t:"🎂 Extra: Geburtstage", extra:"geburtstage" }
+    { id:"geburtstage", t:"🎂 Extra: Geburtstage", extra:"geburtstage" },
+    { id:"geschichte",  t:"📖 Unsere Fortsetzungsgeschichte", extra:"kette" }
   ],
 
   auftraege: {

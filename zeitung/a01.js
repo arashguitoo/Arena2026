@@ -148,18 +148,70 @@ window.ZEITUNG_AUSGABEN.a01 = {
           ["Man ", L(["trifft die Familie","isst zusammen","tanzt und singt","bekommt Geschenke","zieht schöne Kleidung an","macht ein Feuer"],1), "."] ] },
         { typ:"tippen", auftrag:"Was magst du an dem Fest? Was isst man? (mindestens 2 Sätze)", min:12, chips:["Ich mag das Fest, weil …","Man isst …","Die Kinder …","Am schönsten ist …"] },
         { typ:"foto", pflicht:false } ] },
-    "anzeige", "glueckwunsch", "raetsel"
+    "anzeige", "glueckwunsch", "raetsel",
+    { id:"kette", spezial:"kette", icon:"📖", titel:"Kettengeschichte: Das Geheimnis im Bootshaus", ressort:"geschichte" }
   ],
+
+  /* ---------- 📖 Kettengeschichte (jede Person ist ca. 2-mal dran) ----------
+     Jedes Kapitel: 1) Ordnen (Kapitelanfang)  2) mehrere Personen schreiben weiter  3) Entscheidung → bestimmt das nächste Kapitel
+     {A} und {B} = zwei Personen aus der Klasse (werden beim Start zufällig gewählt).
+     varianten[0] / varianten[1] = je nach Entscheidung im Kapitel davor. */
+  kette: {
+    titel: "Das Geheimnis im Bootshaus",
+    chips: ["Plötzlich …","Dann …","Danach …","Zum Glück …","Leider …","Aber …","Deshalb …","{A} sagt: „…“","{B} fragt: „…?“"],
+    kapitel: [
+      { varianten:[
+        { titel:"Licht im Bootshaus",
+          ordnen:["Es ist Freitagabend in Plön.","{A} und {B} gehen am See spazieren.","Plötzlich sehen sie Licht im alten Bootshaus.","Die Tür ist offen – und auf dem Boden liegt ein Brief."],
+          auftrag:"Was steht im Brief? Was sagen und machen {A} und {B}?",
+          entscheidung:{ f:"Was machen {A} und {B} jetzt?", o:["Sie gehen in das Bootshaus.","Sie rufen die Polizei."] } } ] },
+      { varianten:[
+        { titel:"Die alte Kiste",
+          ordnen:["Langsam gehen sie in das Bootshaus.","Drinnen ist es dunkel und kalt.","In der Ecke steht eine alte Kiste.","Auf der Kiste klebt ein Zettel: „Nicht öffnen!“"],
+          auftrag:"Was hören oder sehen sie im Bootshaus? Haben sie Angst?",
+          entscheidung:{ f:"Was passiert mit der Kiste?", o:["Sie öffnen die Kiste.","Sie hören ein Geräusch draußen und laufen zum Steg."] } },
+        { titel:"Frau Krüger kommt",
+          ordnen:["{B} ruft die Polizei an.","Nach zehn Minuten kommt ein Polizeiauto.","Die Polizistin heißt Frau Krüger.","Sie sagt: „Das Bootshaus ist seit 20 Jahren leer!“"],
+          auftrag:"Was erzählen {A} und {B} der Polizistin? Was finden sie zusammen?",
+          entscheidung:{ f:"Was finden sie im Bootshaus?", o:["Eine alte Kiste mit einem Schloss.","Nasse Fußspuren, die zum Steg gehen."] } } ] },
+      { varianten:[
+        { titel:"Die Karte",
+          ordnen:["In der Kiste liegt eine alte Karte von Plön.","Auf der Karte ist ein rotes Kreuz.","Das Kreuz ist auf der Prinzeninsel.","Neben dem Kreuz steht: „Der Schatz der Schwäne“."],
+          auftrag:"Was ist der „Schatz der Schwäne“? Was planen {A} und {B}?",
+          entscheidung:{ f:"Wie geht es weiter?", o:["Sie fahren sofort mit einem Boot zur Insel.","Sie warten bis morgen und fragen die Klasse um Hilfe."] } },
+        { titel:"Ein Hund am Steg",
+          ordnen:["Am Steg liegt ein kleines Boot.","Im Boot sitzt ein Hund mit einem roten Halsband.","Am Halsband hängt ein Schlüssel.","Auf dem Schlüssel steht: „Prinzeninsel“."],
+          auftrag:"Wem gehört der Hund? Was machen {A} und {B} mit dem Schlüssel?",
+          entscheidung:{ f:"Wie geht es weiter?", o:["Sie fahren mit dem Boot und dem Hund zur Insel.","Sie warten bis morgen und fragen die Klasse um Hilfe."] } } ] },
+      { varianten:[
+        { titel:"Nachts auf dem See",
+          ordnen:["Das Boot fährt langsam über den dunklen See.","Der Wind ist stark und es wird kalt.","Plötzlich sehen sie auf der Insel ein Feuer.","Neben dem Feuer steht eine Person mit einer Taschenlampe."],
+          auftrag:"Wie fühlen sich {A} und {B}? Was sehen sie auf der Insel?",
+          entscheidung:{ f:"Was machen {A} und {B}?", o:["Sie rufen: „Hallo! Wer bist du?“","Sie verstecken sich hinter einem Baum."] } },
+        { titel:"Die Klasse hilft",
+          ordnen:["Am Samstagmorgen treffen sich alle im Kursraum.","{A} zeigt den Brief und alles, was sie gefunden haben.","Alle haben eine Idee, aber niemand ist sicher.","Dann sagt die Lehrkraft: „Ich kenne diese Schrift!“"],
+          auftrag:"Welche Ideen hat die Klasse? Wer hat den Brief geschrieben?",
+          entscheidung:{ f:"Was passiert jetzt?", o:["Die Lehrkraft lädt alle zur Insel ein.","Die ganze Klasse geht heimlich zum See."] } } ] },
+      { varianten:[
+        { titel:"Die Überraschung",
+          ordnen:["Eine Person kommt näher – es ist Sara Meyer von der Stadt.","Sie lacht und sagt: „Ihr habt mein Rätsel gelöst!“","Alles war ein Spiel für den neuen Jugendtreff.","Der Preis: {A} und {B} dürfen den Treff eröffnen!"],
+          auftrag:"Wie feiern {A} und {B}? Was sagen sie bei der Eröffnung?", ende:true },
+        { titel:"Das große Fest",
+          ordnen:["Hinter den Bäumen hören sie Musik.","Auf der Wiese am See ist eine große Party.","Alle aus der Klasse rufen: „Überraschung!“","Es ist die Eröffnungsfeier für den neuen Jugendtreff."],
+          auftrag:"Wie ist die Party? Was essen, tanzen und sagen alle?", ende:true } ] }
+    ]
+  },
 
   /* ---------- ⏱ Ablauf: 5 UE (225 Min.) ---------- */
   bloecke: [
-    { id:"b1", t:"Start: Umfrage & Geburtstage", min:30, auf:["umfrage","geburtstag"] },
-    { id:"b2", t:"Thema der Woche: Lesen & Leserbrief", min:30, auf:["artikel"] },
-    { id:"b3", t:"Interviews (3 Runden)", min:45, auf:["i1","i2","i3"] },
+    { id:"b1", t:"Start: Umfrage & Geburtstage", min:25, auf:["umfrage","geburtstag"] },
+    { id:"b2", t:"Thema der Woche: Lesen & Leserbrief", min:25, auf:["artikel"] },
+    { id:"b3", t:"Interviews (3 Runden)", min:40, auf:["i1","i2","i3"] },
     { id:"b4", t:"☕ Pause – Fotoreporter", min:15, auf:["pause"] },
-    { id:"b5", t:"Gestern & Sport", min:35, auf:["gestern","sport"] },
-    { id:"b6", t:"Kultur", min:30, auf:["kritik","feste"] },
-    { id:"b7", t:"Anzeigen, Glückwünsche, Rätsel", min:25, auf:["anzeige","glueckwunsch","raetsel"] },
+    { id:"b5", t:"Gestern & Sport", min:30, auf:["gestern","sport"] },
+    { id:"b6", t:"Kultur", min:25, auf:["kritik","feste"] },
+    { id:"b7", t:"Anzeigen, Glückwünsche, Rätsel", min:20, auf:["anzeige","glueckwunsch","raetsel"] },
+    { id:"b9", t:"📖 Kettengeschichte (alle zusammen)", min:30, auf:["kette"], kette:true },
     { id:"b8", t:"Zeitung zeigen & drucken", min:15, auf:[] }
   ]
 };
