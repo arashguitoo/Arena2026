@@ -121,6 +121,11 @@ body.vollbild .reiter{display:none}
 @media print{ @page{size:A4;margin:0} html,body{background:#fff!important;margin:0!important} .nodruck{display:none!important} .breit{padding:0!important;max-width:none!important;margin:0!important}
   .seite{box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page} .seite:last-of-type{page-break-after:auto;break-after:auto}
   .zwei,.titelzwei{grid-template-columns:1fr 1fr!important} .titelzwei{grid-template-columns:1.25fr 1fr!important} .inhalt{column-count:2!important} .monate{grid-template-columns:repeat(4,1fr)!important} }
+/* Druck ohne feste Seitenhöhe: funktioniert auch, wenn der Browser eigene Ränder setzt (Safari) */
+@media print{ @page{size:A4;margin:9mm 10mm} html,body{margin:0!important}
+  .seite{width:auto!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important;box-shadow:none!important;page-break-after:always;break-after:page}
+  .seite:last-of-type{page-break-after:auto;break-after:auto}
+  .seitenzahl{position:static!important;text-align:center;margin-top:3mm} }
 </style>
 </head>
 <body>
@@ -675,8 +680,8 @@ function leitung(){
     const MM=3.7795; let mess=document.getElementById("messSpalte");
     if(!mess){ mess=document.createElement("div"); mess.id="messSpalte"; mess.className="zeitung"; mess.style.cssText="position:absolute;left:-9999px;top:0;width:83mm;visibility:hidden"; document.body.appendChild(mess); }
     const hoehe=html=>{ mess.innerHTML=html; const e=mess.firstElementChild; if(!e) return 0; const cs=getComputedStyle(e); return (e.getBoundingClientRect().height+parseFloat(cs.marginBottom||0)+parseFloat(cs.marginTop||0))/MM+1.5; };
-    ressorts.forEach(o=>{ o.teile.forEach(x=>{ x.h=hoehe(x.html); }); if(o.oben){ mess.style.width="182mm"; mess.innerHTML=o.oben; o.erste=228-(mess.firstElementChild.getBoundingClientRect().height/MM+8); mess.style.width="83mm"; } else o.erste=228; });
-    const SPALTE=246;
+    ressorts.forEach(o=>{ o.teile.forEach(x=>{ x.h=hoehe(x.html); }); if(o.oben){ mess.style.width="182mm"; mess.innerHTML=o.oben; o.erste=216-(mess.firstElementChild.getBoundingClientRect().height/MM+8); mess.style.width="83mm"; } else o.erste=216; });
+    const SPALTE=236;
     const seitenVon=(teile,erste)=>{ const seiten=[]; let sp=[[]], rest=erste;
       teile.forEach(x=>{ if(x.h>rest && sp[sp.length-1].length){ if(sp.length===2){ seiten.push(sp); sp=[[]]; rest=SPALTE; } else { sp.push([]); rest=seiten.length?SPALTE:erste; } } sp[sp.length-1].push(x.html); rest-=x.h; });
       seiten.push(sp); return seiten; };
