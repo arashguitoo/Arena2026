@@ -103,7 +103,7 @@ body.vollbild .reiter{display:none}
 .ressort-titel{font-family:var(--serif);font-size:30pt;font-weight:900;border-bottom:3px solid #111;margin:0 0 10px;line-height:1.1}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm} .zwei>div+div{border-left:1px solid #bbb;padding-left:8mm;margin-left:-4mm}
 .bt{break-inside:avoid;margin-bottom:12px;font-size:12pt;line-height:1.45;white-space:pre-line}
-.bt img{width:100%;height:58mm;object-fit:cover;display:block;border:1px solid #111;margin-bottom:4px}
+.bt img{width:100%;height:50mm;object-fit:cover;display:block;border:1px solid #111;margin-bottom:4px}
 .bt .von{display:block;font-size:10pt;font-style:italic;color:#555;margin-top:2px;white-space:normal}
 .bt h3{font-family:var(--serif);font-size:15pt;margin:0 0 4px;white-space:normal;line-height:1.15} .bt .q{font-weight:700}
 .bt .stern{color:#111;font-size:13pt;letter-spacing:1px}
@@ -671,7 +671,12 @@ function leitung(){
         teile.push({h:12, html:`<div class="bt"><span class="von">Geschrieben von: ${au.map(esc).join(", ")}</span></div>`}); }
       if(!teile.length&&!oben) return;
       ressorts.push({r, teile, erste, oben}); });
-    const SPALTE=230;
+    /* Höhen nicht schätzen, sondern messen: jeder Beitrag wird unsichtbar in Spaltenbreite gesetzt (mm) */
+    const MM=3.7795; let mess=document.getElementById("messSpalte");
+    if(!mess){ mess=document.createElement("div"); mess.id="messSpalte"; mess.className="zeitung"; mess.style.cssText="position:absolute;left:-9999px;top:0;width:83mm;visibility:hidden"; document.body.appendChild(mess); }
+    const hoehe=html=>{ mess.innerHTML=html; const e=mess.firstElementChild; if(!e) return 0; const cs=getComputedStyle(e); return (e.getBoundingClientRect().height+parseFloat(cs.marginBottom||0)+parseFloat(cs.marginTop||0))/MM+1.5; };
+    ressorts.forEach(o=>{ o.teile.forEach(x=>{ x.h=hoehe(x.html); }); if(o.oben){ mess.style.width="182mm"; mess.innerHTML=o.oben; o.erste=228-(mess.firstElementChild.getBoundingClientRect().height/MM+8); mess.style.width="83mm"; } else o.erste=228; });
+    const SPALTE=246;
     const seitenVon=(teile,erste)=>{ const seiten=[]; let sp=[[]], rest=erste;
       teile.forEach(x=>{ if(x.h>rest && sp[sp.length-1].length){ if(sp.length===2){ seiten.push(sp); sp=[[]]; rest=SPALTE; } else { sp.push([]); rest=seiten.length?SPALTE:erste; } } sp[sp.length-1].push(x.html); rest-=x.h; });
       seiten.push(sp); return seiten; };
