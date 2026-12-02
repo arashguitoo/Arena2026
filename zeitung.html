@@ -91,15 +91,15 @@ body.vollbild .reiter{display:none}
 .seite{background:#FFFDF7;width:210mm;max-width:100%;min-height:296mm;margin:0 auto 18px;padding:13mm 14mm 12mm;box-shadow:0 4px 24px rgba(0,0,0,.18);position:relative}
 .kopfz{display:flex;justify-content:space-between;font-size:11pt;border-bottom:1.5px solid #111;padding-bottom:3px;margin-bottom:10px;font-family:"Outfit",sans-serif;font-weight:700}
 .masthead{text-align:center;border-top:6px double #111;border-bottom:6px double #111;padding:6px 0 4px;margin-bottom:4px}
-.masthead h1{font-family:var(--serif);font-weight:900;font-size:44pt;letter-spacing:-.5px;margin:0;line-height:1.05} .masthead .slogan{font-style:italic;font-size:12pt}
+.masthead h1{font-family:var(--serif);font-weight:900;font-size:36pt;letter-spacing:-.5px;margin:0;line-height:1.05;white-space:nowrap} .masthead .slogan{font-style:italic;font-size:12pt}
 .unterz{display:flex;justify-content:space-between;font-size:10.5pt;border-bottom:1px solid #111;padding:3px 0 5px;margin-bottom:10px;font-family:"Outfit",sans-serif}
 .aufmacher h2{font-family:var(--serif);font-size:26pt;line-height:1.1;margin:2px 0 6px}
-.aufmacher img{width:100%;height:82mm;object-fit:cover;display:block;border:1px solid #111}
+.aufmacher img{width:100%;height:64mm;object-fit:cover;object-position:center 30%;display:block;border:1px solid #111}
 .bu{font-size:9.5pt;font-style:italic;color:#444;margin:3px 0 8px}
 .titelzwei{display:grid;grid-template-columns:1.25fr 1fr;gap:7mm}
 .vorwort{font-size:12pt;line-height:1.5} .vorwort::first-letter{font-size:32pt;float:left;line-height:.9;margin:4px 6px 0 0;font-weight:900}
 .kasten{border:2px solid #111;padding:6px 9px;margin-bottom:8px;font-family:"Outfit",sans-serif;font-size:10.5pt} .kasten b.k{display:block;font-size:11.5pt;margin-bottom:3px}
-.inhalt{border:2px solid #111;padding:6px 12px;margin-top:8px;font-family:"Outfit",sans-serif;font-size:10.5pt;column-count:2;column-gap:8mm} .inhalt div{display:flex;justify-content:space-between;border-bottom:1px dotted #999;padding:1px 0;break-inside:avoid}
+.inhalt{border:2px solid #111;padding:6px 12px;margin-top:8px;font-family:"Outfit",sans-serif;font-size:10.5pt} .inhalt .liste{display:grid;grid-template-columns:1fr 1fr;column-gap:8mm} .inhalt .liste div{display:flex;justify-content:space-between;border-bottom:1px dotted #999;padding:1px 0}
 .ressort-titel{font-family:var(--serif);font-size:30pt;font-weight:900;border-bottom:3px solid #111;margin:0 0 10px;line-height:1.1}
 .zwei{display:grid;grid-template-columns:1fr 1fr;gap:0 8mm} .zwei>div+div{border-left:1px solid #bbb;padding-left:8mm;margin-left:-4mm}
 .bt{break-inside:avoid;margin-bottom:12px;font-size:12pt;line-height:1.45;white-space:pre-line}
@@ -120,11 +120,11 @@ body.vollbild .reiter{display:none}
 @media screen and (max-width:800px){ .seite{padding:16px;min-height:auto} .masthead h1{font-size:30px} .zwei,.titelzwei{grid-template-columns:1fr} .zwei>div+div{border:0;padding:0;margin:0} .monate{grid-template-columns:repeat(2,1fr)} .lw{grid-template-columns:1fr} }
 @media print{ @page{size:A4;margin:0} html,body{background:#fff!important;margin:0!important} .nodruck{display:none!important} .breit{padding:0!important;max-width:none!important;margin:0!important}
   .seite{box-shadow:none;margin:0;width:210mm;height:296mm;min-height:0;overflow:hidden;page-break-after:always;break-after:page} .seite:last-of-type{page-break-after:auto;break-after:auto}
-  .zwei,.titelzwei{grid-template-columns:1fr 1fr!important} .titelzwei{grid-template-columns:1.25fr 1fr!important} .inhalt{column-count:2!important} .monate{grid-template-columns:repeat(4,1fr)!important} }
+  .zwei,.titelzwei{grid-template-columns:1fr 1fr!important} .titelzwei{grid-template-columns:1.25fr 1fr!important} .inhalt .liste{grid-template-columns:1fr 1fr!important} .monate{grid-template-columns:repeat(4,1fr)!important} }
 /* Druck ohne feste Seitenhöhe: funktioniert auch, wenn der Browser eigene Ränder setzt (Safari) */
 @media print{ @page{size:A4;margin:9mm 10mm} html,body{margin:0!important}
   .seite{width:auto!important;height:auto!important;min-height:0!important;padding:0!important;margin:0!important;overflow:visible!important;box-shadow:none!important;page-break-after:always;break-after:page}
-  .seite:last-of-type{page-break-after:auto;break-after:auto}
+  .seite:last-of-type{page-break-after:auto;break-after:auto} .seite:first-of-type{page-break-inside:avoid;break-inside:avoid} .seite:first-of-type .seitenzahl{display:none!important}
   .seitenzahl{position:static!important;text-align:center;margin-top:3mm} }
 </style>
 </head>
@@ -696,8 +696,8 @@ function leitung(){
       <div class="aufmacher"><h2>${esc(A.aufmacher)}</h2>${coverB?`<img src="${coverB.d}" alt=""><div class="bu">${esc(coverB.cap)}</div>`:""}</div>
       <div class="titelzwei"><div class="vorwort">${esc(vorwort)}</div><div>
         ${qT&&Object.keys(UM[qT.id]||{}).length?`<div class="kasten chart"><b class="k">📊 Umfrage der Woche: ${esc(qT.f)}</b>${(()=>{ const nn=umStand(qT); const mx=Math.max(1,...nn); return qT.o.map((o,i)=>`<div class="z"><span>${esc(o)}</span><span class="s"><i style="width:${nn[i]/mx*100}%"></i></span><span>${nn[i]}</span></div>`).join(""); })()}</div>`:""}
-        ${gebMonat.length?`<div class="kasten"><b class="k">🎂 Geburtstage im ${B0.MONATE[monat-1]}</b>${gebMonat.map(([,g])=>`${g.t}. ${B0.MONATE[monat-1]}: ${esc(g.name)}`).join("<br>")}<br><i>Herzlichen Glückwunsch!</i></div>`:""}</div></div>
-      ${inhalt.length?`<div class="inhalt"><b style="column-span:all;display:block">In dieser Ausgabe</b>${inhalt.map(x=>`<div><span>${esc(x.r.t)}</span><span>S. ${x.seite}</span></div>`).join("")}</div>`:`<p class="nodruck muted">Noch nichts freigegeben.</p>`}
+        ${gebMonat.length?`<div class="kasten"><b class="k">🎂 Geburtstage im ${B0.MONATE[monat-1]}</b>${gebMonat.slice(0,5).map(([,g])=>`${g.t}. ${B0.MONATE[monat-1]}: ${esc(g.name)}`).join("<br>")}${gebMonat.length>5?`<br>… und ${gebMonat.length-5} mehr (Seite „Geburtstage“)`:""}<br><i>Herzlichen Glückwunsch!</i></div>`:""}</div></div>
+      ${inhalt.length?`<div class="inhalt"><b style="display:block">In dieser Ausgabe</b><div class="liste">${inhalt.map(x=>`<div><span>${esc(x.r.t)}</span><span>S. ${x.seite}</span></div>`).join("")}</div></div>`:`<p class="nodruck muted">Noch nichts freigegeben.</p>`}
       <div class="seitenzahl">Seite 1 von ${n}</div></section>`;
     inhalt.forEach(({r, seite, seiten, oben},i)=>seiten.forEach((sp,k)=>{ const s=seite+k; const letzte=i===inhalt.length-1&&k===seiten.length-1;
       h+=`<section class="seite">${kopfz(r.t+(k?" (Fortsetzung)":""))}${k?"":`<h2 class="ressort-titel">${esc(r.t)}</h2>${oben||""}`}<div class="zwei"><div>${(sp[0]||[]).join("")}</div><div>${(sp[1]||[]).join("")}</div></div>
