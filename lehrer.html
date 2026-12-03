@@ -65,6 +65,19 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
 .kachel b{display:block;font-family:var(--head);font-size:28px}
 .kachel span{font-size:13px;color:var(--muted)}
 .sieger{background:linear-gradient(135deg,var(--gold-2),#fff);border:2px solid var(--gold)}
+/* Konsole: kompakte Zeilen */
+.gr{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:var(--schatten);margin-bottom:14px}
+.gr>h2{font-size:20px;margin:0 0 10px}
+.zls{display:grid;gap:8px}
+.zl{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--f);border-radius:12px;background:var(--soft)}
+.zl .e{font-size:26px;text-align:center} .zl .t b{display:block;font-family:var(--head);font-size:16.5px} .zl .t span{display:block;font-size:14px;color:var(--muted);line-height:1.35}
+.zl .k{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:center;max-width:520px} .zl .k select{min-height:32px;padding:2px 6px}
+.tagnr{display:inline-flex;width:34px;height:34px;border-radius:50%;background:#2F6FDB;color:#fff;font-family:var(--head);font-weight:800;font-size:18px;align-items:center;justify-content:center}
+.begleit{border-top:6px solid #2F6FDB}
+.chk{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;border-radius:9px;padding:4px 10px;font-size:14px;font-weight:700;cursor:pointer;min-height:32px}
+.chk.an{border-color:var(--ok);background:var(--ok-2)} .chk input{width:16px;height:16px}
+details.ber{border:1px solid var(--line);border-radius:12px;padding:8px 12px;margin-bottom:8px} details.ber summary{cursor:pointer;padding:2px 0} details.ber .kat{margin-top:8px}
+@media (max-width:700px){ .zl{grid-template-columns:36px 1fr} .zl .k{grid-column:1/-1;justify-content:flex-start;max-width:none} }
 /* Code-Zettel & Urkunde drucken */
 #druck{display:none}
 @media print{
@@ -85,7 +98,7 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
 <div id="app" class="hidden">
   <header class="kopf"><div class="in">
     <a class="logo" href="index.html" target="_blank"><i>✦</i>Lernwelt</a>
-    <nav class="tabs" id="tabs"><button data-tab="heute">🏠 Heute</button><button data-tab="uebungen">📌 Aktuelle Übungen</button><button data-tab="klasse">👥 Klasse</button><button data-tab="monat">🏆 Monat</button><button data-tab="einst">⚙️ Einstellungen</button></nav>
+    <nav class="tabs" id="tabs"><button data-tab="live">🔁 Live regelmäßig</button><button data-tab="spiele">🎲 Einzelspiele</button><button data-tab="zuhause">🏠 Zuhause</button><button data-tab="klasse">👥 Klasse</button><button data-tab="monat">🏆 Monat</button><button data-tab="einst">⚙️ Einstellungen</button></nav>
     <button class="aus" id="aus">Abmelden</button>
   </div></header>
   <main class="wrap" id="main"></main>
@@ -96,9 +109,10 @@ pre{background:#0f172a;color:#e2e8f0;padding:12px;border-radius:12px;overflow:au
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="katalog.js"></script>
+<script src="katalog.js?v=20261203a"></script>
 <script src="lernwelt.js"></script>
-<script src="hilfe.js"></script>
+<script src="hilfe.js?v=20261203a"></script>
+<script src="unterricht/a2l1.js?v=20261203a"></script>
 <script>
 /* =========================================================
    LERNWELT · Lehrer-Seite (einfach): Heute · Aktuelle Übungen · Klasse · Monat · Einstellungen
@@ -107,14 +121,14 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=LW.esc, KAT=window.LW_KATALOG||[], BER=window.LW_BEREICHE||[];
 const ZEICHEN="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const LIVE_SETS=[["unterwegs","🚆 Unterwegs (L12)"],["grammatik","🧠 Grammatik-Mix"],["warmup","🔥 Warm-up"],["haben","✋ Perfekt mit haben"],["sein","🚶 Perfekt mit sein"],["trennbar","✂️ trennbare Verben"],["mix","🌀 Perfekt-Mix"]];
-let user=null, tab="heute", codes={}, pub={}, logs={}, monat=null, malT=null;
+let user=null, tab="live", codes={}, pub={}, logs={}, monat=null, malT=null;
 LW.init(true);
 const auth=LW.auth;
 auth.onAuthStateChanged(u=>{ user=u; if(!u){ $("#login").classList.remove("hidden"); $("#app").classList.add("hidden"); return; } $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); laden(); regelnPruefen(); });
 $("#lf").onsubmit=e=>{ e.preventDefault(); $("#lerr").textContent="Moment …"; auth.signInWithEmailAndPassword($("#lm").value.trim(), $("#lp").value).catch(()=>$("#lerr").textContent="E-Mail oder Passwort stimmt nicht."); };
 $("#aus").onclick=()=>auth.signOut();
 $("#tabs").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab=b.dataset.tab; location.hash=tab; male(); };
-if(location.hash) tab=location.hash.slice(1);
+if(location.hash) tab=location.hash.slice(1); if(tab==="heute") tab="live"; if(tab==="uebungen") tab="zuhause";
 function laden(){
   LW.ref("codes").on("value", s=>{ codes=s.val()||{}; mal(); });
   LW.ref("public").on("value", s=>{ pub=s.val()||{}; mal(); });
@@ -129,7 +143,7 @@ function male(){
   $$("#tabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
   const ae=document.activeElement; if(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && $("#main").contains(ae)) return;
   const y=scrollY;
-  $("#main").innerHTML = tab==="uebungen"?uebungen():tab==="klasse"?klasse():tab==="monat"?monatSeite():tab==="einst"?einst():heute();
+  $("#main").innerHTML = tab==="zuhause"?zuhauseSeite():tab==="spiele"?spieleSeite():tab==="klasse"?klasse():tab==="monat"?monatSeite():tab==="einst"?einst():liveSeite();
   binden(); scrollTo(0,y);
 }
 function schuelerLogs(){ const n=namen(); let anzahl=0; Object.keys(logs).forEach(p=>{ if(n[p]) Object.values(logs[p]||{}).forEach(e=>{ if(e.code!=="lehrkraft") anzahl++; }); }); return anzahl; }
@@ -139,61 +153,102 @@ let regelnOk=null;
 async function regelnPruefen(){ try{ const u=LW_DBURL+"/jugendliga/"+LW.KURS+"/log.json?shallow=true"; const r=await fetch(u,{cache:"no-store"}); regelnOk=r.ok; }catch(e){ regelnOk=null; } male(); if(regelnOk===false) setTimeout(regelnPruefen, 20000); }
 const LW_DBURL="https://lern-deutsch-arash-default-rtdb.europe-west1.firebasedatabase.app";
 function regelnWarnung(){ return regelnOk===false?`<div class="hinweis" style="margin-bottom:14px;background:#FDE8E6;border-color:#E2483D;color:#7A120C"><b>⚠️ Die Jugendlichen sehen gerade keine Punkte.</b> Die Firebase-Regeln sind nicht aktuell – deshalb dürfen die Handys die Ergebnisse weder lesen noch speichern (überall steht 0). Bitte die Regeln neu einfügen: <a href="#einst" data-tab-link="einst"><b>So geht's (2 Minuten) ›</b></a></div>`:regelnOk===true?"":""; }
-function heute(){
-  const heuteT=LW.tagVon(LW.jetzt()); const n=namen();
-  const heuteAktiv=Object.keys(n).map(p=>({p, E:LW.eintraege(logs[p]).filter(e=>LW.tagVon(e.ts)===heuteT)})).filter(x=>x.E.length).sort((a,b)=>b.E.length-a.E.length);
-  const r=LW.rangliste(logs, n, MON());
-  const keinLog = Object.keys(n).length && !schuelerLogs();
-  return `${regelnWarnung()}${regelnOk!==false&&keinLog?`<div class="hinweis" style="margin-bottom:14px"><b>Einmal einrichten:</b> Damit die Jugendlichen ihre Punkte speichern dürfen, müssen einmalig die neuen Firebase-Regeln eingefügt werden. <a href="#einst" data-tab-link="einst"><b>So geht's (2 Minuten) ›</b></a></div>`:""}
-    <h1 style="margin:6px 0 12px">Heute im Unterricht</h1>
-    <div class="start">
-      <div class="st" style="--f:var(--acc)"><span class="e">🎮</span><h3>Live-Quiz</h3><p>Kahoot-Prinzip: alle gleichzeitig am Handy, Leinwand mit PIN. Platz 1–3 bekommen Bonus.</p>
-        <select id="set">${LIVE_SETS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join("")}</select><button class="btn acc" id="quiz">Leinwand öffnen</button></div>
-      <div class="st" style="--f:#B91C1C"><span class="e">🗞️</span><h3>Wochenzeitung (5 UE pro Ausgabe)</h3><p>Jede Woche eine Ausgabe mit Thema der Woche: Lesetext + Leserbrief, 3 Interview-Runden, Sport, Kultur, In der Pause, Bericht von gestern, Anzeigen, Glückwünsche, Rätsel und Extra-Seite Geburtstage. Grammatik in jedem Auftrag. Leinwand für den Beamer, Live-Einblick, Vorschau, PDF und Archiv.</p><a class="btn" style="background:#B91C1C" href="zeitung.html?leitung=1" target="_blank">🗞️ Wochenzeitung (Lehrkraft)</a></div>
-      <div class="st" style="--f:#111827"><span class="e">📰</span><h3>Neu: Redaktion – wir machen eine Zeitung</h3><p>90 Min.: Umfrage, Interviews im Ringtausch, Steckbrief, Bericht, Fotoreporter, Kleinanzeige, Rätsel, Statistik. Sätze aus Bausteinen statt viel Tippen, Hilfe bei jeder Aufgabe. Du prüfst Texte und Fotos – am Ende ein mehrseitiges PDF.</p><a class="btn" style="background:#111827" href="redaktion.html?leitung=1" target="_blank">📰 Redaktion (Lehrkraft)</a></div>
-      <div class="st" style="--f:#8A5A36"><span class="e">🗂️</span><h3>Neu: Mein Schreibtisch (Hausaufgabe)</h3><p>12 Aufträge auf einem Schreibtisch (ca. 60–90 Min., allein, in Etappen). 📨 Post: Einladungen und Fragen gehen an eine zufällige Person aus der Klasse, die antwortet. 🤝 Partner-Telefon: Wer gleichzeitig online ist, wird zufällig verbunden und löst eine Mission im Chat. Du liest alle Texte, Briefe und Chats.</p><a class="btn" style="background:#8A5A36" href="schreibtisch.html?leitung=1" target="_blank">🗂️ Schreibtisch (Lehrkraft)</a></div>
-      <div class="st" style="--f:#1E2A44"><span class="e">🔐</span><h3>Neu: Mission Plön (große Wiederholung)</h3><p>Escape-Room, Lernlandkarte, Zeitung und „Ein Tag in Plön“ in einem: Check → persönliche Pflicht-Stationen → 7 Stationen mit Lesen, Grammatik, Sätzen und Schreiben → Team-Tresor. Du siehst den Lernstand pro Thema und machst aus den Texten eine Zeitung.</p><a class="btn" style="background:#1E2A44" href="mission.html?leitung=1" target="_blank">🔐 Mission Plön (Lehrkraft)</a></div>
-      <div class="st" style="--f:#7C5CD6"><span class="e">✨</span><h3>Neu: Freitag, Klassen-Netz & Challenge</h3><p>5-UE-Plan für Freitag (Lernen und Spiele) · Klassen-Netz: Wochenende in Fotos, du gibst alles frei · Wochenend-Challenge bis Di 8:30 mit geheimen Punkten, Siegerehrung und Hilfe-Sprachen.</p><a class="btn" style="background:#7C5CD6" href="unterricht.html?leitung=1&plan=tag5" target="_blank">📅 Freitag (5 UE)</a> <a class="btn" style="background:#0E7490" href="sozial.html?leitung=1" target="_blank">📱 Klassen-Netz</a> <a class="btn" style="background:#B45309" href="challenge.html?leitung=1" target="_blank">🏆 Challenge & Hilfe-Sprachen</a> <a class="btn" style="background:#B45309" href="teamspiel.html?leitung=1&set=fr" target="_blank">🎮 Team-Spiel Freitag (Stand)</a></div>
-      <div class="st" style="--f:#1E2A44"><span class="e">📝</span><h3>Prüfung (Klick-Test mit Code)</h3><p>Test A2 · Lektion 8–12: Hören (du spielst ab), dann 60 Min. Lesen, Grammatik, Sprachbausteine, Satzbau – nur klicken. Ausführliche Ergebnisse pro Person, Aufgabe und Thema.</p><a class="btn" style="background:#1E2A44" href="pruefung.html?leitung=1" target="_blank">Prüfung leiten</a></div>
-      <div class="st" style="--f:#2F6FDB"><span class="e">🎓</span><h3>Live-Unterricht: Wiederholung</h3><p>90 Min. wie im Persisch-Unterricht: Lehrtafel am Beamer, Übungen live aufs Handy, Timer immer sichtbar, Einsicht in die Handys. Mit Steh-auf-Phasen (Bingo, Schlangen-Puzzle, Satzhälften, Partner-Karten) und Theater zu dritt. „📊 Wer macht mit?“ zeigt, wer dabei ist und wer gut ist.</p><a class="btn" style="background:#2F6FDB" href="unterricht.html?leitung=1&plan=wdh1" target="_blank">Teil 1</a> <a class="btn" style="background:#F97316" href="unterricht.html?leitung=1&plan=wdh2" target="_blank">Teil 2: Sprechen</a> <a class="btn" style="background:#14A37F" href="unterricht.html?leitung=1&plan=spiele" target="_blank">🎲 Spielestunde</a> <a class="btn" style="background:#8B5CF6" href="unterricht.html?leitung=1&plan=spiele2" target="_blank">🏆 Spielestunde 2</a> <a class="btn" style="background:#0E7490" href="unterricht.html?leitung=1&plan=auto30" target="_blank">⏯️ Team-Quiz (läuft von selbst)</a> <a class="btn" style="background:#B45309" href="teamspiel.html?leitung=1" target="_blank">🎮 Team-Spiel allein am Handy</a></div>
-      <div class="st" style="--f:#6D28D9"><span class="e">🏟️</span><h3>Arena-Duell</h3><p>Teams mit Handys: Jede Runde kommen 2 oder 4 in die Mitte – Quiz, Sätze, Wörter-Sprint, Erklären, Gespräch, Party planen, Ja-Nein-Verbot. Das Publikum stimmt ab.</p><a class="btn" style="background:#6D28D9" href="arena.html?leitung=1" target="_blank">Leiten</a></div>
-      <div class="st" style="--f:#3B4FD8"><span class="e">🧭</span><h3>Navi-Duell</h3><p>Ohne Handys: Teams führen eine Figur über den Stadtplan – nur mit Befehlen auf Deutsch („Geh links!“). Du klickst.</p><a class="btn" style="background:#3B4FD8" href="a1-unterwegs.html?tafel=navi" target="_blank">Öffnen</a></div>
-      <div class="st" style="--f:var(--pri)"><span class="e">⚔️</span><h3>Tafel-Duell</h3><p>Team gegen Team an der Leinwand, ohne Handys. Teams aus den Anwesenden, Punkte für jede Person.</p><a class="btn" href="tafel-duell.html" target="_blank">Öffnen</a></div>
-      <div class="st" style="--f:var(--gold)"><span class="e">🕵️</span><h3>Schnitzeljagd</h3><p>Teams zu 3–4, ca. 90 Minuten, Hör-Aufgaben und Zahlenschloss. Du stellst die Teams zusammen.</p><a class="btn gold" href="jagd.html?leitung=1" target="_blank">Leiten</a></div>
-      <div class="st" style="--f:#0E7490"><span class="e">🏝️</span><h3>Gestrandet – Die Insel</h3><p>Großes Gruppenspiel (3–5 UE): 4 Gruppen handeln, überleben drei Tage und bauen ein Boot.</p><a class="btn" style="background:#0E7490" href="insel.html?leitung=1" target="_blank">Leiten</a></div>
-      <div class="st" style="--f:#15803D"><span class="e">🎲</span><h3>Plön-Opoly</h3><p>Monopoly mit Orten in Plön: Kaufen nur mit richtiger Antwort, Miete, Ereignisse, Sprechaufgaben, Handel zwischen Teams.</p><a class="btn" style="background:#15803D" href="opoly.html?leitung=1" target="_blank">Leiten</a></div>
-      <div class="st" style="--f:#7C3AED"><span class="e">✍️</span><h3>Schreibwerkstatt B1</h3><p>DTZ-Schreiben üben: Aufgaben freigeben, Texte der Jugendlichen korrigieren und bewerten (bis 20 Punkte).</p><a class="btn" style="background:#7C3AED" href="schreiben.html?leitung=1" target="_blank">Öffnen</a></div>
-      <div class="st" style="--f:#0F766E"><span class="e">🏙️</span><h3>Stadt-Präsentation</h3><p>Gruppen stellen eine Stadt vor: Vorlage mit Folien, Satzanfängen und Bildern. Du liest alles mit und korrigierst.</p><a class="btn" style="background:#0F766E" href="stadt.html?leitung=1" target="_blank">Öffnen</a></div>
-      <div class="st" style="--f:#0B1446"><span class="e">🏆</span><h3>Jeopardy-Show</h3><p>Quiz-Show am Beamer: Teams, Glücksrad, Joker-Felder, Klau-Chance, 2 Runden + Finale mit Einsatz. 160 Fragen Allgemein- und Deutschlandwissen. Die Teams stimmen am Handy ab (jeopardy.html + Code).</p><a class="btn" style="background:#0B1446" href="jeopardy.html?show=1" target="_blank">🏆 Show starten</a></div>
-      <div class="st" style="--f:#DB2777"><span class="e">🎭</span><h3>Wort-Party</h3><p>Pantomime, Malen oder Erklären in Teams (A2). 1 Minute pro Runde – du gibst die Punkte.</p><a class="btn" style="background:#DB2777" href="activity.html?leitung=1" target="_blank">Starten</a></div>
-      <div class="st" style="--f:#8B5CF6"><span class="e">🗳️</span><h3>Abstimmung</h3><p>Frage und Antworten eingeben, alle stimmen am Handy ab – Ergebnis live auf der Leinwand.</p><a class="btn" style="background:#8B5CF6" href="abstimmung.html?leitung=1" target="_blank">Starten</a></div>
-      <div class="st" style="--f:var(--ok)"><span class="e">💬</span><h3>Chat-Spiel</h3><p>WhatsApp-Gruppen an mehreren Tischen (3–4 Personen) – Nachrichten aus Wort-Kacheln bauen.</p><a class="btn ok" href="chat.html?leitung=1" target="_blank">Leiten</a></div>
-    </div>
-    <p class="small muted">Die Jugendlichen gehen immer auf <b>${esc(location.href.replace(/[^/]*$/,"").replace(/^https?:\/\//,""))}live.html</b> und geben die PIN von der Leinwand ein – oder in der Lernwelt auf „Live im Unterricht“.</p>
-    <div class="row" style="align-items:stretch;margin-top:14px">
-      <div class="card" style="flex:1;min-width:300px"><h2>🔥 Heute geübt</h2>${heuteAktiv.length?`<table>${heuteAktiv.map(x=>`<tr><td><b>${esc(n[x.p])}</b></td><td>${x.E.length} ${x.E.length===1?"Runde":"Runden"}</td><td class="small muted">${esc([...new Set(x.E.map(e=>e.titel||e.key))].slice(0,3).join(", "))}</td></tr>`).join("")}</table>`:`<p class="muted">Heute hat noch niemand geübt.</p>`}</div>
-      <div class="card" style="flex:1;min-width:300px"><h2>🏆 ${esc(LW.monatName(MON()))} – Top 5</h2><table>${r.slice(0,5).map((x,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||i+1}</td><td><b>${esc(x.name)}</b></td><td class="z">${x.punkte}</td></tr>`).join("")}</table><p class="small"><a href="#monat" data-tab-link="monat">Ganze Rangliste ›</a></p></div>
-    </div>
-    ${texte()}`;
+/* =========================================================
+   KONSOLE: 🔁 Live regelmäßig · 🎲 Live Einzelspiele · 🏠 Zuhause
+   ========================================================= */
+const BEGLEIT=window.BEGLEIT||[];
+const LEKTIONEN=()=>{ const m={}; BEGLEIT.forEach(P=>{ const k=P.buch+"|"+P.lektion; (m[k]=m[k]||{buch:P.buch, lektion:P.lektion, titel:P.lektionTitel, tage:[]}).tage.push(P); }); return Object.values(m).sort((a,b)=>b.lektion-a.lektion); };
+let lektionWahl=null;
+const tagKeys=id=>KAT.filter(u=>u.key.startsWith(id+"-")).map(u=>u.key);
+function tagZuhause(id){ const ks=tagKeys(id); const akt=pub.aktuell||{}; const n=ks.filter(k=>akt[k]).length; return {ks, n, alle:ks.length&&n===ks.length}; }
+const freiAufgaben=P=>P.bloecke.flatMap(B=>B.aufgaben).filter(A=>A.frei);
+function link(href, text, farbe, extra){ return `<a class="btn sm" style="background:${farbe||"var(--pri)"}" href="${href}" target="_blank" ${extra||""}>${text}</a>`; }
+function zeile(e, titel, text, knoepfe, farbe){ return `<div class="zl" style="--f:${farbe||"var(--pri)"}"><span class="e">${e}</span><div class="t"><b>${titel}</b><span>${text}</span></div><div class="k">${knoepfe}</div></div>`; }
+function gruppe(titel, inhalt, sub){ return `<section class="gr"><h2>${titel}</h2>${sub?`<p class="small muted" style="margin:-4px 0 10px">${sub}</p>`:""}<div class="zls">${inhalt}</div></section>`; }
+
+function begleitKarte(zuhause){
+  const L=LEKTIONEN(); if(!L.length) return "";
+  const lek=L.find(x=>x.buch+"|"+x.lektion===lektionWahl)||L[0]; const frei=pub.frei||{};
+  return `<section class="gr begleit"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">📘 Begleitlektion · Buch ${esc(lek.buch)}</h2>
+      ${L.length>1?`<select id="lekwahl">${L.map(x=>`<option value="${x.buch}|${x.lektion}" ${x===lek?"selected":""}>Lektion ${x.lektion}: ${esc(x.titel)}</option>`).join("")}</select>`:""}</div>
+    <p style="margin:0 0 10px"><b>Lektion ${lek.lektion}: ${esc(lek.titel)}</b> <span class="small muted">· ${lek.tage.length} Digitalstunden parallel zum Buch · live mit Tafel + Handy, zu Hause dieselben Übungen</span></p>
+    <div class="zls">${lek.tage.map(P=>{ const z=tagZuhause(P.id); const fa=freiAufgaben(P);
+      const fr=fa.map(A=>{ const k=P.id+"__"+A.id; return `<label class="chk ${frei[k]?"an":""}" title="Vokabel-Paare in der Muttersprache (Sprache pro Person unter 👥 Klasse)"><input type="checkbox" data-frei="${k}" ${frei[k]?"checked":""}> 🌍 Muttersprache freischalten</label>`; }).join("");
+      const haus=`<label class="chk ${z.alle?"an":""}"><input type="checkbox" data-zuhause="${P.id}" ${z.alle?"checked":""}> 🏠 Hausaufgabe${z.n&&!z.alle?` (${z.n}/${z.ks.length})`:""}</label>`;
+      return zeile(`<span class="tagnr">${P.tag}</span>`, `Tag ${P.tag} · ${esc(P.tagTitel)} <span class="small muted">Buch ${esc(P.seiten)} · ca. ${P.minuten} Min.</span>`, esc(P.text),
+        (zuhause?"":link(`unterricht.html?leitung=1&plan=${P.id}`,"▶ Live starten","#2F6FDB"))+link(`unterricht.html?solo=${P.id}`,"👁 Schülersicht","#6B7280")+haus+fr, "#2F6FDB"); }).join("")}</div>
+    <p class="small muted" style="margin:8px 0 0">▶ startet die Stunde mit Tafel und PIN (läuft schon eine Stunde, wechselt sie zu diesem Tag – die PIN bleibt). 🏠 zeigt die Übungen des Tages bei den Jugendlichen ganz oben. 🌍 Muttersprachen-Übungen sehen sie zu Hause erst nach dem Freischalten.</p></section>`;
+}
+
+function liveSeite(){
+  return `${regelnWarnung()}${regelnOk!==false&&Object.keys(namen()).length&&!schuelerLogs()?`<div class="hinweis" style="margin-bottom:14px"><b>Einmal einrichten:</b> Damit die Jugendlichen ihre Punkte speichern dürfen, müssen einmalig die neuen Firebase-Regeln eingefügt werden. <a href="#einst" data-tab-link="einst"><b>So geht's (2 Minuten) ›</b></a></div>`:""}
+    ${begleitKarte(false)}
+    ${gruppe("🔁 Jede Woche", [
+      zeile("🗞️","Wochenzeitung","5 UE pro Ausgabe: Thema der Woche, Interviews, Umfragen, Kettengeschichte – Leinwand, Live-Einblick, PDF.", link("zeitung.html?leitung=1","Öffnen","#B91C1C"), "#B91C1C"),
+      zeile("🏆","Jeopardy-Show","Teams, Glücksrad, Joker, Klau-Chance, 2 Runden + Finale. Handys stimmen ab.", link("jeopardy.html?show=1","Show starten","#0B1446"), "#0B1446"),
+      zeile("🎮","Live-Quiz","Kahoot-Prinzip: alle am Handy, Leinwand mit PIN. Platz 1–3 bekommen Bonus.", `<select id="set">${LIVE_SETS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join("")}</select><button class="btn sm acc" id="quiz">Leinwand öffnen</button>`, "var(--acc)"),
+      zeile("📅","Freitag (5 UE)","Lernen und Spiele für den Freitag.", link("unterricht.html?leitung=1&plan=tag5","Freitag","#7C5CD6")+link("teamspiel.html?leitung=1&set=fr","Team-Spiel (Stand)","#7C5CD6"), "#7C5CD6"),
+      zeile("🗳️","Abstimmung","Frage eingeben, alle stimmen am Handy ab – Ergebnis live.", link("abstimmung.html?leitung=1","Starten","#8B5CF6"), "#8B5CF6")
+    ].join(""))}
+    <p class="small muted">Die Jugendlichen gehen immer auf <b>${esc(location.href.replace(/[^/]*$/,"").replace(/^https?:\/\//,""))}live.html</b> und geben die PIN von der Leinwand ein – oder in der Lernwelt auf „Live im Unterricht“.</p>`;
+}
+
+function spieleSeite(){
+  return `${gruppe("🧩 Große Projekte (mehrere Stunden)", [
+      zeile("🔐","Mission Plön","Große Wiederholung: Check → Pflicht-Stationen → 7 Stationen → Team-Tresor. Lernstand pro Thema.", link("mission.html?leitung=1","Leiten","#1E2A44"), "#1E2A44"),
+      zeile("📰","Redaktion – eine Zeitung an einem Tag","90 Min.: Umfrage, Interviews, Steckbrief, Bericht, Fotos, Anzeige – mehrseitiges PDF.", link("redaktion.html?leitung=1","Leiten","#111827"), "#111827"),
+      zeile("🏝️","Gestrandet – Die Insel","3–5 UE: 4 Gruppen handeln, überleben drei Tage und bauen ein Boot.", link("insel.html?leitung=1","Leiten","#0E7490"), "#0E7490"),
+      zeile("🕵️","Schnitzeljagd","Teams zu 3–4, ca. 90 Min., Hör-Aufgaben und Zahlenschloss.", link("jagd.html?leitung=1","Leiten","#B7791F"), "#B7791F"),
+      zeile("🎲","Plön-Opoly","Monopoly mit Orten in Plön: kaufen nur mit richtiger Antwort, Ereignisse, Handel.", link("opoly.html?leitung=1","Leiten","#15803D"), "#15803D"),
+      zeile("🏙️","Stadt-Präsentation","Gruppen stellen eine Stadt vor – Folien, Satzanfänge, Bilder. Du korrigierst mit.", link("stadt.html?leitung=1","Öffnen","#0F766E"), "#0F766E")
+    ].join(""))}
+    ${gruppe("⚡ Spiele für eine Stunde", [
+      zeile("🏟️","Arena-Duell","Teams mit Handys: 2 oder 4 in die Mitte, das Publikum stimmt ab.", link("arena.html?leitung=1","Leiten","#6D28D9"), "#6D28D9"),
+      zeile("🎲","Spielestunden","Wer bin ich, Montagsmaler, Kettengeschichte, Lügendetektor, Duell – alles am Platz.", link("unterricht.html?leitung=1&plan=spiele","Spielestunde 1","#DB2777")+link("unterricht.html?leitung=1&plan=spiele2","Spielestunde 2","#DB2777"), "#DB2777"),
+      zeile("⏯️","Team-Quiz","Läuft von selbst – oder jede Person allein am Handy.", link("unterricht.html?leitung=1&plan=auto30","Team-Quiz","#2F6FDB")+link("teamspiel.html?leitung=1","Allein am Handy","#2F6FDB"), "#2F6FDB"),
+      zeile("⚔️","Tafel-Duell","Team gegen Team an der Leinwand, ohne Handys.", link("tafel-duell.html","Öffnen"), "var(--pri)"),
+      zeile("🧭","Navi-Duell","Ohne Handys: Teams führen eine Figur über den Stadtplan.", link("a1-unterwegs.html?tafel=navi","Öffnen","#3B4FD8"), "#3B4FD8"),
+      zeile("🎭","Wort-Party","Pantomime, Malen oder Erklären in Teams (A2), 1 Minute pro Runde.", link("activity.html?leitung=1","Starten","#DB2777"), "#DB2777"),
+      zeile("💬","Chat-Spiel","WhatsApp-Gruppen an Tischen: Nachrichten aus Wort-Kacheln bauen.", link("chat.html?leitung=1","Leiten","var(--ok)"), "var(--ok)")
+    ].join(""))}
+    ${gruppe("🔁 Wiederholen & prüfen", [
+      zeile("🎓","Live-Unterricht: Wiederholung","90 Min. Lehrtafel + Übungen live aufs Handy, Theater, Duell.", link("unterricht.html?leitung=1&plan=wdh1","Teil 1","#2F6FDB")+link("unterricht.html?leitung=1&plan=wdh2","Teil 2: Sprechen","#F97316"), "#2F6FDB"),
+      zeile("📝","Prüfung (Klick-Test mit Code)","Test A2 · Lektion 8–12: Hören, dann 60 Min. Lesen, Grammatik, Satzbau. Ergebnisse pro Person.", link("pruefung.html?leitung=1","Prüfung leiten","#1E2A44"), "#1E2A44")
+    ].join(""))}`;
+}
+
+function zuhauseSeite(){
+  const akt=pub.aktuell||{}; const m=MON(); const gespielt={};
+  Object.values(logs).forEach(l=>{ const s=new Set(); LW.eintraege(l).forEach(e=>{ if(LW.monatVon(e.ts)===m) s.add(e.key); }); s.forEach(k=>gespielt[k]=(gespielt[k]||0)+1); });
+  const n=Object.keys(akt).filter(k=>akt[k]).length;
+  return `${begleitKarte(true)}
+    ${gruppe("🏠 Aufträge für zu Hause", [
+      zeile("🗂️","Mein Schreibtisch","12 Aufträge in Etappen, Post an zufällige Personen, Partner-Telefon. Du liest alles.", link("schreibtisch.html?leitung=1","Öffnen","#8A5A36"), "#8A5A36"),
+      zeile("✍️","Schreibwerkstatt B1","DTZ-Schreiben: Aufgaben freigeben, Texte korrigieren und bewerten.", link("schreiben.html?leitung=1","Öffnen","#7C3AED"), "#7C3AED"),
+      zeile("🏆","Wochenend-Challenge","Bis Di 8:30, geheime Punkte, Siegerehrung, Hilfe-Sprachen.", link("challenge.html?leitung=1","Öffnen","#B45309"), "#B45309"),
+      zeile("📱","Klassen-Netz","Wochenende in Fotos – du gibst alles frei.", link("sozial.html?leitung=1","Öffnen","#0E7490"), "#0E7490")
+    ].join(""))}
+    <section class="gr"><h2>📌 Aktuelle Übungen</h2><p class="small muted" style="margin:-4px 0 10px">Was du hier anhakst, sehen die Jugendlichen ganz oben auf ihrer Startseite. Alle anderen Übungen bleiben spielbar und bringen Punkte.</p>
+    <div class="row" style="margin-bottom:12px"><b>${n} ausgewählt</b>${n?`<button class="btn sm rot" id="alle-weg">Auswahl leeren</button>`:""}</div>
+    ${BER.map((b,i)=>{ const us=KAT.filter(u=>u.bereich===b.id); const an=us.filter(u=>akt[u.key]).length; return `<details class="ber" ${i===0||an?"open":""}><summary>${b.icon} <b>${esc(b.titel)}</b> <span class="small muted">· ${us.length} Übungen${an?` · <b style="color:var(--pri)">${an} ausgewählt</b>`:""}</span></summary><div class="kat">${us.map(u=>`<label class="${akt[u.key]?"an":""}"><input type="checkbox" data-akt="${u.key}" ${akt[u.key]?"checked":""}><span>${u.icon} <b>${esc(u.titel)}</b></span><span class="n">${gespielt[u.key]||0} gespielt</span></label>`).join("")}</div></details>`; }).join("")}</section>`;
 }
 function texte(){ const n=namen(); const t=[]; Object.keys(logs).forEach(p=>LW.eintraege(logs[p]).forEach(e=>{ if(e.text) t.push({name:n[p]||"?", e}); })); t.sort((a,b)=>b.e.ts-a.e.ts);
   if(!t.length) return "";
   return `<div class="card"><h2>📝 Geschriebene Texte (DTZ-Schreiben)</h2>${t.slice(0,12).map(x=>{ const d=new Date(x.e.ts); return `<details style="border-bottom:1px solid var(--line);padding:8px 0"><summary><b>${esc(x.name)}</b> · ${esc(x.e.titel||x.e.key)} · ${x.e.p}/10 · <span class="muted small">${d.getDate()}.${d.getMonth()+1}.</span></summary><div style="white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px;margin-top:6px">${esc(x.e.text)}</div></details>`; }).join("")}</div>`; }
-
-/* ---------- Aktuelle Übungen ---------- */
-function uebungen(){
-  const akt=pub.aktuell||{}; const m=MON(); const gespielt={};
-  Object.values(logs).forEach(l=>{ const s=new Set(); LW.eintraege(l).forEach(e=>{ if(LW.monatVon(e.ts)===m) s.add(e.key); }); s.forEach(k=>gespielt[k]=(gespielt[k]||0)+1); });
-  const n=Object.keys(akt).filter(k=>akt[k]).length;
-  return `<h1 style="margin:6px 0 4px">📌 Aktuelle Übungen</h1><p class="muted" style="margin:0 0 12px">Was du hier anhakst, sehen die Jugendlichen ganz oben auf ihrer Startseite. Alle anderen Übungen bleiben trotzdem spielbar und bringen Punkte.</p>
-    <div class="row" style="margin-bottom:12px"><b>${n} ausgewählt</b>${n?`<button class="btn sm rot" id="alle-weg">Auswahl leeren</button>`:""}</div>
-    ${BER.map(b=>`<h2 style="margin:18px 0 8px">${b.icon} ${esc(b.titel)}</h2><div class="kat">${KAT.filter(u=>u.bereich===b.id).map(u=>`<label class="${akt[u.key]?"an":""}"><input type="checkbox" data-akt="${u.key}" ${akt[u.key]?"checked":""}><span>${u.icon} <b>${esc(u.titel)}</b></span><span class="n">${gespielt[u.key]||0} gespielt</span></label>`).join("")}</div>`).join("")}`;
+function heuteKarten(){
+  const heuteT=LW.tagVon(LW.jetzt()); const n=namen();
+  const heuteAktiv=Object.keys(n).map(p=>({p, E:LW.eintraege(logs[p]).filter(e=>LW.tagVon(e.ts)===heuteT)})).filter(x=>x.E.length).sort((a,b)=>b.E.length-a.E.length);
+  const r=LW.rangliste(logs, n, MON());
+  return `<div class="row" style="align-items:stretch;margin-bottom:14px">
+      <div class="card" style="flex:1;min-width:300px;margin:0"><h2>🔥 Heute geübt</h2>${heuteAktiv.length?`<table>${heuteAktiv.map(x=>`<tr><td><b>${esc(n[x.p])}</b></td><td>${x.E.length} ${x.E.length===1?"Runde":"Runden"}</td><td class="small muted">${esc([...new Set(x.E.map(e=>e.titel||e.key))].slice(0,3).join(", "))}</td></tr>`).join("")}</table>`:`<p class="muted">Heute hat noch niemand geübt.</p>`}</div>
+      <div class="card" style="flex:1;min-width:300px;margin:0"><h2>🏆 ${esc(LW.monatName(MON()))} – Top 5</h2><table>${r.slice(0,5).map((x,i)=>`<tr><td>${["🥇","🥈","🥉"][i]||i+1}</td><td><b>${esc(x.name)}</b></td><td class="z">${x.punkte}</td></tr>`).join("")}</table><p class="small"><a href="#monat" data-tab-link="monat">Ganze Rangliste ›</a></p></div>
+    </div>`;
 }
 
 /* ---------- Klasse ---------- */
 function klasse(){
   const n=namen(); const m=MON(); const ids=Object.keys(n).sort((a,b)=>String(n[a]).localeCompare(n[b]));
-  return `<h1 style="margin:6px 0 12px">👥 Klasse</h1>
+  return `<h1 style="margin:6px 0 12px">👥 Klasse</h1>${heuteKarten()}
     <div class="card"><table><tr><th>Name</th><th>Code</th><th>Punkte ${esc(LW.monatName(m).split(" ")[0])}</th><th>XP · Level</th><th>Serie</th><th>Zuletzt</th><th title="Zweite Sprache für die Grammatik-Hilfe (💡)">🌍 Hilfe-Sprache</th><th></th></tr>
     ${ids.map(p=>{ const E=LW.eintraege(logs[p]); const w=LW.monatsWertung(E,m); const x=LW.xp(E), L=LW.level(x); const last=E.length?new Date(E[E.length-1].ts):null;
       return `<tr><td><b>${esc(n[p])}</b></td><td><span class="code">${esc(codeVon(p))}</span></td><td class="z">${w.gesamt}</td><td>${x} · ${L.icon} ${L.nr}</td><td>${LW.serie(E)?"🔥"+LW.serie(E):"–"}</td><td class="small muted">${last?`${last.getDate()}.${last.getMonth()+1}.`:"nie"}</td>
@@ -203,7 +258,7 @@ function klasse(){
     <div class="row" style="align-items:flex-start">
       <div class="card" style="flex:1;min-width:300px"><h2>➕ Neue Jugendliche</h2><p class="small muted">Ein Vorname pro Zeile. Jede Person bekommt einen eigenen Code.</p><textarea id="neu" rows="4" style="width:100%" placeholder="Ali&#10;Sara"></textarea><button class="btn" id="anlegen" style="margin-top:8px">Anlegen</button></div>
       <div class="card" style="flex:1;min-width:300px"><h2>🖨️ Code-Zettel</h2><p class="small muted">Zettel mit Name, Code und QR-Code zum Ausschneiden. Der QR-Code meldet direkt an.</p><button class="btn ghost" id="zettel">Code-Zettel drucken</button></div>
-    </div>`;
+    </div>${texte()}`;
 }
 
 /* ---------- Monat ---------- */
@@ -298,6 +353,9 @@ function binden(){
   $$("[data-tab-link]").forEach(a=>a.onclick=e=>{ e.preventDefault(); tab=a.dataset.tabLink; male(); });
   const q=$("#quiz"); if(q) q.onclick=()=>window.open(`a1-live-perfekt.html?rolle=beamer&set=${$("#set").value}`,"_blank");
   $$("[data-akt]").forEach(c=>c.onchange=()=>LW.ref(`public/aktuell/${c.dataset.akt}`).set(c.checked?true:null));
+  $$("[data-zuhause]").forEach(c=>c.onchange=()=>{ const up={}; tagKeys(c.dataset.zuhause).forEach(k=>up[k]=c.checked?true:null); LW.ref("public/aktuell").update(up); });
+  $$("[data-frei]").forEach(c=>c.onchange=()=>LW.ref(`public/frei/${c.dataset.frei}`).set(c.checked?true:null).catch(()=>alert("Speichern hat nicht geklappt.")));
+  const lw=$("#lekwahl"); if(lw) lw.onchange=()=>{ lektionWahl=lw.value; male(); };
   const aw=$("#alle-weg"); if(aw) aw.onclick=()=>{ if(confirm("Alle aktuellen Übungen abwählen?")) LW.ref("public/aktuell").remove(); };
   const an=$("#anlegen"); if(an) an.onclick=async()=>{ const liste=$("#neu").value.split("\n").map(s=>s.trim()).filter(Boolean); if(!liste.length) return;
     const up={}; liste.forEach(name=>{ const pid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); const c=neuerCode(); codes[c]={pid,name}; up[`codes/${c}`]={pid,name}; up[`public/names/${pid}`]=name; });

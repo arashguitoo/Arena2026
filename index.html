@@ -211,7 +211,7 @@ h2{font-size:24px} h3{font-size:19px}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script data-goatcounter="https://aguitoo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<script src="katalog.js"></script>
+<script src="katalog.js?v=20261203a"></script>
 <script src="lernwelt.js"></script>
 <script>
 /* =========================================================
@@ -297,7 +297,7 @@ function start(W){
   const aktuell=Object.keys(pub.aktuell||{}).filter(k=>pub.aktuell[k]).map(k=>KAT.find(u=>u.key===k)).filter(Boolean);
   const alle=st.bestAll;
   let vorschlag=[];
-  if(!aktuell.length){ const offen=KAT.filter(u=>W.best[u.key]===undefined); const ord=["wdh","l12","l11","l10","pt","lesen","l9","l8","grund"]; offen.sort((a,b)=>ord.indexOf(a.bereich)-ord.indexOf(b.bereich)); vorschlag=offen.slice(0,4); }
+  if(!aktuell.length){ const offen=KAT.filter(u=>W.best[u.key]===undefined); const ord=["a2l1","wdh","l12","l11","l10","pt","lesen","l9","l8","grund"]; offen.sort((a,b)=>ord.indexOf(a.bereich)-ord.indexOf(b.bereich)); vorschlag=offen.slice(0,4); }
   const naechster=LW.meilensteine(E,{sieger:istSieger()}).find(x=>!x.ok);
   const tage=tageBisMonatsende();
   return `<section class="held">

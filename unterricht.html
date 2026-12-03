@@ -61,12 +61,21 @@ input[type=text]{min-height:44px;border:2px solid var(--line);border-radius:12px
 .opt.ok{background:var(--ok-2);border-color:var(--ok)}
 .tipp{background:#FFF7E0;border-left:5px solid var(--gold);border-radius:10px;padding:8px 12px;margin-top:10px;font-size:16px}
 .korb2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
-.korb2 button{min-height:100px;border-radius:18px;border:3px solid var(--line);background:#fff;font-family:var(--head);font-weight:800;font-size:22px;cursor:pointer}
+.korb2.drei{grid-template-columns:repeat(3,minmax(0,1fr))} .korb2 button{min-height:100px;border-radius:18px;border:3px solid var(--line);background:#fff;font-family:var(--head);font-weight:800;font-size:22px;cursor:pointer}
 .sortkarte{background:#fff;border:3px solid var(--pri);border-radius:18px;padding:18px;text-align:center;font-family:var(--head);font-weight:800;font-size:clamp(20px,5.5vw,26px)}
 .linie{min-height:58px;border:3px dashed var(--line);border-radius:14px;padding:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
 .kachel{min-height:46px;padding:6px 12px;border-radius:10px;border:0;background:var(--pri);color:#fff;font-weight:700;font-size:19px;cursor:pointer}
 .kachel.weg{visibility:hidden}
 .pool{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.zeilen .linie{display:block} .zeilen .kachel{display:block;width:100%;text-align:left;margin:4px 0;font-size:17px;line-height:1.3;padding:8px 12px} .zeilen .kachel.weg{display:none} .zeilen .linie .kachel{background:var(--ok)}
+.paare{display:grid;grid-template-columns:1fr 1fr;gap:8px} .paare>div{display:grid;gap:8px;align-content:start}
+.paare button{border:3px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;min-height:56px;padding:6px 10px;font-weight:700;font-size:17px;cursor:pointer;line-height:1.25}
+.paare button.an{border-color:var(--pri);background:var(--pri-2)} .paare button.ok{border-color:var(--ok);background:var(--ok-2);opacity:.55;cursor:default} .paare button.nein{border-color:var(--bad);background:var(--bad-2);animation:wackel .3s}
+.paare button[lang]{font-size:19px}
+@keyframes wackel{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.lesetext{background:#FFFDF7;border:2px solid #E9DFC7;border-radius:14px;padding:4px 14px;margin:8px 0;font-size:17px;line-height:1.55} .lesetext summary{cursor:pointer;font-weight:800;padding:6px 0} .lesetext p{margin:6px 0}
+.chatbl{display:flex;flex-direction:column;gap:6px;margin:6px 0} .chatbl div{max-width:85%;padding:6px 10px;border-radius:12px;background:#E8F5F3} .chatbl div.r{align-self:flex-end;background:#D6EEF9}
+.wortliste{width:100%;border-collapse:collapse} .wortliste td{padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top} .wortliste td:first-child{font-weight:800;white-space:nowrap} .wortliste i{color:var(--muted)}
 .fertig{text-align:center;padding:20px 10px} .fertig .e{font-size:64px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;padding:10px 22px;border-radius:999px;z-index:50;font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 .qopts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -225,11 +234,12 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/spiele2.js?v=20261130a"></script>
 <script src="unterricht/auto30.js?v=20261130a"></script>
 <script src="namecheck.js?v=2"></script>
-<script src="hilfe.js?v=20261130a"></script>
+<script src="hilfe.js?v=20261203a"></script>
 <script src="challenge/w1.js?v=20261130a"></script>
 <script src="unterricht/freitag.js?v=20261130a"></script>
 <script src="unterricht/freitag2.js?v=20261130a"></script>
 <script src="unterricht/tag5.js?v=20261130a"></script>
+<script src="unterricht/a2l1.js?v=20261203a"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -259,15 +269,20 @@ const I=p=>db.ref(`${ROOT}/${PIN}${p?"/"+p:""}`);
 const app=$("#app");
 const PLAENE=window.UNTERRICHT_PLAENE||{};
 let PLAN=PLAENE[P.get("plan")||P.get("solo")||"wdh1"]||PLAENE.wdh1;
+/* Wörter-Paare: items aus „woerter“ (Muttersprache, wenn eingestellt – sonst Bild + Erklärung) */
+const paarCache={};
+function paarItems(A){ const spr=(window.HILFE&&HILFE.sprache())||""; const key=A.id+"|"+spr; if(paarCache[key]) return paarCache[key];
+  const W=A.woerter.map(w=>[w.de, spr&&w[spr]?w[spr]:(w.e?w.e+" ":"")+(w.x||"")]); const n=A.proRunde||5; const out=[]; for(let i=0;i<W.length;i+=n) out.push({t:`Runde ${out.length+1}`, p:W.slice(i,i+n), spr:spr&&A.woerter.every(w=>w[spr])?spr:""});
+  return paarCache[key]=out; }
 const LIVE_NUR=["sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
-const TYP={chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
+const TYP={chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
 const QFARBE=["q0","q1","q2","q3"], QZ=["▲","●","■","◆"];
 function aufgabe(id){ for(const B of PLAN.bloecke) for(const A of B.aufgaben) if(A.id===id) return A; return null; }
 function blockVon(id){ return PLAN.bloecke.findIndex(B=>B.aufgaben.some(A=>A.id===id)); }
 /* Lücken {richtig|falsch} */
 function teile(text){ const out=[]; const re=/\{([^}]+)\}/g; let m, last=0; while((m=re.exec(text))){ out.push(text.slice(last,m.index)); out.push(m[1].split("|")); last=re.lastIndex; } out.push(text.slice(last)); return out; }
 const loesung=text=>teile(text).map(t=>Array.isArray(t)?t[0]:t).join("");
-const itemsVon=A=>A.typ==="sortieren"?A.items:A.items||[];
+const itemsVon=A=>A.typ==="sortieren"?A.items:A.typ==="paare"&&A.woerter?paarItems(A):A.items||[];
 const okVon=(A,item,v)=>A.typ==="sortieren"?v===item.k:A.typ==="bauen"?true:v===item.o[0];
 /* Timer */
 function tRest(T){ if(!T) return null; if(T.pause) return Math.max(0,Number(T.rest)||0); return Math.max(0,Math.ceil(((Number(T.ende)||0)-jetzt())/1000)); }
@@ -318,10 +333,11 @@ function aktuellerIndex(A, ant, ctx){ const ord=reihenfolge(A, ctx);
   for(const i of ord) if(!ant[i]) return i;
   let best=-1; for(const i of ord) if(!ant[i].ok && (best<0 || (ant[i].n||0)<(ant[best].n||0))) best=i; return best; }
 function ersteVersuche(A, ant){ return itemsVon(A).filter((_,i)=>ant[i]&&ant[i].ok&&ant[i].n===1).length; }
-function loesungVon(A, it){ return A.typ==="sortieren"?(A.koerbe.find(k=>k.k===it.k)||{}).t:A.typ==="bauen"?(it.a[0].charAt(0).toUpperCase()+it.a[0].slice(1)+(it.p||"")):it.o[0]; }
+function loesungVon(A, it){ if(A.typ==="paare") return it.p.map(x=>x[0]+" = "+x[1]).join(" · "); if(A.typ==="bauen"&&!it.a) return it.w.join(A.zeilen?" / ":" ")+(it.p||""); return A.typ==="sortieren"?(A.koerbe.find(k=>k.k===it.k)||{}).t:A.typ==="bauen"?(it.a[0].charAt(0).toUpperCase()+it.a[0].slice(1)+(it.p||"")):it.o[0]; }
 function uebungHtml(A, ctx){
   const L=itemsVon(A), ant=ctx.ant||{}; const okN=L.filter((_,k)=>ant[k]&&ant[k].ok).length;
   let h=`<h2>${esc(A.titel)}</h2>`+anleitung(A)+((()=>{ if(!window.HILFE) return ""; const th=A.hilfe||HILFE.thema(A.titel, A.anleitung); return th?`<div style="margin:6px 0">${HILFE.knopf(th)}</div>`:""; })());
+  if(A.text) h+=`<details class="lesetext" ${ctx.lokal["tz_"+A.id]?"":"open"}><summary>📖 ${esc(A.textTitel||"Lies den Text")}</summary>${A.text}</details>`;
   const fb=ctx.lokal.fb; if(fb && fb.aid===A.id){ const it=L[fb.i];
     return h+fortschritt(L.length,okN)+`<div class="card"><div class="frage">${esc(it.f||it.t||"Bau den Satz:")}</div>
       <div class="opt falsch" style="text-decoration:none;opacity:1">❌ Deine Antwort: ${esc(fb.v)}</div>
@@ -334,10 +350,14 @@ function uebungHtml(A, ctx){
   h+=fortschritt(L.length,okN)+`<div class="small muted" style="font-weight:800">${nochmal?"🔁 Noch einmal":`${okN+1} von ${L.length}`}</div>`;
   const misch=A.id+"|"+i+"|"+(ctx.seed||ctx.pid)+"|"+(a.n||0);
   if(A.typ==="wahl"||A.typ==="quiz"){ h+=`<div class="card"><div class="frage">${esc(it.f)}</div><div class="opts">${mischS(it.o, misch).map(o=>`<button class="opt" data-wahl="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`; }
-  if(A.typ==="sortieren"){ h+=`<div class="card"><div class="sortkarte">${esc(it.t)}</div><div class="korb2">${A.koerbe.map(k=>`<button data-wahl="${esc(k.k)}">${esc(k.t)}</button>`).join("")}</div></div>`; }
+  if(A.typ==="sortieren"){ h+=`<div class="card"><div class="sortkarte">${esc(it.t)}</div><div class="korb2 ${A.koerbe.length>2?"drei":""}">${A.koerbe.map(k=>`<button data-wahl="${esc(k.k)}">${esc(k.t)}</button>`).join("")}</div></div>`; }
+  if(A.typ==="paare"){ const L2=ctx.lokal; const key=A.id+"|"+i+"|"+(a.n||0); if(L2.paKey!==key){ L2.paKey=key; L2.paOk=[]; L2.paSel=null; L2.paF=0; L2.paNein=null; }
+    const li=mischS(it.p.map((x,j)=>j), misch+"|l"), re=mischS(it.p.map((x,j)=>j), misch+"|r"); const sp=it.spr?` lang="${it.spr}" dir="auto"`:"";
+    h+=`<div class="card">${it.t?`<div class="small muted" style="font-weight:800;margin-bottom:6px">${esc(it.t)}${L2.paF?` · <span style="color:var(--bad)">${L2.paF} Fehler</span>`:""}</div>`:""}<p class="small muted" style="margin:0 0 8px">Tippe links ein Wort, dann rechts das passende.</p>
+      <div class="paare"><div>${li.map(j=>`<button data-pl="${j}" class="${L2.paOk.includes(j)?"ok":L2.paSel===j?"an":""}">${esc(it.p[j][0])}</button>`).join("")}</div><div>${re.map(j=>`<button data-pr="${j}"${sp} class="${L2.paOk.includes(j)?"ok":L2.paNein===j?"nein":""}">${esc(it.p[j][1])}</button>`).join("")}</div></div></div>`; }
   if(A.typ==="bauen"){ const L2=ctx.lokal; const key=A.id+"|"+i+"|"+(a.n||0); if(L2.bauKey!==key){ L2.bauKey=key; L2.gelegt=[]; }
     const pool=mischS(it.w.map((w,j)=>({w,j})), misch);
-    h+=`<div class="card"><p class="small muted" style="margin:0">Tippe die Wörter in der richtigen Reihenfolge:</p><div class="linie">${L2.gelegt.map((j,k)=>`<button class="kachel" data-raus="${k}">${esc(it.w[j])}</button>`).join("")}<b style="font-size:22px">${L2.gelegt.length===it.w.length?esc(it.p||""):""}</b></div>
+    h+=`<div class="card ${A.zeilen?"zeilen":""}">${it.t?`<div class="frage" style="font-size:18px">${esc(it.t)}</div>`:""}<p class="small muted" style="margin:0">${A.zeilen?"Tippe die Sätze in der richtigen Reihenfolge:":"Tippe die Wörter in der richtigen Reihenfolge:"}</p><div class="linie">${L2.gelegt.map((j,k)=>`<button class="kachel" data-raus="${k}">${esc(it.w[j])}</button>`).join("")}<b style="font-size:22px">${L2.gelegt.length===it.w.length?esc(it.p||""):""}</b></div>
       <div class="pool">${pool.map(x=>`<button class="kachel ${L2.gelegt.includes(x.j)?"weg":""}" data-rein="${x.j}">${esc(x.w)}</button>`).join("")}</div>
       <div class="row"><button class="btn ok" id="pruef" ${L2.gelegt.length===it.w.length?"":"disabled"}>Prüfen</button><button class="btn ghost" id="leeren">↺ Neu</button></div></div>`; }
   return h;
@@ -346,13 +366,21 @@ function uebungBinden(A, ctx){
   if(window.HILFE) HILFE.binden();
   const fw=$("#fbweiter"); if(fw){ fw.onclick=()=>{ ctx.lokal.fb=null; ctx.neu(); window.scrollTo(0,0); }; return; }
   const L=itemsVon(A), ant=ctx.ant||{}; const i=aktuellerIndex(A, ant, ctx); if(i<0) return; const it=L[i]; const a=ant[i]||{};
+  $$("details.lesetext").forEach(d=>d.ontoggle=()=>{ ctx.lokal["tz_"+A.id]=!d.open; });
+  if(A.typ==="paare"){ const L2=ctx.lokal;
+    $$("[data-pl]").forEach(b=>b.onclick=()=>{ const j=Number(b.dataset.pl); if(L2.paOk.includes(j)) return; L2.paSel=j; L2.paNein=null; ctx.neu(); });
+    $$("[data-pr]").forEach(b=>b.onclick=()=>{ const j=Number(b.dataset.pr); if(L2.paOk.includes(j)) return; if(L2.paSel===null){ toast("Erst links tippen!"); return; }
+      if(j===L2.paSel){ L2.paOk.push(j); L2.paSel=null; L2.paNein=null;
+        if(L2.paOk.length===it.p.length){ const f=L2.paF, n=(a.n||0)+1; ctx.neu(); toast(f?`Geschafft – ${f} Fehler. Die Runde kommt noch einmal.`:(n===1?"✓ Alles richtig!":"✓ Jetzt alles richtig!")); ctx.setze(i,{ok:f===0, v:f+" Fehler", n}); return; } }
+      else { L2.paF++; L2.paNein=j; } ctx.neu(); });
+    return; }
   const antwort=(ok, v, zeige)=>{ const n=(a.n||0)+1; if(ok) toast(n===1?"✓ Richtig!":"✓ Jetzt richtig!"); else ctx.lokal.fb={aid:A.id, i, v:zeige}; ctx.setze(i, {ok, v, n}); };
   $$("[data-wahl]").forEach(b=>b.onclick=()=>{ const v=b.dataset.wahl; antwort(okVon(A,it,v), v, A.typ==="sortieren"?(A.koerbe.find(k=>k.k===v)||{}).t:v); });
   if(A.typ==="bauen"){ const L2=ctx.lokal;
     $$("[data-rein]").forEach(b=>b.onclick=()=>{ L2.gelegt.push(Number(b.dataset.rein)); ctx.neu(); });
     $$("[data-raus]").forEach(b=>b.onclick=()=>{ L2.gelegt.splice(Number(b.dataset.raus),1); ctx.neu(); });
     const le=$("#leeren"); if(le) le.onclick=()=>{ L2.gelegt=[]; ctx.neu(); };
-    const pr=$("#pruef"); if(pr) pr.onclick=()=>{ const roh=L2.gelegt.map(j=>it.w[j]).join(" "); const ok=it.a.map(norm).includes(norm(roh));
+    const pr=$("#pruef"); if(pr) pr.onclick=()=>{ const roh=L2.gelegt.map(j=>it.w[j]).join(" "); const ok=(it.a||[it.w.join(" ")]).map(norm).includes(norm(roh));
       L2.gelegt=[]; L2.bauKey=null; antwort(ok, norm(roh), roh+(it.p||"")); };
   }
 }
@@ -422,7 +450,7 @@ function handy(){
   const nameVon=p=>((S.spieler||{})[p]||{}).name||"?";
   function relevant(){ const inf=S.info||{}; const au=inf.auf||{}; const A=au.id?aufgabe(au.id):null;
     const r={inf, t:S.timer, teams:S.teams, ich:(S.spieler||{})[me.pid], l:JSON.stringify(lokal)};
-    if(A){ r.ant=((S.ant||{})[A.id]||{})[me.pid]; if(["wahl","sortieren","bauen"].includes(A.typ) && r.ant && aktuellerIndex(A, r.ant)<0) r.alle=spielerListe().map(([p])=>aktuellerIndex(A, ((S.ant||{})[A.id]||{})[p]||{})<0?1:0).join(""); if(A.typ==="quiz"){ r.q=S.quiz; r.qa=(((S.qz||{})[A.id]||{})[(S.quiz||{}).i]||{})[me.pid]; if(A.leben) r.ql=JSON.stringify((S.qd||{})[A.id]||{}); }
+    if(A){ r.ant=((S.ant||{})[A.id]||{})[me.pid]; if(["wahl","sortieren","bauen","paare"].includes(A.typ) && r.ant && aktuellerIndex(A, r.ant)<0) r.alle=spielerListe().map(([p])=>aktuellerIndex(A, ((S.ant||{})[A.id]||{})[p]||{})<0?1:0).join(""); if(A.typ==="quiz"){ r.q=S.quiz; r.qa=(((S.qz||{})[A.id]||{})[(S.quiz||{}).i]||{})[me.pid]; if(A.leben) r.ql=JSON.stringify((S.qd||{})[A.id]||{}); }
       if(["sprechen","bewegung"].includes(A.typ)) r.z=S.zug; if(A.typ==="kugellager") r.k=S.kugel;
       if(["bingo","haelften","theater"].includes(A.typ)) r.sp=spielerListe().map(([p,x])=>p+x.name+(x.tg||"")+(x.online===false?0:1)).join();
       if(A.typ==="bingo") r.b=((S.bingo||{})[A.id]||{})[me.pid]; if(A.typ==="haelften") r.h=S.hael;
@@ -452,7 +480,7 @@ function handy(){
       app.innerHTML=h+warte("die Lehrkraft","👀 Schau zur Tafel.")+`</div>`; return; }
     const steh=!!(PLAN.bloecke[blockVon(A.id)]||{}).steh;
     if(steh) h+=`<div class="small" style="font-weight:800;margin-bottom:4px;color:var(--steh)">🚶 Steh auf!</div>`;
-    const fn={wahl:uebung, sortieren:uebung, bauen:uebung, quiz:quiz, sprechen:zug, bewegung:zug, bingo:bingo, kugellager:kugel, haelften:haelften, theater:theater, partner:partner, schlange:schlange, duell:duell, werbinich:werbinich, luege:luege, maler:maler, kette:kette, gespraech:gespraech, chat:chat}[A.typ];
+    const fn={wahl:uebung, sortieren:uebung, bauen:uebung, paare:uebung, quiz:quiz, sprechen:zug, bewegung:zug, bingo:bingo, kugellager:kugel, haelften:haelften, theater:theater, partner:partner, schlange:schlange, duell:duell, werbinich:werbinich, luege:luege, maler:maler, kette:kette, gespraech:gespraech, chat:chat}[A.typ];
     app.innerHTML=h+(fn?fn(A):"")+`</div>`; binder(A);
   }
   let binder=()=>{};
@@ -738,7 +766,8 @@ function leitung(){
   const TEAMVORLAGE=[{n:"Rot",e:"🔴",f:"#E2483D"},{n:"Blau",e:"🔵",f:"#2F6FDB"},{n:"Grün",e:"🟢",f:"#14A37F"},{n:"Gelb",e:"🟡",f:"#D69E00"}];
   async function start(){
     if(!PIN && !P.get("neu")){ try{ PIN=localStorage.getItem("unt_leitung_pin")||""; }catch(e){} }
-    if(PIN){ const i=(await I("info").once("value")).val(); if(!i||(i.phase==="ende"&&!P.get("pin"))) PIN=""; }
+    if(PIN){ const i=(await I("info").once("value")).val(); if(!i||(i.phase==="ende"&&!P.get("pin"))) PIN="";
+      else if(P.get("plan") && PLAENE[P.get("plan")] && i.plan!==P.get("plan")) await I("info").update({plan:P.get("plan"), block:0, folie:0, auf:null, ansicht:"tafel"}); }
     if(!PIN){ for(let i=0;i<15;i++){ const c=String(1000+rnd(9000)); const ex=(await db.ref(`${ROOT}/${c}/info`).once("value")).val(); if(!ex){ PIN=c; break; } }
       await I().set({info:{phase:"lobby", erstellt:TS(), pin:PIN, plan:PLAN.id, block:0, folie:0, ansicht:"tafel"}}); }
     try{ localStorage.setItem("unt_leitung_pin",PIN); }catch(e){}
@@ -956,12 +985,12 @@ function leitung(){
   function kopfA(A){ const B=PLAN.bloecke[blockVon(A.id)]; return `<div class="small muted" style="font-weight:800">${B.icon} ${esc(B.titel)} · ${TYP[A.typ]} <button class="btn sm ghost" data-demo="${A.id}" style="margin-left:8px">🎓 Vormachen</button></div><h2>${esc(A.titel)}</h2>${A.anleitung?`<div class="anl ${B.steh?"steh":""}" style="font-size:clamp(16px,1.6vw,24px);max-width:1100px"><b>${B.steh?"🚶 So geht es":"So geht es"}</b>${esc(A.anleitung)}</div>`:""}`; }
   function leinwand(A){
     const T=Object.entries(S.teams||{}); const ant=(S.ant||{})[A.id]||{};
-    if(["wahl","sortieren","bauen"].includes(A.typ)){ const L=itemsVon(A); const fertig=online().filter(([p])=>aktuellerIndex(A, ant[p]||{})<0).length;
+    if(["wahl","sortieren","bauen","paare"].includes(A.typ)){ const L=itemsVon(A); const fertig=online().filter(([p])=>aktuellerIndex(A, ant[p]||{})<0).length;
       const fehler=L.map((it,k)=>({it,k,n:Object.values(ant).reduce((a,x)=>a+(x&&x[k]?Math.max(0,(x[k].n||0)-(x[k].ok?1:0)):0),0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3);
       let h=kopfA(A)+`<p class="tafelinhalt"><b>${fertig}</b> von ${online().length} fertig</p>`;
       if(T.length) h+=`<div class="row">${T.map(([k,t])=>{ const m=online().filter(([,x])=>x.team===k); const sum=m.reduce((a,[p])=>a+L.filter((_,j)=>((ant[p]||{})[j]||{}).ok).length,0); const pr=m.length?Math.round(sum/(m.length*L.length)*100):0; return `<div style="flex:1;min-width:160px"><b>${t.e} ${esc(t.n)}</b><div class="bz" style="grid-template-columns:1fr 50px"><div class="bal"><i style="width:${pr}%;background:${t.f}"></i></div><b>${pr}%</b></div></div>`; }).join("")}</div>`;
       h+=`<div class="balkenliste">${spieler().map(([p,x])=>{ const a=ant[p]||{}; const ok=L.filter((_,j)=>(a[j]||{}).ok).length; return `<div class="bz ${x.online===false?"off":""}"><span>${esc(x.name)}</span><div class="bal"><i style="width:${ok/L.length*100}%"></i></div><span class="small">${ok}/${L.length}</span></div>`; }).join("")}</div>`;
-      if(fehler.length) h+=`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(A.typ==="wahl"?f.it.o[0]:A.typ==="sortieren"?A.koerbe.find(k=>k.k===f.it.k).t:f.it.a[0]+(f.it.p||""))} <span class="muted">(${f.n}× falsch)</span>${f.it.tipp?` · ${esc(f.it.tipp)}`:""}</div>`).join("")}`;
+      if(fehler.length) h+=`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(loesungVon(A,f.it))} <span class="muted">(${f.n}× falsch)</span>${f.it.tipp?` · ${esc(f.it.tipp)}`:""}</div>`).join("")}`;
       return h; }
     if(A.typ==="quiz"){ const Q=S.quiz||{}; if(Q.aid!==A.id||Q.i<0) return kopfA(A)+`<p class="tafelinhalt">${A.items.length} Fragen. Alle antworten am Handy.</p><button class="btn acc" data-quiz="0">▶ Erste Frage</button>`;
       if(Q.i>=A.items.length && A.leben){ const LV=quizLeben(S,A,{i:A.items.length,zeigen:false}); const L=spieler().filter(([p])=>Object.values((S.qd||{})[A.id]||{}).some(d=>d[p]));
@@ -1236,14 +1265,19 @@ function solo(){
   const merke=()=>{ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} };
   const lokal={gelegt:[]}; let pos=null; /* {b, schritt} */
   try{ if(window.LW) LW.init(); }catch(e){}
-  const soloAufgaben=B=>B.aufgaben.filter(A=>!LIVE_NUR.includes(A.typ));
+  /* Muttersprachen-Übungen (A.frei) erscheinen zu Hause erst, wenn die Lehrkraft sie freischaltet */
+  let FREI={}; try{ if(window.LW && LW.db){ LW.ref("public/frei").on("value", s=>{ const neu=s.val()||{}; if(JSON.stringify(neu)===JSON.stringify(FREI)) return; FREI=neu; if(!pos) uebersicht(); });
+    const ich=LW.ich(); if(ich && window.HILFE){ let sp0=""; HILFE.laden(LW.db, KURS, ich.pid, sp=>{ if(sp===sp0) return; sp0=sp; for(const k in paarCache) delete paarCache[k]; if(pos) male(); }); } } }catch(e){}
+  const offen=A=>!A.frei || FREI[PLAN.id+"__"+A.id]===true;
+  const soloAufgaben=B=>B.aufgaben.filter(A=>!LIVE_NUR.includes(A.typ) && offen(A));
   const bloecke=()=>PLAN.bloecke.map((B,bi)=>({B,bi})).filter(x=>soloAufgaben(x.B).length);
   function schritteVon(B){ return [...B.tafel.map((F,i)=>({art:"tafel", i})), ...soloAufgaben(B).map(A=>({art:"auf", A}))]; }
   function uebersicht(){ pos=null;
     app.innerHTML=`<div class="kopf"><div class="in"><b>🔁 ${esc(PLAN.titel)}</b><a class="r btn sm hell" href="index.html">Lernwelt</a></div></div><div class="wrap">
-      <p class="muted">Wähle ein Thema. Zuerst kommt die Tafel, dann die Übungen. Jede Übung hat eine kleine Anleitung.</p>
-      ${bloecke().map(({B,bi})=>{ const s=st["p_"+B.id]; return `<button class="soloblk" data-b="${bi}"><span class="e">${B.icon}</span><span><b>${esc(B.id==="theater"?"Dialoge: Party, Picknick, Weg fragen":B.titel)}</b><br><span class="small muted">${soloAufgaben(B).map(A=>({quiz:"⚡ Quiz", theater:"🎭 Dialog: Lücken & laut lesen"})[A.typ]||TYP[A.typ]).join(" · ")}</span></span>${s!==undefined?`<span class="s">✓ ${s}/10</span>`:""}</button>`; }).join("")}
-      <div class="anl steh" style="margin-top:14px"><b>🚶 Nur im Unterricht</b>Bingo, Kugellager, Satzhälften und das Bewegungsspiel machen wir zusammen im Raum.</div></div>`;
+      ${PLAN.untertitel?`<p style="font-weight:700;margin-bottom:0">${esc(PLAN.untertitel)}</p>`:""}<p class="muted">Wähle ein Thema. Zuerst kommt die Tafel, dann die Übungen. Jede Übung hat eine kleine Anleitung.</p>
+      ${bloecke().map(({B,bi})=>{ const s=st["p_"+B.id]; return `<button class="soloblk" data-b="${bi}"><span class="e">${B.icon}</span><span><b>${esc(B.id==="theater"&&PLAN.id==="wdh1"?"Dialoge: Party, Picknick, Weg fragen":B.titel)}</b><br><span class="small muted">${soloAufgaben(B).map(A=>({quiz:"⚡ Quiz", theater:"🎭 Dialog: Lücken & laut lesen"})[A.typ]||TYP[A.typ]).join(" · ")}</span></span>${s!==undefined?`<span class="s">✓ ${s}/10</span>`:""}</button>`; }).join("")}
+      ${(()=>{ const zu=PLAN.bloecke.flatMap(B=>B.aufgaben).filter(A=>A.frei && !offen(A)); return zu.length?`<div class="anl" style="margin-top:14px;opacity:.8"><b>🔒 Bald</b>${zu.map(A=>esc(A.titel)).join(" · ")} – schaltet die Lehrkraft frei.</div>`:""; })()}
+      ${PLAN.bloecke.some(B=>B.aufgaben.some(A=>LIVE_NUR.includes(A.typ)))?`<div class="anl steh" style="margin-top:14px"><b>🎤 Nur im Unterricht</b>${esc(PLAN.nurLive||"Sprechspiele, Bingo und Theater zu dritt machen wir zusammen im Kurs.")}</div>`:""}</div>`;
     $$("[data-b]").forEach(b=>b.onclick=()=>{ pos={b:Number(b.dataset.b), s:0}; male(); }); }
   function male(){ if(!pos) return uebersicht(); const B=PLAN.bloecke[pos.b]; const S=schritteVon(B); const X=S[pos.s];
     let h=`<div class="kopf"><div class="in"><b>${B.icon} ${esc(B.titel)}</b><span class="small" style="opacity:.8">${X?`${pos.s+1}/${S.length}`:"✓"}</span><button class="r btn sm hell" id="zurueck">✕</button></div></div><div class="wrap">`;
@@ -1278,7 +1312,7 @@ function solo(){
       <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="zurueck2">Zur Übersicht</button><button class="btn ghost" id="nochmalB">↺ Thema noch einmal</button></div></div></div>`;
     $("#zurueck2").onclick=uebersicht; $("#nochmalB").onclick=()=>{ B.aufgaben.forEach(A=>{ if(st.a) delete st.a[A.id]; }); if(B.id==="theater"){ st.th={}; st.thF={}; st.thSz=null; } merke(); pos.s=0; male(); };
     const z=$("#zurueck"); if(z) z.onclick=uebersicht;
-    const m=$("#lwmeld"); try{ if(window.LW && LW.ich()){ const r=await LW.speichern({key:`${PLAN.id}-${B.id}`, titel:`Wiederholung: ${B.titel}`, p, max:10}); m.textContent=r.ok?`✓ ${p} von 10 Punkten in der Lernwelt gespeichert.`:r.wartet?"Offline – die Punkte werden später gesendet.":""; } else m.innerHTML=`Melde dich in der <a href="index.html">Lernwelt</a> an, dann werden deine Punkte gespeichert.`; }catch(e){ m.textContent=""; } }
+    const m=$("#lwmeld"); try{ if(window.LW && LW.ich()){ const r=await LW.speichern({key:`${PLAN.id}-${B.id}`, titel:`${PLAN.kurz||"Wiederholung"}: ${B.titel}`, p, max:10}); m.textContent=r.ok?`✓ ${p} von 10 Punkten in der Lernwelt gespeichert.`:r.wartet?"Offline – die Punkte werden später gesendet.":""; } else m.innerHTML=`Melde dich in der <a href="index.html">Lernwelt</a> an, dann werden deine Punkte gespeichert.`; }catch(e){ m.textContent=""; } }
   const b0=P.get("block"); if(b0){ const bi=PLAN.bloecke.findIndex(B=>B.id===b0); if(bi>=0){ pos={b:bi, s:0}; return male(); } } uebersicht();
 }
 

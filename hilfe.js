@@ -91,7 +91,38 @@ const T = {
     ar:"بـ welcher/welches/welche نسأل «أيّ؟». في الجواب نستعمل أداة التعريف بدلاً من الاسم: Der links (الذي على اليسار).",
     kmr:"Bi welcher/welches/welche em dipirsin «kîjan?». Di bersivê de li şûna navdêrê tenê artîkel tê: Der links (yê çepê).",
     ckb:"بە welcher/welches/welche دەپرسین «کامیان؟». لە وەڵامدا لە جیاتی ناو تەنها ئارتیکل دێت: Der links (ئەوەی چەپ).",
-    uk:"З welcher/welches/welche питаємо «який?». У відповіді замість іменника стоїть лише артикль: Der links (той, що зліва)." }
+    uk:"З welcher/welches/welche питаємо «який?». У відповіді замість іменника стоїть лише артикль: Der links (той, що зліва)." },
+  /* Lektion 1 (A2.1): Sind Sie neu hier? */
+  vorstellen: { titel:"du oder Sie?", de:"Mit Freunden, Familie, Kindern und oft unter Kollegen sagt man du. Mit fremden Erwachsenen, im Amt, in der Bank oder beim Arzt sagt man Sie. Sie schreibt man immer groß.", bsp:"Wie heißt du? – Wie heißen Sie? · Kennt ihr euch? – Kennen Sie sich?",
+    fa:"با دوستان، خانواده، بچه‌ها و اغلب بین همکاران «du» (تو) می‌گوییم. با بزرگسالانی که نمی‌شناسیم، در اداره، بانک یا نزد پزشک «Sie» (شما) می‌گوییم. Sie همیشه با حرف بزرگ نوشته می‌شود.",
+    ar:"مع الأصدقاء والعائلة والأطفال وغالباً بين الزملاء نقول du (أنتَ/أنتِ). مع البالغين الغرباء وفي الدوائر الرسمية والبنك وعند الطبيب نقول Sie (حضرتك). نكتب Sie دائماً بحرف كبير.",
+    kmr:"Bi heval, malbat, zarok û pir caran bi hevkaran re mirov du (tu) dibêje. Bi mezinên nenas re, li daîreyan, li bankê an li cem bijîşk mirov Sie (hûn, bi rêz) dibêje. Sie her tim bi tîpa mezin tê nivîsîn.",
+    ckb:"لەگەڵ هاوڕێ، خێزان، منداڵ و زۆرجار لە نێوان هاوکاراندا du (تۆ) دەڵێین. لەگەڵ گەورەی نەناسراو، لە فەرمانگە، بانک یان لای پزیشک Sie (ئێوە، بە ڕێزەوە) دەڵێین. Sie هەمیشە بە پیتی گەورە دەنووسرێت.",
+    uk:"З друзями, родиною, дітьми і часто між колегами кажуть du (ти). З незнайомими дорослими, в установах, у банку чи в лікаря кажуть Sie (Ви). Sie завжди пишемо з великої літери." },
+  weil: { titel:"weil: Warum?", de:"Mit weil sagst du einen Grund (Warum?). Nach weil steht das Verb ganz am Ende. Vor weil steht ein Komma.", bsp:"Ich bin müde, weil ich spät ins Bett gegangen bin. · Betty geht früh schlafen, weil die Arbeit morgen früh anfängt.",
+    fa:"با weil (چون، زیرا) دلیل را می‌گوییم (چرا؟). بعد از weil فعل صرف‌شده به آخر جمله می‌رود. قبل از weil ویرگول می‌آید.",
+    ar:"بـ weil (لأنّ) نذكر السبب (لماذا؟). بعد weil يذهب الفعل المصرَّف إلى آخر الجملة. قبل weil نضع فاصلة.",
+    kmr:"Bi weil (ji ber ku) mirov sedemê dibêje (Çima?). Piştî weil lêker diçe dawiya hevokê. Berî weil bêhnok (,) tê.",
+    ckb:"بە weil (چونکە) هۆکار دەڵێین (بۆچی؟). دوای weil کردار دەچێتە کۆتایی ڕستە. پێش weil فاریزە (,) دێت.",
+    uk:"Словом weil (бо, тому що) пояснюємо причину (Чому?). Після weil дієслово стоїть у самому кінці речення. Перед weil ставимо кому." },
+  dativverb: { titel:"Verben mit Dativ", de:"Nach helfen, danken, gefallen, gehören und schmecken kommt der Dativ (Wem?): mir, dir, ihm, ihr, uns, euch, ihnen, Ihnen – oder dem / der / den.", bsp:"Ich helfe dir. · Die Socken gefallen mir. · Der Wagen gehört dem Mann.",
+    fa:"بعد از فعل‌های helfen (کمک کردن)، danken (تشکر کردن)، gefallen (خوش آمدن)، gehören (مال کسی بودن)، schmecken (مزه دادن) داتیو می‌آید (به چه کسی؟): mir, dir, ihm, ihr … یا dem / der.",
+    ar:"بعد الأفعال helfen (يساعد)، danken (يشكر)، gefallen (يُعجِب)، gehören (يخصّ)، schmecken (يكون لذيذاً) يأتي الداتيف (لِمَن؟): mir, dir, ihm, ihr … أو dem / der.",
+    kmr:"Piştî lêkerên helfen (alîkarî kirin), danken (spas kirin), gefallen (xweş hatin), gehören (yê kesekî bûn), schmecken (tama xweş dan) datîv tê (Ji kê re?): mir, dir, ihm, ihr … an dem / der.",
+    ckb:"دوای کردارەکانی helfen (یارمەتیدان)، danken (سوپاس کردن)، gefallen (بەدڵ بوون)، gehören (هی کەسێک بوون)، schmecken (تام دان) داتیڤ دێت (بۆ کێ؟): mir, dir, ihm, ihr … یان dem / der.",
+    uk:"Після дієслів helfen (допомагати), danken (дякувати), gefallen (подобатися), gehören (належати), schmecken (смакувати) іде давальний відмінок (Кому?): mir, dir, ihm, ihr … або dem / der." },
+  datakk: { titel:"Wem? + Was? (Dativ und Akkusativ)", de:"Bei geben, zeigen, erklären, bringen, schenken, schicken, schreiben und wünschen gibt es oft zwei Teile: eine Person im Dativ (Wem?) und eine Sache im Akkusativ (Was?). Meistens kommt zuerst die Person, dann die Sache.", bsp:"Der Teamleiter erklärt dem Mitarbeiter die Arbeit. · Ich schenke meiner Mutter einen Schal.",
+    fa:"در فعل‌هایی مثل geben (دادن)، zeigen (نشان دادن)، erklären (توضیح دادن)، bringen (آوردن)، schenken (هدیه دادن)، schicken (فرستادن) معمولاً دو بخش داریم: شخص در داتیو (به چه کسی؟) و چیز در آکوزاتیو (چه چیزی را؟). معمولاً اول شخص، بعد چیز.",
+    ar:"مع أفعال مثل geben (يعطي)، zeigen (يُري)، erklären (يشرح)، bringen (يُحضر)، schenken (يُهدي)، schicken (يرسل) يوجد غالباً جزءان: الشخص في الداتيف (لِمَن؟) والشيء في الأكوزاتيف (ماذا؟). غالباً يأتي الشخص أولاً ثم الشيء.",
+    kmr:"Bi lêkerên wek geben (dan), zeigen (nîşan dan), erklären (rave kirin), bringen (anîn), schenken (diyarî kirin), schicken (şandin) pir caran du beş hene: kes di datîvê de (Ji kê re?) û tişt di akûzatîvê de (Çi?). Bi piranî pêşî kes tê, paşê tişt.",
+    ckb:"لەگەڵ کردارەکانی وەک geben (دان)، zeigen (نیشاندان)، erklären (ڕوونکردنەوە)، bringen (هێنان)، schenken (دیاری دان)، schicken (ناردن) زۆرجار دوو بەش هەیە: کەس لە داتیڤدا (بۆ کێ؟) و شت لە ئاکوزاتیڤدا (چی؟). زۆرجار یەکەم کەس دێت، دواتر شت.",
+    uk:"З дієсловами geben (давати), zeigen (показувати), erklären (пояснювати), bringen (приносити), schenken (дарувати), schicken (надсилати) часто є дві частини: особа в давальному відмінку (Кому?) і річ у знахідному (Що?). Зазвичай спочатку особа, потім річ." },
+  hoeflich: { titel:"Höflich bitten", de:"So bittest du höflich: Ich möchte gern … · Ich hätte gern … · Kannst du bitte …? · Können Sie bitte …? · Kann ich bitte … haben? Das Wort bitte und eine Frage machen den Satz freundlich.", bsp:"Gib mir das Brot! → Kannst du mir bitte das Brot geben? · Ich hätte gern einen Kaffee.",
+    fa:"برای درخواست مؤدبانه: Ich möchte gern … (دوست دارم …) · Ich hätte gern … (… می‌خواستم) · Kannst du bitte …? / Können Sie bitte …? (لطفاً می‌توانی/می‌توانید …؟). کلمهٔ bitte و جملهٔ پرسشی جمله را دوستانه می‌کنند.",
+    ar:"للطلب بأدب: Ich möchte gern … (أودّ …) · Ich hätte gern … (أريد من فضلك …) · Kannst du bitte …? / Können Sie bitte …? (هل يمكنك/يمكنكم من فضلك …؟). كلمة bitte وصيغة السؤال تجعلان الجملة لطيفة.",
+    kmr:"Ji bo daxwaza bi rêz: Ich möchte gern … (Ez dixwazim …) · Ich hätte gern … (Min … dixwest) · Kannst du bitte …? / Können Sie bitte …? (Tu dikarî / Hûn dikarin ji kerema xwe …?). Peyva bitte û pirs hevokê dostane dikin.",
+    ckb:"بۆ داواکردن بە ڕێزەوە: Ich möchte gern … (حەز دەکەم …) · Ich hätte gern … (… م دەوێت) · Kannst du bitte …? / Können Sie bitte …? (تکایە دەتوانیت / دەتوانن …؟). وشەی bitte و پرسیار ڕستەکە دۆستانە دەکەن.",
+    uk:"Ввічливе прохання: Ich möchte gern … (Я б хотів …) · Ich hätte gern … (Мені, будь ласка, …) · Kannst du bitte …? / Können Sie bitte …? (Чи можеш / можете, будь ласка …?). Слово bitte і питання роблять речення ввічливим." },
 };
 let SPR = "";
 function knopf(thema){ return T[thema] ? `<button class="hilfe-knopf" data-hilfe="${thema}" type="button">💡 Hilfe</button>` : ""; }
@@ -103,7 +134,7 @@ const css=`.hilfe-knopf{border:2px solid #F5B82E;background:#FFF7E0;color:#7A530
 .hilfe-bsp{font-style:italic;color:#7A5300;margin-top:4px} .hilfe-ueb{margin-top:8px;padding-top:8px;border-top:1px dashed #F5B82E;font-size:17px} .hilfe-spr{display:inline-block;font-size:12px;font-weight:800;background:#F5B82E;color:#1E2A44;border-radius:999px;padding:0 8px;margin:0 6px}`;
 try{ const st=document.createElement("style"); st.textContent=css; document.head.appendChild(st); }catch(e){}
 /* Thema aus einem Titel/Text erraten (für Übungen ohne festes Thema) */
-const MUSTER=[[/\b(etwas|nichts|alles)\b/i,"etwas"],[/welcher\?|der da\b|„welche[rsnm]?\s/i,"welch"],[/wohin|wo\s*\/|wo\?\s*oder|wo oder/i,"wowohin"],[/dativ|\bwem\b/i,"dativ"],[/akkusativ|\bwen\b/i,"akkusativ"],
+const MUSTER=[[/\bweil\b|warum\?/i,"weil"],[/höflich|freundlich/i,"hoeflich"],[/dativ und akkusativ|wem\?.*was\?/i,"datakk"],[/du oder sie|vorstellen/i,"vorstellen"],[/helfen|gefallen|gehören|danken|schmecken/i,"dativverb"],[/\b(etwas|nichts|alles)\b/i,"etwas"],[/welcher\?|der da\b|„welche[rsnm]?\s/i,"welch"],[/wohin|wo\s*\/|wo\?\s*oder|wo oder/i,"wowohin"],[/dativ|\bwem\b/i,"dativ"],[/akkusativ|\bwen\b/i,"akkusativ"],
   [/imperativ|aufforderung/i,"imperativ"],[/modal|können|müssen|dürfen|wollen|möchten/i,"modal"],[/trennbar/i,"trennbar"],[/perfekt|partizip|vergangen|haben oder sein|haben\/sein/i,"perfekt"],
   [/präposition|nach,? zu|zum|zur\b/i,"praep"],[/satzbau|satz bauen|sätze bauen|reihenfolge|position|satzklammer/i,"satzbau"],[/artikel|der, die, das|der\/die\/das|plural/i,"artikel"],[/präsens|verb|konjug/i,"verb"],[/nomen/i,"nomen"]];
 function thema(text, nebenbei){ for(const t of [String(text||""), String(nebenbei||"")]) for(const [re,k] of MUSTER) if(re.test(t)) return k; return ""; }
