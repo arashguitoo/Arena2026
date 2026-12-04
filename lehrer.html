@@ -109,10 +109,10 @@ details.ber{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="katalog.js?v=20261203a"></script>
+<script src="katalog.js?v=20261204a"></script>
 <script src="lernwelt.js"></script>
-<script src="hilfe.js?v=20261203a"></script>
-<script src="unterricht/a2l1.js?v=20261203a"></script>
+<script src="hilfe.js?v=20261204a"></script>
+<script src="unterricht/a2l1.js?v=20261204a"></script>
 <script>
 /* =========================================================
    LERNWELT · Lehrer-Seite (einfach): Heute · Aktuelle Übungen · Klasse · Monat · Einstellungen
@@ -157,7 +157,6 @@ function regelnWarnung(){ return regelnOk===false?`<div class="hinweis" style="m
    KONSOLE: 🔁 Live regelmäßig · 🎲 Live Einzelspiele · 🏠 Zuhause
    ========================================================= */
 const BEGLEIT=window.BEGLEIT||[];
-const LEKTIONEN=()=>{ const m={}; BEGLEIT.forEach(P=>{ const k=P.buch+"|"+P.lektion; (m[k]=m[k]||{buch:P.buch, lektion:P.lektion, titel:P.lektionTitel, tage:[]}).tage.push(P); }); return Object.values(m).sort((a,b)=>b.lektion-a.lektion); };
 let lektionWahl=null;
 const tagKeys=id=>KAT.filter(u=>u.key.startsWith(id+"-")).map(u=>u.key);
 function tagZuhause(id){ const ks=tagKeys(id); const akt=pub.aktuell||{}; const n=ks.filter(k=>akt[k]).length; return {ks, n, alle:ks.length&&n===ks.length}; }
@@ -167,17 +166,20 @@ function zeile(e, titel, text, knoepfe, farbe){ return `<div class="zl" style="-
 function gruppe(titel, inhalt, sub){ return `<section class="gr"><h2>${titel}</h2>${sub?`<p class="small muted" style="margin:-4px 0 10px">${sub}</p>`:""}<div class="zls">${inhalt}</div></section>`; }
 
 function begleitKarte(zuhause){
-  const L=LEKTIONEN(); if(!L.length) return "";
-  const lek=L.find(x=>x.buch+"|"+x.lektion===lektionWahl)||L[0]; const frei=pub.frei||{};
-  return `<section class="gr begleit"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">📘 Begleitlektion · Buch ${esc(lek.buch)}</h2>
-      ${L.length>1?`<select id="lekwahl">${L.map(x=>`<option value="${x.buch}|${x.lektion}" ${x===lek?"selected":""}>Lektion ${x.lektion}: ${esc(x.titel)}</option>`).join("")}</select>`:""}</div>
-    <p style="margin:0 0 10px"><b>Lektion ${lek.lektion}: ${esc(lek.titel)}</b> <span class="small muted">· ${lek.tage.length} Digitalstunden parallel zum Buch · live mit Tafel + Handy, zu Hause dieselben Übungen</span></p>
-    <div class="zls">${lek.tage.map(P=>{ const z=tagZuhause(P.id); const fa=freiAufgaben(P);
-      const fr=fa.map(A=>{ const k=P.id+"__"+A.id; return `<label class="chk ${frei[k]?"an":""}" title="Vokabel-Paare in der Muttersprache (Sprache pro Person unter 👥 Klasse)"><input type="checkbox" data-frei="${k}" ${frei[k]?"checked":""}> 🌍 Muttersprache freischalten</label>`; }).join("");
-      const haus=`<label class="chk ${z.alle?"an":""}"><input type="checkbox" data-zuhause="${P.id}" ${z.alle?"checked":""}> 🏠 Hausaufgabe${z.n&&!z.alle?` (${z.n}/${z.ks.length})`:""}</label>`;
-      return zeile(`<span class="tagnr">${P.tag}</span>`, `Tag ${P.tag} · ${esc(P.tagTitel)} <span class="small muted">Buch ${esc(P.seiten)} · ca. ${P.minuten} Min.</span>`, esc(P.text),
-        (zuhause?"":link(`unterricht.html?leitung=1&plan=${P.id}`,"▶ Live starten","#2F6FDB"))+link(`unterricht.html?solo=${P.id}`,"👁 Schülersicht","#6B7280")+haus+fr, "#2F6FDB"); }).join("")}</div>
-    <p class="small muted" style="margin:8px 0 0">▶ startet die Stunde mit Tafel und PIN (läuft schon eine Stunde, wechselt sie zu diesem Tag – die PIN bleibt). 🏠 zeigt die Übungen des Tages bei den Jugendlichen ganz oben. 🌍 Muttersprachen-Übungen sehen sie zu Hause erst nach dem Freischalten.</p></section>`;
+  if(!BEGLEIT.length) return "";
+  const L=BEGLEIT.slice().sort((a,b)=>b.lektion-a.lektion); const P=L.find(x=>x.id===lektionWahl)||L[0];
+  const akt=pub.aktuell||{}; const frei=pub.frei||{}; const z=tagZuhause(P.id); const fa=freiAufgaben(P);
+  const hk=B=>{ const k=`${P.id}-${B.id}`; return KAT.some(u=>u.key===k)?`<label class="chk ${akt[k]?"an":""}" title="als Hausaufgabe anzeigen"><input type="checkbox" data-akt="${k}" ${akt[k]?"checked":""}> 🏠</label>`:""; };
+  const frK=fa.map(A=>{ const k=P.id+"__"+A.id; return `<label class="chk ${frei[k]?"an":""}" title="Vokabel-Paare in der Muttersprache (Sprache pro Person unter 👥 Klasse)"><input type="checkbox" data-frei="${k}" ${frei[k]?"checked":""}> 🌍 ${esc(A.titel.replace(/^🌍\s*/,""))}</label>`; }).join("");
+  return `<section class="gr begleit"><div class="row" style="justify-content:space-between;margin-bottom:6px"><h2 style="margin:0">📘 Begleitlektion · Buch ${esc(P.buch)}</h2>
+      ${L.length>1?`<select id="lekwahl">${L.map(x=>`<option value="${x.id}" ${x===P?"selected":""}>Lektion ${x.lektion}: ${esc(x.lektionTitel)}</option>`).join("")}</select>`:""}</div>
+    ${zeile(`<span class="tagnr">${P.lektion}</span>`, `Lektion ${P.lektion}: ${esc(P.lektionTitel)} <span class="small muted">Buch ${esc(P.seiten)} · ${P.bloecke.length} Bausteine · zusammen ca. ${Math.round(P.minuten/45)} UE</span>`, esc(P.text),
+      (zuhause?"":link(`unterricht.html?leitung=1&plan=${P.id}`,"▶ Live starten","#2F6FDB"))+link(`unterricht.html?solo=${P.id}`,"👁 Schülersicht","#6B7280")+`<label class="chk ${z.alle?"an":""}"><input type="checkbox" data-zuhause="${P.id}" ${z.alle?"checked":""}> 🏠 alles als Hausaufgabe${z.n&&!z.alle?` (${z.n}/${z.ks.length})`:""}</label>`, "#2F6FDB")}
+    ${fa.length?`<div class="row" style="margin:8px 0 0;gap:6px"><span class="small muted" style="font-weight:700">Muttersprache freischalten:</span>${frK}</div>`:""}
+    <details class="ber" style="margin-top:10px" ${zuhause?"open":""}><summary><b>Bausteine nach Buch-Abschnitt</b> <span class="small muted">· im Live-Unterricht frei wählbar (links in der Leiste) · 🏠 = als Hausaufgabe</span></summary>
+      ${(P.abschnitte||[]).map(ab=>`<div style="margin:10px 0 4px"><b>${esc(ab.titel)}</b> <span class="small muted">· Buch ${esc(ab.seiten)}</span></div><div class="row" style="gap:6px">${ab.bloecke.map(id=>{ const B=P.bloecke.find(x=>x.id===id); return `<span class="chk" style="font-weight:600">${B.icon} ${esc(B.titel.replace(/ · [^·]*$/,""))} <span class="small muted">${B.minuten}′</span>${hk(B)}</span>`; }).join("")}</div>`).join("")}
+    </details>
+    <p class="small muted" style="margin:8px 0 0">Ein Plan für die ganze Lektion: ▶ startet mit Tafel und PIN, links wählst du den Baustein. 🌍 Muttersprachen-Übungen sehen die Jugendlichen zu Hause erst nach dem Freischalten.</p></section>`;
 }
 
 function liveSeite(){

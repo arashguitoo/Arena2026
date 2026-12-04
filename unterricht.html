@@ -234,12 +234,12 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/spiele2.js?v=20261130a"></script>
 <script src="unterricht/auto30.js?v=20261130a"></script>
 <script src="namecheck.js?v=2"></script>
-<script src="hilfe.js?v=20261203a"></script>
+<script src="hilfe.js?v=20261204a"></script>
 <script src="challenge/w1.js?v=20261130a"></script>
 <script src="unterricht/freitag.js?v=20261130a"></script>
 <script src="unterricht/freitag2.js?v=20261130a"></script>
 <script src="unterricht/tag5.js?v=20261130a"></script>
-<script src="unterricht/a2l1.js?v=20261203a"></script>
+<script src="unterricht/a2l1.js?v=20261204a"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -1288,7 +1288,7 @@ function solo(){
   function uebersicht(){ pos=null;
     app.innerHTML=`<div class="kopf"><div class="in"><b>🔁 ${esc(PLAN.titel)}</b><a class="r btn sm hell" href="index.html">Lernwelt</a></div></div><div class="wrap">
       ${PLAN.untertitel?`<p style="font-weight:700;margin-bottom:0">${esc(PLAN.untertitel)}</p>`:""}<p class="muted">Wähle ein Thema. Zuerst kommt die Tafel, dann die Übungen. Jede Übung hat eine kleine Anleitung.</p>
-      ${bloecke().map(({B,bi})=>{ const s=st["p_"+B.id]; return `<button class="soloblk" data-b="${bi}"><span class="e">${B.icon}</span><span><b>${esc(B.id==="theater"&&PLAN.id==="wdh1"?"Dialoge: Party, Picknick, Weg fragen":B.titel)}</b><br><span class="small muted">${soloAufgaben(B).map(A=>({quiz:"⚡ Quiz", theater:"🎭 Dialog: Lücken & laut lesen"})[A.typ]||TYP[A.typ]).join(" · ")}</span></span>${s!==undefined?`<span class="s">✓ ${s}/10</span>`:""}</button>`; }).join("")}
+      ${(()=>{ let abAlt=null; return bloecke().map(({B,bi})=>{ const s=st["p_"+B.id]; const ab=(PLAN.abschnitte||[]).find(x=>x.bloecke.includes(B.id)); const kopf=ab&&ab!==abAlt?`<h3 style="margin:16px 0 6px">${esc(ab.titel)} <span class="small muted">· Buch ${esc(ab.seiten)}</span></h3>`:""; abAlt=ab||abAlt; return kopf+`<button class="soloblk" data-b="${bi}"><span class="e">${B.icon}</span><span><b>${esc(B.id==="theater"&&PLAN.id==="wdh1"?"Dialoge: Party, Picknick, Weg fragen":B.titel)}</b><br><span class="small muted">${soloAufgaben(B).map(A=>({quiz:"⚡ Quiz", theater:"🎭 Dialog: Lücken & laut lesen"})[A.typ]||TYP[A.typ]).join(" · ")}</span></span>${s!==undefined?`<span class="s">✓ ${s}/10</span>`:""}</button>`; }).join(""); })()}
       ${(()=>{ const zu=PLAN.bloecke.flatMap(B=>B.aufgaben).filter(A=>A.frei && !offen(A)); return zu.length?`<div class="anl" style="margin-top:14px;opacity:.8"><b>🔒 Bald</b>${zu.map(A=>esc(A.titel)).join(" · ")} – schaltet die Lehrkraft frei.</div>`:""; })()}
       ${PLAN.bloecke.some(B=>B.aufgaben.some(A=>LIVE_NUR.includes(A.typ)))?`<div class="anl steh" style="margin-top:14px"><b>🎤 Nur im Unterricht</b>${esc(PLAN.nurLive||"Sprechspiele, Bingo und Theater zu dritt machen wir zusammen im Kurs.")}</div>`:""}</div>`;
     $$("[data-b]").forEach(b=>b.onclick=()=>{ pos={b:Number(b.dataset.b), s:0}; male(); }); }

@@ -1,7 +1,7 @@
 /* =========================================================
    BEGLEITLEKTION · Buch A2.1 · Lektion 1 „Sind Sie neu hier?“ (Buch S. 14–21)
-   6 Digitalstunden (je ca. 45 Min.) parallel zum Buch – live mit Tafel + Handy,
-   zu Hause dieselben Übungen allein (unterricht.html?solo=a2l1t1 …).
+   EIN Plan für die ganze Lektion, Abschnitte in Buch-Reihenfolge – live mit Tafel + Handy,
+   zu Hause dieselben Übungen allein (unterricht.html?solo=a2l1).
    Audio-Aufgaben aus dem Buch sind bewusst nicht dabei.
    Aufgaben mit frei:true (Wörter in der Muttersprache) sehen die Jugendlichen
    zu Hause erst, wenn die Lehrkraft sie in der Konsole freischaltet.
@@ -24,26 +24,29 @@ const THEATER_TAFEL = (chips) => ({ titel: "🎭 Theater zu dritt: So geht es", 
   <li><b>Schritt 2 · Üben (6 Min.):</b> Lest den Dialog zusammen – <b>zweimal</b>. Laut und langsam!</li>
   <li><b>Schritt 3 · Vorspielen:</b> Wer möchte, spielt vor der Klasse.</li></ol>
   <div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>` });
-const plan = (tag, id, titel, text, seiten, bloecke) => {
-  const P = { id, titel: `L1 · Tag ${tag}: ${titel}`, kurz: `L1 · Tag ${tag}`, untertitel: `Lektion 1 „Sind Sie neu hier?“ · Tag ${tag} · Buch ${seiten}`,
-    buch: "A2.1", lektion: 1, lektionTitel: "Sind Sie neu hier?", tag, tagTitel: titel, seiten, text, nurLive: NUR_LIVE,
-    minuten: bloecke.reduce((a, b) => a + b.minuten, 0), bloecke };
-  window.UNTERRICHT_PLAENE[id] = P; window.BEGLEIT.push(P); return P; };
+/* Eine Lektion = EIN Plan („a2l1“). Die Abschnitte unten folgen dem Buch; jeder Abschnitt liefert seine Blöcke. */
+const L1 = { id: "a2l1", titel: "Lektion 1: Sind Sie neu hier?", kurz: "L1", untertitel: "Buch A2.1 · Lektion 1 „Sind Sie neu hier?“ · S. 14–21",
+  buch: "A2.1", lektion: 1, lektionTitel: "Sind Sie neu hier?", seiten: "S. 14–21", nurLive: NUR_LIVE, bloecke: [], abschnitte: [] };
+window.UNTERRICHT_PLAENE[L1.id] = L1; window.BEGLEIT.push(L1);
+const plan = (nr, _alt, titel, text, seiten, bloecke) => {
+  bloecke.forEach(B => { B.id = `k${nr}-${B.id}`; B.titel = `${B.titel} · ${B.abschluss ? "Abschluss" : seiten}`; B.aufgaben.forEach(A => { A.id = `${B.id}-${A.id}`; }); });
+  L1.bloecke.push(...bloecke); L1.abschnitte.push({ nr, titel, text, seiten, bloecke: bloecke.map(B => B.id) });
+  L1.minuten = L1.bloecke.reduce((a, b) => a + b.minuten, 0); L1.text = L1.abschnitte.map(a => a.titel).join(" · "); return { bloecke }; };
 
 /* =====================================================================
    TAG 1 · Kennenlernen (Buch S. 14)
    ===================================================================== */
 const T1_MUTTER = [
-  { de: "das Büro", e: "🏢", x: "Hier arbeitet man am Schreibtisch.", fa: "دفتر کار", ar: "المكتب", kmr: "ofîs", ckb: "نووسینگە", uk: "офіс" },
-  { de: "vorstellen", e: "🤝", x: "„Das ist Frau Berg.“", fa: "معرفی کردن", ar: "يُعرِّف / يقدِّم", kmr: "dan naskirin", ckb: "ناساندن", uk: "представляти" },
-  { de: "die Entschuldigung", e: "🙏", x: "„Sorry!“", fa: "ببخشید / عذرخواهی", ar: "عذراً / اعتذار", kmr: "bibore / lêborîn", ckb: "ببورە / لێبوردن", uk: "вибачення" },
-  { de: "kennen", e: "👥", x: "Ich weiß, wer das ist.", fa: "شناختن", ar: "يعرف", kmr: "nas kirin", ckb: "ناسین", uk: "знати (когось)" },
-  { de: "zusammenarbeiten", e: "🧑‍🤝‍🧑", x: "die Arbeit gemeinsam machen", fa: "با هم کار کردن", ar: "يعمل معاً", kmr: "bi hev re xebitîn", ckb: "پێکەوە کارکردن", uk: "працювати разом" },
-  { de: "der Kollege", e: "👨‍💼", x: "Er arbeitet mit mir zusammen.", fa: "همکار", ar: "الزميل", kmr: "hevkar", ckb: "هاوکار", uk: "колега" },
-  { de: "der Termin", e: "📅", x: "um 10 Uhr bei der Bank", fa: "وقت ملاقات / قرار", ar: "الموعد", kmr: "randevû", ckb: "ژوان / کاتی دیاریکراو", uk: "призначена зустріч" },
-  { de: "das Konto", e: "🏦", x: "Hier ist mein Geld in der Bank.", fa: "حساب بانکی", ar: "الحساب البنكي", kmr: "hesabê bankê", ckb: "هەژماری بانک", uk: "банківський рахунок" },
-  { de: "neu", e: "🆕", x: "erst seit Montag hier", fa: "جدید / تازه", ar: "جديد", kmr: "nû", ckb: "نوێ", uk: "новий" },
-  { de: "sich freuen", e: "😊", x: "„Freut mich!“", fa: "خوشحال شدن", ar: "يفرح", kmr: "kêfxweş bûn", ckb: "دڵخۆش بوون", uk: "радіти" }
+  { de: "das Büro", e: "🏢", x: "Hier arbeitet man am Schreibtisch.", fa: "دفتر کار", ar: "المكتب", kmr: "ofîs", ckb: "نووسینگە", uk: "офіс", ru: "офис" },
+  { de: "vorstellen", e: "🤝", x: "„Das ist Frau Berg.“", fa: "معرفی کردن", ar: "يُعرِّف / يقدِّم", kmr: "dan naskirin", ckb: "ناساندن", uk: "представляти", ru: "представлять" },
+  { de: "die Entschuldigung", e: "🙏", x: "„Sorry!“", fa: "ببخشید / عذرخواهی", ar: "عذراً / اعتذار", kmr: "bibore / lêborîn", ckb: "ببورە / لێبوردن", uk: "вибачення", ru: "извинение" },
+  { de: "kennen", e: "👥", x: "Ich weiß, wer das ist.", fa: "شناختن", ar: "يعرف", kmr: "nas kirin", ckb: "ناسین", uk: "знати (когось)", ru: "знать (кого-то)" },
+  { de: "zusammenarbeiten", e: "🧑‍🤝‍🧑", x: "die Arbeit gemeinsam machen", fa: "با هم کار کردن", ar: "يعمل معاً", kmr: "bi hev re xebitîn", ckb: "پێکەوە کارکردن", uk: "працювати разом", ru: "работать вместе" },
+  { de: "der Kollege", e: "👨‍💼", x: "Er arbeitet mit mir zusammen.", fa: "همکار", ar: "الزميل", kmr: "hevkar", ckb: "هاوکار", uk: "колега", ru: "коллега" },
+  { de: "der Termin", e: "📅", x: "um 10 Uhr bei der Bank", fa: "وقت ملاقات / قرار", ar: "الموعد", kmr: "randevû", ckb: "ژوان / کاتی دیاریکراو", uk: "призначена зустріч", ru: "назначенная встреча" },
+  { de: "das Konto", e: "🏦", x: "Hier ist mein Geld in der Bank.", fa: "حساب بانکی", ar: "الحساب البنكي", kmr: "hesabê bankê", ckb: "هەژماری بانک", uk: "банківський рахунок", ru: "банковский счёт" },
+  { de: "neu", e: "🆕", x: "erst seit Montag hier", fa: "جدید / تازه", ar: "جديد", kmr: "nû", ckb: "نوێ", uk: "новий", ru: "новый" },
+  { de: "sich freuen", e: "😊", x: "„Freut mich!“", fa: "خوشحال شدن", ar: "يفرح", kmr: "kêfxweş bûn", ckb: "دڵخۆش بوون", uk: "радіти", ru: "радоваться" }
 ];
 
 plan(1, "a2l1t1", "Kennenlernen", "Wortschatz · sich und andere vorstellen · du oder Sie? · Theater zu dritt · Quiz", "S. 14", [
@@ -51,7 +54,7 @@ plan(1, "a2l1t1", "Kennenlernen", "Wortschatz · sich und andere vorstellen · d
     tafel: [
       { titel: "Neues Buch! Lektion 1: Sind Sie neu hier?", html: `<p>Diese Woche lernen wir:</p>
         <div class="chips"><span>👋 sich vorstellen</span><span>🧑‍💼 du oder Sie?</span><span>⏪ Was hast du schon gemacht?</span><span>❓ Warum? – weil …</span><span>🎁 Verben mit Dativ</span><span>🙏 höflich bitten</span><span>🏢 die erste Woche in der Firma</span></div>
-        <h3>So geht es jeden Tag</h3><ol class="schritte"><li>📖 Wir arbeiten im <b>Buch</b>.</li><li>📱 Dann die <b>Digitalstunde</b>: Tafel + Handy.</li><li>🏠 Zu Hause: <b>Lernwelt → Lektion 1</b> – noch einmal üben.</li></ol>` },
+        <h3>So arbeiten wir</h3><ol class="schritte"><li>📖 Wir arbeiten im <b>Buch</b>.</li><li>📱 Dazu: <b>Tafel + Handy</b> mit Übungen und Spielen.</li><li>🏠 Zu Hause: <b>Lernwelt → Lektion 1</b> – noch einmal üben.</li></ol>` },
       { titel: "🎤 Blitzrunde: Wer bist du?", html: `<p>Ich ziehe eine Person. Sie antwortet mit <b>einem ganzen Satz</b>.</p><div class="bsp">Ich heiße … und ich komme aus … · Ich wohne seit … in Plön.</div>` }
     ],
     aufgaben: [
@@ -83,7 +86,7 @@ plan(1, "a2l1t1", "Kennenlernen", "Wortschatz · sich und andere vorstellen · d
         koerbe: [{ k: "der", t: "der" }, { k: "die", t: "die" }, { k: "das", t: "das" }],
         items: [S_("Büro", "das"), S_("Termin", "der"), S_("Konto", "das"), S_("Kollege", "der"), S_("Kollegin", "die", "Frau → die Kollegin"), S_("Entschuldigung", "die", "-ung → immer die"),
           S_("Name", "der"), S_("Team", "das"), S_("Firma", "die"), S_("Chef", "der")] },
-      { id: "w4", typ: "paare", frei: true, titel: "🌍 Wörter in deiner Sprache", hilfe: "nomen", proRunde: 5,
+      { id: "w4", typ: "paare", frei: true, titel: "🌍 Wörter in deiner Sprache: Kennenlernen", hilfe: "nomen", proRunde: 5,
         anleitung: "Tippe links das deutsche Wort. Tippe dann rechts das Wort in deiner Sprache.", woerter: T1_MUTTER }
     ] },
   { id: "vorstellen", icon: "👋", titel: "Sich und andere vorstellen", minuten: 12,
@@ -263,7 +266,7 @@ plan(3, "a2l1t3", "Warum? – weil …", "Wortschatz · Fragen zum Chat im Buch 
           W("Warum? Was ist der ___?", ["Grund", "Termin", "Kollege"])
         ] }
     ] },
-  { id: "buch", icon: "📖", titel: "Der Chat im Buch (S. 16)", minuten: 7,
+  { id: "buch", icon: "📖", titel: "Der Chat im Buch", minuten: 7,
     tafel: [{ titel: "📖 Buch S. 16: Der Chat von Betty und Celia", html: `<ol class="schritte"><li>Öffne das Buch auf <b>Seite 16</b>.</li><li>Lies den Chat (Aufgabe 3a).</li><li>Beantworte die Fragen am Handy.</li></ol>` }],
     aufgaben: [
       { id: "c1", typ: "wahl", titel: "Fragen zum Chat (Buch S. 16)", anleitung: "Lies den Chat im Buch auf S. 16. Tippe dann die richtige Antwort.",
@@ -340,16 +343,16 @@ const HOTEL = `<p><b>Neu im Team vom Hotel Seeblick – herzlich willkommen!</b>
   <p>• Ihre Teamleiterin heißt Anna Krüger. Sie erklärt Ihnen die Arbeit und gibt Ihnen jeden Morgen die Aufträge.</p>
   <p>• Bitte schicken Sie dem Personalbüro bis Freitag eine Kopie von Ihrem Ausweis.</p><p>Wir wünschen Ihnen viel Freude bei uns!<br>Ihr Hotel-Team</p>`;
 const T4_MUTTER = [
-  { de: "die Firma", e: "🏭", x: "Hier arbeiten viele Menschen.", fa: "شرکت", ar: "الشركة", kmr: "şirket", ckb: "کۆمپانیا", uk: "фірма" },
-  { de: "der Chef", e: "👨‍💼", x: "die Nummer 1 in der Firma", fa: "رئیس", ar: "المدير", kmr: "şef / serok", ckb: "بەڕێوەبەر", uk: "начальник" },
-  { de: "der Hausmeister", e: "🔧", x: "Er repariert und hat die Schlüssel.", fa: "سرایدار", ar: "عامل الصيانة", kmr: "xizmetkarê avahiyê", ckb: "پاسەوانی بینا", uk: "завгосп" },
-  { de: "der Schlüssel", e: "🔑", x: "Damit macht man die Tür auf.", fa: "کلید", ar: "المفتاح", kmr: "kilîl", ckb: "کلیل", uk: "ключ" },
-  { de: "die Arbeitskleidung", e: "🦺", x: "Das trägt man bei der Arbeit.", fa: "لباس کار", ar: "ملابس العمل", kmr: "cilên kar", ckb: "جلی کار", uk: "робочий одяг" },
-  { de: "erklären", e: "💬", x: "sagen, wie etwas geht", fa: "توضیح دادن", ar: "يشرح", kmr: "rave kirin", ckb: "ڕوونکردنەوە", uk: "пояснювати" },
-  { de: "zeigen", e: "👉", x: "„Schau mal, hier ist …“", fa: "نشان دادن", ar: "يُري / يعرض", kmr: "nîşan dan", ckb: "نیشاندان", uk: "показувати" },
-  { de: "helfen", e: "🤲", x: "Ich mache es mit dir zusammen.", fa: "کمک کردن", ar: "يساعد", kmr: "alîkarî kirin", ckb: "یارمەتیدان", uk: "допомагати" },
-  { de: "gehören", e: "🏷️", x: "„Das ist meins.“", fa: "مال کسی بودن", ar: "يخصّ", kmr: "yê kesekî bûn", ckb: "هی کەسێک بوون", uk: "належати" },
-  { de: "gefallen", e: "😍", x: "„Das finde ich schön.“", fa: "خوش آمدن (از چیزی)", ar: "يُعجِب", kmr: "xweş hatin", ckb: "بەدڵ بوون", uk: "подобатися" }
+  { de: "die Firma", e: "🏭", x: "Hier arbeiten viele Menschen.", fa: "شرکت", ar: "الشركة", kmr: "şirket", ckb: "کۆمپانیا", uk: "фірма", ru: "фирма" },
+  { de: "der Chef", e: "👨‍💼", x: "die Nummer 1 in der Firma", fa: "رئیس", ar: "المدير", kmr: "şef / serok", ckb: "بەڕێوەبەر", uk: "начальник", ru: "начальник" },
+  { de: "der Hausmeister", e: "🔧", x: "Er repariert und hat die Schlüssel.", fa: "سرایدار", ar: "عامل الصيانة", kmr: "xizmetkarê avahiyê", ckb: "پاسەوانی بینا", uk: "завгосп", ru: "завхоз" },
+  { de: "der Schlüssel", e: "🔑", x: "Damit macht man die Tür auf.", fa: "کلید", ar: "المفتاح", kmr: "kilîl", ckb: "کلیل", uk: "ключ", ru: "ключ" },
+  { de: "die Arbeitskleidung", e: "🦺", x: "Das trägt man bei der Arbeit.", fa: "لباس کار", ar: "ملابس العمل", kmr: "cilên kar", ckb: "جلی کار", uk: "робочий одяг", ru: "рабочая одежда" },
+  { de: "erklären", e: "💬", x: "sagen, wie etwas geht", fa: "توضیح دادن", ar: "يشرح", kmr: "rave kirin", ckb: "ڕوونکردنەوە", uk: "пояснювати", ru: "объяснять" },
+  { de: "zeigen", e: "👉", x: "„Schau mal, hier ist …“", fa: "نشان دادن", ar: "يُري / يعرض", kmr: "nîşan dan", ckb: "نیشاندان", uk: "показувати", ru: "показывать" },
+  { de: "helfen", e: "🤲", x: "Ich mache es mit dir zusammen.", fa: "کمک کردن", ar: "يساعد", kmr: "alîkarî kirin", ckb: "یارمەتیدان", uk: "допомагати", ru: "помогать" },
+  { de: "gehören", e: "🏷️", x: "„Das ist meins.“", fa: "مال کسی بودن", ar: "يخصّ", kmr: "yê kesekî bûn", ckb: "هی کەسێک بوون", uk: "належати", ru: "принадлежать" },
+  { de: "gefallen", e: "😍", x: "„Das finde ich schön.“", fa: "خوش آمدن (از چیزی)", ar: "يُعجِب", kmr: "xweş hatin", ckb: "بەدڵ بوون", uk: "подобатися", ru: "нравиться" }
 ];
 plan(4, "a2l1t4", "Wem? Verben mit Dativ", "Wortschatz Firma · Verben mit Dativ · Dativ + Akkusativ · Lesen: Hotel Seeblick · Karten-Spiel", "S. 17–18", [
   { id: "wort", icon: "🔤", titel: "Lernwortschatz: In der Firma", minuten: 10,
@@ -537,7 +540,7 @@ const T6 = plan(6, "a2l1t6", "Neu im Team + Abschluss", "Wortschatz · Fragen zu
           W("Ich bringe Baklava mit. Das ist eine ___ aus meinem Land.", ["Spezialität", "Nachbarschaft", "Kantine"])
         ] }
     ] },
-  { id: "forum", icon: "💻", titel: "Das Forum im Buch (S. 21)", minuten: 8,
+  { id: "forum", icon: "💻", titel: "Das Forum im Buch", minuten: 8,
     tafel: [{ titel: "💻 Buch S. 21: Neu im Team", html: `<ol class="schritte"><li>Öffne das Buch auf <b>Seite 21</b>.</li><li>Lies das Forum (Aufgabe 8a): Ivans Frage und die Antworten.</li><li>Beantworte die Fragen am Handy.</li></ol>` }],
     aufgaben: [
       { id: "f1", typ: "wahl", titel: "Fragen zum Forum (Buch S. 21)", anleitung: "Lies das Forum im Buch auf S. 21. Tippe dann die richtige Antwort.",
@@ -549,7 +552,7 @@ const T6 = plan(6, "a2l1t6", "Neu im Team + Abschluss", "Wortschatz · Fragen zu
           W("Welcher Tag ist nach Miriam am besten?", ["Donnerstag", "Freitag", "Montag"]), W("Was soll Ivan nach Lotta mitbringen?", ["eine Spezialität aus seinem Land", "nur Brötchen", "Bier und Wein"])
         ] }
     ] },
-  { id: "test", icon: "🏅", titel: "Wortschatz-Test: Lektion 1", minuten: 8,
+  { id: "test", icon: "🏅", abschluss: true, titel: "Wortschatz-Test: Lektion 1", minuten: 8,
     tafel: [{ titel: "🏅 Wortschatz-Test", html: `<p>20 Wörter aus der ganzen Lektion – 4 Runden. Ohne Fehler? Dann bist du Wortschatz-Profi!</p>` }],
     aufgaben: [
       { id: "wt", typ: "paare", titel: "Wortschatz-Test: Lektion 1", anleitung: "Tippe links ein Wort. Tippe dann rechts die passende Erklärung. 4 Runden.",
@@ -560,8 +563,8 @@ const T6 = plan(6, "a2l1t6", "Neu im Team + Abschluss", "Wortschatz · Fragen zu
           { t: "Runde 4 · Neu im Team", p: [["Bescheid sagen", "📲 eine Information geben"], ["der Einstand", "🎉 Feier: Ich bin neu in der Firma."], ["peinlich", "😳 Oh nein! Alle sehen mich an."], ["ungefähr", "≈ circa, etwa"], ["höflich", "😊 mit „bitte“ und „danke“"]] }
         ] }
     ] },
-  { id: "duell", icon: "⚔️", titel: "Duell 1 gegen 1 (am Platz)", minuten: 10, tafel: [], aufgaben: [] },
-  { id: "quiz", icon: "⚡", titel: "Quiz: Lektion-1-Profi", minuten: 8,
+  { id: "duell", icon: "⚔️", abschluss: true, titel: "Duell 1 gegen 1 (am Platz)", minuten: 10, tafel: [], aufgaben: [] },
+  { id: "quiz", icon: "⚡", titel: "Quiz: Lektion-1-Profi", abschluss: true, minuten: 8,
     tafel: [{ titel: "⚡ Wer wird Lektion-1-Profi?", html: `<p>12 Fragen aus der ganzen Lektion. Alle antworten am Handy. 3 Leben!</p>` }],
     aufgaben: [
       { id: "q1", typ: "quiz", leben: 3, titel: "Wer wird Lektion-1-Profi?", anleitung: "Lies die Frage an der Tafel und tippe am Handy.",
@@ -584,9 +587,9 @@ const T6 = plan(6, "a2l1t6", "Neu im Team + Abschluss", "Wortschatz · Fragen zu
 
 /* Duell in Tag 6: Fragen aus allen Lücken-Sätzen („___“) der Tage 1–5 */
 const pool = [];
-window.BEGLEIT.filter(P => P.lektion === 1 && P.tag < 6).forEach(P => P.bloecke.forEach(B => B.aufgaben.forEach(A => {
-  if (A.typ === "wahl") A.items.forEach(it => { if (it.f.includes("___")) pool.push({ f: it.f, o: it.o.slice(), tipp: it.tipp || "" }); }); })));
-const du = T6.bloecke.find(B => B.id === "duell");
+L1.bloecke.filter(B => !B.id.startsWith("k6-")).forEach(B => B.aufgaben.forEach(A => {
+  if (A.typ === "wahl") A.items.forEach(it => { if (it.f.includes("___")) pool.push({ f: it.f, o: it.o.slice(), tipp: it.tipp || "" }); }); }));
+const du = T6.bloecke.find(B => B.id === "k6-duell");
 du.tafel = [window.DUELL_TAFEL || { titel: "⚔️ Duell: 1 gegen 1", html: `<ol class="schritte"><li>Ich ziehe <b>zwei Namen</b>. Die beiden <b>stehen kurz auf</b>.</li><li>Alle sehen dieselbe Frage und tippen mit.</li><li>Ich löse auf. Die zwei lesen den richtigen Satz laut vor.</li></ol>` }];
-du.aufgaben = [{ id: "d0", typ: "duell", minuten: 10, titel: "Duell: Lektion 1", fragen: 3, pool, anleitung: "Zwei stehen kurz auf und beantworten 3 Fragen. Alle anderen raten am Platz mit. Nach jeder Frage lesen die beiden den Satz laut vor." }];
+du.aufgaben = [{ id: "k6-duell-d0", typ: "duell", minuten: 10, titel: "Duell: Lektion 1", fragen: 3, pool, anleitung: "Zwei stehen kurz auf und beantworten 3 Fragen. Alle anderen raten am Platz mit. Nach jeder Frage lesen die beiden den Satz laut vor." }];
 })();
