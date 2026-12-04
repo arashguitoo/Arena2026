@@ -187,7 +187,7 @@ function liveSeite(){
     ${begleitKarte(false)}
     ${gruppe("🔁 Jede Woche", [
       zeile("🗞️","Wochenzeitung","5 UE pro Ausgabe: Thema der Woche, Interviews, Umfragen, Kettengeschichte – Leinwand, Live-Einblick, PDF.", link("zeitung.html?leitung=1","Öffnen","#B91C1C"), "#B91C1C"),
-      zeile("🏆","Jeopardy-Show","Teams, Glücksrad, Joker, Klau-Chance, 2 Runden + Finale. Handys stimmen ab.", link("jeopardy.html?show=1","Show starten","#0B1446"), "#0B1446"),
+      zeile("🏆","Jeopardy-Show","Glücksrad, Joker, 2 Runden + Finale. Wissen: Allgemein- und Deutschlandwissen. Grammatik: alle antworten mit und können Punkte klauen – Sätze bauen, Wörter bauen, zuordnen, ordnen, lesen.", link("jeopardy.html?show=1","🌍 Wissen","#0B1446")+link("grammatik-jeopardy.html?show=1","🧩 Grammatik","#0B1446"), "#0B1446"),
       zeile("🎮","Live-Quiz","Kahoot-Prinzip: alle am Handy, Leinwand mit PIN. Platz 1–3 bekommen Bonus.", `<select id="set">${LIVE_SETS.map(([k,t])=>`<option value="${k}">${esc(t)}</option>`).join("")}</select><button class="btn sm acc" id="quiz">Leinwand öffnen</button>`, "var(--acc)"),
       zeile("📅","Freitag (5 UE)","Lernen und Spiele für den Freitag.", link("unterricht.html?leitung=1&plan=tag5","Freitag","#7C5CD6")+link("teamspiel.html?leitung=1&set=fr","Team-Spiel (Stand)","#7C5CD6"), "#7C5CD6"),
       zeile("🗳️","Abstimmung","Frage eingeben, alle stimmen am Handy ab – Ergebnis live.", link("abstimmung.html?leitung=1","Starten","#8B5CF6"), "#8B5CF6")
