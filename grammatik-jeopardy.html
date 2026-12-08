@@ -137,7 +137,7 @@ canvas#konfetti{position:fixed;inset:0;pointer-events:none;z-index:50}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="jeopardy/gram-ploen.js?v=20261204a"></script>
+<script src="jeopardy/gram-ploen.js?v=20261208a"></script>
 <script>
 /* =========================================================
    JEOPARDY-SHOW
@@ -205,16 +205,19 @@ const teamMitglieder=(sp,t)=>Object.keys(sp||{}).filter(p=>sp[p]&&sp[p].team===t
    SHOW (Beamer)
    ========================================================= */
 function show(){
-  let PIN=P.get("pin")||(()=>{ try{ return localStorage.getItem("gjeo_show_pin"); }catch(e){ return null; } })();
+  if(P.get("neu")){ try{ localStorage.removeItem("gjeo_show_pin"); }catch(e){} }
+  let PIN=P.get("pin")||(P.get("neu")?null:(()=>{ try{ return localStorage.getItem("gjeo_show_pin"); }catch(e){ return null; } })());
   let G=null, radRot=0, radLauf=false, editPunkte=false, autoAufl=null, uhrInt=null;
   if(PIN) verbinde(); else setup();
 
   /* ---------- 1) Spiel einrichten ---------- */
   function setup(){ let anz=(()=>{ try{ const v=localStorage.getItem("gjeo_anz"); return v==null?3:Number(v); }catch(e){ return 3; } })(); let teams=TEAM_VORLAGEN.map(t=>({...t}));
     let k1=misch(KAT.map(k=>k.id)).slice(0,6), k2=misch(KAT.map(k=>k.id).filter(x=>!k1.includes(x))).slice(0,6);
+    const LEK=P.get("lek"); if(LEK){ const pref=KAT.filter(k=>(k.lek||[]).includes(LEK)).map(k=>k.id); const rest=misch(KAT.map(k=>k.id).filter(x=>!pref.includes(x)));
+      const alle=[...misch(pref), ...rest]; k1=alle.slice(0,6); k2=alle.slice(6,12); }
     let opt={minus:false, modus:"rad", tempo:1, handy:true, runden:2, set:"grammatik"};
     const male=()=>{ app.innerHTML=`<div class="show" style="max-width:1300px;margin:0 auto">
-      <div class="mitte" style="margin:10px 0 4px"><div class="logo">GRAMMATIK-JEOPARDY!</div><div class="leise" style="font-size:20px">${esc(window.JEOPARDY_TITEL||"Die Quiz-Show")} · B1/B2 · Satz bauen · Reihenfolge · Lesen · Auswahl</div></div>
+      <div class="mitte" style="margin:10px 0 4px"><div class="logo">GRAMMATIK-JEOPARDY!</div><div class="leise" style="font-size:20px">${esc(window.JEOPARDY_TITEL||"Die Quiz-Show")} · A2 · Satz bauen · Wort bauen · Zuordnen · Reihenfolge · Lesen</div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
         <div class="panel"><h2>👥 Teams</h2><div class="chipwahl" style="margin-bottom:10px">${[2,3,4].map(n=>`<button class="${anz===n?"an":""}" data-anz="${n}">${n} Teams</button>`).join("")}<button class="${anz===0?"an":""}" data-anz="0">👤 Alle spielen einzeln</button></div>
           ${anz===0?`<p class="leise" style="font-size:15px;margin:6px 0">Jede Person ist ihr eigenes „Team“ und sammelt eigene Punkte. Wer sich anmeldet, kommt automatisch aufs Brett und ins Glücksrad – auch später noch.</p>`:""}${teams.slice(0,anz).map((t,i)=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><span style="font-size:32px">${t.e}</span><input class="feld" data-tn="${i}" value="${esc(t.n)}" style="border-left:10px solid ${t.f}"></div>`).join("")}

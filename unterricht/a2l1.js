@@ -25,11 +25,11 @@ const THEATER_TAFEL = (chips) => ({ titel: "🎭 Theater zu dritt: So geht es", 
   <li><b>Schritt 3 · Vorspielen:</b> Wer möchte, spielt vor der Klasse.</li></ol>
   <div class="chips">${chips.map(c => `<span>${c}</span>`).join("")}</div>` });
 /* Eine Lektion = EIN Plan („a2l1“). Die Abschnitte unten folgen dem Buch; jeder Abschnitt liefert seine Blöcke. */
-const L1 = { id: "a2l1", titel: "Lektion 1: Sind Sie neu hier?", kurz: "L1", untertitel: "Buch A2.1 · Lektion 1 „Sind Sie neu hier?“ · S. 14–21",
+const L1 = { id: "a2l1", titel: "Lektion 1: Sind Sie neu hier?", kurz: "L1", untertitel: "Buch A2.1 · Lektion 1 „Sind Sie neu hier?“ · Punkte 1–8",
   buch: "A2.1", lektion: 1, lektionTitel: "Sind Sie neu hier?", seiten: "S. 14–21", nurLive: NUR_LIVE, bloecke: [], abschnitte: [] };
 window.UNTERRICHT_PLAENE[L1.id] = L1; window.BEGLEIT.push(L1);
 const plan = (nr, _alt, titel, text, seiten, bloecke) => {
-  bloecke.forEach(B => { B.id = `k${nr}-${B.id}`; B.titel = `${B.titel} · ${B.abschluss ? "Abschluss" : seiten}`; B.aufgaben.forEach(A => { A.id = `${B.id}-${A.id}`; }); });
+  bloecke.forEach(B => { B.id = `k${nr}-${B.id}`;  B.aufgaben.forEach(A => { A.id = `${B.id}-${A.id}`; }); });
   L1.bloecke.push(...bloecke); L1.abschnitte.push({ nr, titel, text, seiten, bloecke: bloecke.map(B => B.id) });
   L1.minuten = L1.bloecke.reduce((a, b) => a + b.minuten, 0); L1.text = L1.abschnitte.map(a => a.titel).join(" · "); return { bloecke }; };
 
@@ -592,4 +592,94 @@ L1.bloecke.filter(B => !B.id.startsWith("k6-")).forEach(B => B.aufgaben.forEach(
 const du = T6.bloecke.find(B => B.id === "k6-duell");
 du.tafel = [window.DUELL_TAFEL || { titel: "⚔️ Duell: 1 gegen 1", html: `<ol class="schritte"><li>Ich ziehe <b>zwei Namen</b>. Die beiden <b>stehen kurz auf</b>.</li><li>Alle sehen dieselbe Frage und tippen mit.</li><li>Ich löse auf. Die zwei lesen den richtigen Satz laut vor.</li></ol>` }];
 du.aufgaben = [{ id: "k6-duell-d0", typ: "duell", minuten: 10, titel: "Duell: Lektion 1", fragen: 3, pool, anleitung: "Zwei stehen kurz auf und beantworten 3 Fragen. Alle anderen raten am Platz mit. Nach jeder Frage lesen die beiden den Satz laut vor." }];
+
+/* =====================================================================
+   STRUKTUR NACH BUCH-PUNKTEN 1–8 · Muttersprache · Live-Challenges
+   ===================================================================== */
+const MW = (de, e, x, fa, ar, kmr, ckb, uk, ru) => ({ de, e, x, fa, ar, kmr, ckb, uk, ru });
+const BL = id => L1.bloecke.find(B => B.id === id);
+const mutterPaare = (blockId, id, titel, woerter) => BL(blockId).aufgaben.push({ id: `${blockId}-${id}`, typ: "paare", frei: true, titel: "🌍 Wörter in deiner Sprache: " + titel, proRunde: 4,
+  anleitung: "Tippe links das deutsche Wort. Tippe dann rechts das Wort in deiner Sprache.", woerter });
+mutterPaare("k2-wort", "mt", "Ausbildung & Co.", [
+  MW("die Ausbildung", "🧑‍🔧", "einen Beruf lernen", "دورهٔ آموزش حرفه‌ای", "التدريب المهني", "perwerdeya pîşeyî", "ڕاهێنانی پیشەیی", "професійне навчання", "профессиональное обучение"),
+  MW("der Führerschein", "🪪", "Damit darf man Auto fahren.", "گواهینامهٔ رانندگی", "رخصة القيادة", "ehliyet", "مۆڵەتی شۆفێری", "водійські права", "водительские права"),
+  MW("das Praktikum", "🏥", "ein paar Wochen in einer Firma", "کارآموزی", "التدريب العملي", "staj", "ڕاهێنانی کرداری", "практика", "практика"),
+  MW("studieren", "🎓", "an der Universität lernen", "در دانشگاه تحصیل کردن", "يدرس في الجامعة", "li zanîngehê xwendin", "لە زانکۆ خوێندن", "навчатися в університеті", "учиться в университете"),
+  MW("heiraten", "💍", "„Ja, ich will!“", "ازدواج کردن", "يتزوّج", "zewicîn", "هاوسەرگیری کردن", "одружуватися", "жениться / выйти замуж"),
+  MW("umziehen", "📦", "in eine neue Wohnung gehen", "اسباب‌کشی کردن", "ينتقل إلى سكن جديد", "bar kirin", "گواستنەوەی ماڵ", "переїжджати", "переезжать"),
+  MW("die Prüfung", "📝", "der Test am Ende", "امتحان", "الامتحان", "ezmûn", "تاقیکردنەوە", "іспит", "экзамен"),
+  MW("das Altenheim", "👵", "Hier wohnen alte Menschen.", "خانهٔ سالمندان", "دار المسنين", "mala kalan", "خانەی بەساڵاچووان", "будинок для літніх людей", "дом престарелых")]);
+mutterPaare("k3-wort", "mt", "Mein Tag", [
+  MW("frei haben", "🏖️", "heute keine Arbeit", "تعطیل بودن", "عنده عطلة", "betlane bûn", "پشوو بوون", "мати вихідний", "иметь выходной"),
+  MW("stressig", "😫", "viel Arbeit, wenig Zeit", "پراسترس", "مُرهِق", "bi stres", "پڕ لە فشار", "напружений", "напряжённый"),
+  MW("aufstehen", "🛏️", "aus dem Bett kommen", "از خواب بلند شدن", "ينهض من النوم", "ji xewê rabûn", "لە خەو هەستان", "вставати", "вставать"),
+  MW("anfangen", "▶️", "beginnen", "شروع کردن", "يبدأ", "dest pê kirin", "دەستپێکردن", "починати", "начинать"),
+  MW("früh", "🌅", "um 6 Uhr morgens", "زود", "مبكّراً", "zû", "زوو", "рано", "рано"),
+  MW("spät", "🌙", "um 23 Uhr", "دیر", "متأخراً", "dereng", "درەنگ", "пізно", "поздно"),
+  MW("müde", "😴", "Ich möchte schlafen.", "خسته", "متعب", "westiyayî", "ماندوو", "втомлений", "уставший"),
+  MW("der Grund", "❓", "die Antwort auf „Warum?“", "دلیل", "السبب", "sedem", "هۆکار", "причина", "причина")]);
+mutterPaare("k5-wort", "mt", "Bitten & erste Woche", [
+  MW("Bescheid sagen", "📲", "eine Information geben", "خبر دادن", "يُخبر", "agahdar kirin", "ئاگادار کردنەوە", "повідомити", "сообщить"),
+  MW("schließen", "🚪", "zumachen", "بستن", "يُغلق", "girtin", "داخستن", "зачиняти", "закрывать"),
+  MW("höflich", "🙏", "mit „bitte“ und „danke“", "مؤدب", "مهذّب", "bi rêz", "بە ڕێز", "ввічливий", "вежливый"),
+  MW("freundlich", "😊", "nett", "مهربان", "لطيف", "dostane", "دۆستانە", "привітний", "приветливый"),
+  MW("das Formular", "📄", "ein Blatt mit Fragen", "فرم", "الاستمارة", "form", "فۆرم", "бланк", "бланк"),
+  MW("ausfüllen", "📝", "ein Formular schreiben", "پر کردن (فرم)", "يملأ استمارة", "dagirtin", "پڕکردنەوە", "заповнювати", "заполнять"),
+  MW("der Verkehr", "🚗", "viele Autos auf der Straße", "ترافیک", "حركة المرور", "trafîk", "هاتوچۆ", "рух на дорогах", "дорожное движение"),
+  MW("die Kantine", "🍽️", "das Restaurant in der Firma", "غذاخوری محل کار", "مطعم العمل", "xwaringeha kar", "چێشتخانەی شوێنی کار", "їдальня", "столовая")]);
+mutterPaare("k6-wort", "mt", "Neu im Team", [
+  MW("der Einstand", "🎉", "Feier: Ich bin neu in der Firma.", "مهمانی شروع کار", "حفلة البداية في العمل", "şahiya destpêka kar", "ئاهەنگی دەستپێکردنی کار", "частування на початку роботи", "угощение в честь начала работы"),
+  MW("das Getränk", "🥤", "Wasser, Saft, Cola", "نوشیدنی", "المشروب", "vexwarin", "خواردنەوە", "напій", "напиток"),
+  MW("die Spezialität", "🥘", "typisches Essen aus meinem Land", "غذای مخصوص", "أكلة مميّزة", "xwarina taybet", "خواردنی تایبەت", "фірмова страва", "фирменное блюдо"),
+  MW("peinlich", "😳", "Oh nein! Alle sehen mich an.", "خجالت‌آور", "محرج", "şermok", "شەرمهێنەر", "соромно", "неловко"),
+  MW("ungefähr", "≈", "circa, etwa", "تقریباً", "تقريباً", "nêzîkî", "نزیکەی", "приблизно", "примерно"),
+  MW("die Kaffeepause", "☕", "kurze Pause mit Kaffee", "استراحت قهوه", "استراحة القهوة", "navbera qehweyê", "پشووی قاوە", "перерва на каву", "кофе-пауза"),
+  MW("die Nachbarschaft", "🏘️", "die Menschen in meiner Straße", "همسایگی", "الجيران", "cîranî", "دراوسێیەتی", "сусідство", "соседство"),
+  MW("der Verein", "⚽", "ein Club, z. B. für Sport", "باشگاه", "النادي", "klûb", "یانە", "клуб", "клуб")]);
+
+/* Grammatik-Folien mit Erklärung in der Muttersprache */
+[["k1-vorstellen", 1, "vorstellen"], ["k2-perfekt", 0, "perfekt"], ["k3-weil", 0, "weil"], ["k3-weil", 1, "weil2"], ["k4-dativ", 0, "dativverb"], ["k4-dativ", 1, "dativ"], ["k4-datakk", 0, "datakk"], ["k5-hoeflich", 0, "hoeflich"]]
+  .forEach(([b, i, t]) => { const F = BL(b).tafel[i]; if (F) F.mutter = t; });
+
+/* Live-Challenges: Wettlauf (wer ist zuerst fertig?) */
+[["k1-wort", "k1-wort-w3"], ["k2-perfekt", "k2-perfekt-p1"], ["k3-weil", "k3-weil-x3"], ["k5-hoeflich", "k5-hoeflich-h1"]].forEach(([b, a]) => {
+  const A = BL(b).aufgaben.find(x => x.id === a); A.rennen = true; A.titel = "🏁 Wettlauf: " + A.titel; });
+
+/* Abschluss: Wer wird Millionär? + Jeopardy */
+L1.bloecke.push({ id: "k6-mio", icon: "💰", titel: "Wer wird Millionär? Lektion 1", minuten: 10,
+  tafel: [{ titel: "💰 Wer wird Millionär?", html: `<p>10 Fragen – von 50 € bis zu <b>1 Million</b>. Alle spielen am Handy mit.</p><ol class="schritte"><li>Eine falsche Antwort – und du bist raus (du rätst aber weiter mit).</li><li>Jede Person hat <b>einen 50:50-Joker</b>.</li><li>Wer kommt am weitesten?</li></ol>` }],
+  aufgaben: [{ id: "k6-mio-m", typ: "quiz", stil: "millionaer", leben: 1, titel: "💰 Wer wird Millionär? Lektion 1", anleitung: "Lies die Frage und tippe am Handy. Ein Fehler – raus! Du hast einen 50:50-Joker.",
+    items: [
+      { f: "Wie begrüßt du die neue Chefin?", o: ["Guten Tag, Frau Weber!", "Hey, was geht?", "Tschüss, Frau Weber!", "Gute Nacht!"] },
+      { f: "„Darf ich Ihnen Herrn Lang ___?“", o: ["vorstellen", "kennen", "heißen", "freuen"] },
+      { f: "Mit wem sagst du Sie?", o: ["mit dem Arzt", "mit deiner Schwester", "mit deinem Freund", "mit einem Kind"] },
+      { f: "Ich ___ letztes Jahr nach Plön umgezogen.", o: ["bin", "habe", "hat", "ist"] },
+      { f: "Ich bleibe zu Hause, weil ich krank ___.", o: ["bin", "habe", "ist", "sein"] },
+      { f: "Die Socken gefallen ___. (ich)", o: ["mir", "mich", "ich", "mein"] },
+      { f: "Der Teamleiter erklärt ___ Mitarbeiter die Arbeit.", o: ["dem", "den", "der", "das"] },
+      { f: "Was ist am höflichsten?", o: ["Können Sie mir bitte helfen?", "Hilf mir!", "Sie müssen mir helfen.", "Helfen!"] },
+      { f: "…, weil die Arbeit morgen früh ___.", o: ["anfängt", "fängt an", "anfangen", "angefangen"] },
+      { f: "Was ist ein Einstand?", o: ["Man ist neu und lädt die Kollegen ein.", "Der letzte Tag in der Firma.", "Ein Termin beim Chef.", "Eine Pause in der Kantine."] }
+    ] }] });
+L1.bloecke.push({ id: "k6-jeo", icon: "🏆", titel: "Grammatik-Jeopardy", minuten: 30,
+  tafel: [{ titel: "🏆 Grammatik-Jeopardy", html: `<p>Die große Show mit Glücksrad: Sätze bauen, Wörter bauen, zuordnen, ordnen. <b>Alle antworten mit</b> – wer richtig liegt, kann Punkte klauen!</p>
+    <p><a class="btn acc" href="grammatik-jeopardy.html?show=1&neu=1&lek=l1" target="_blank">▶ Jeopardy-Show öffnen</a></p><p class="klein">Die Show öffnet sich in einem neuen Fenster – die Kategorien zu Lektion 1 sind schon gewählt.</p>` }], aufgaben: [] });
+
+/* Ordnung nach den Punkten im Buch */
+const PUNKTE = [
+  [1, "Kennenlernen", ["k1-start", "k1-wort", "k1-vorstellen", "k1-theater", "k1-quiz"]],
+  [2, "Was hast du schon gemacht?", ["k2-wort", "k2-perfekt", "k2-lesen", "k2-luege", "k2-partner"]],
+  [3, "Warum?", ["k3-wort", "k3-buch", "k3-weil", "k3-chat", "k3-blitz"]],
+  [4, "Ich helfe Ihnen sofort.", ["k4-dativ"]],
+  [5, "Willkommen in der Firma", ["k4-wort", "k4-datakk", "k4-karten"]],
+  [6, "Gehen wir Pizza essen?", ["k5-wort", "k5-hoeflich", "k5-theater"]],
+  [7, "Die erste Woche", ["k5-woche"]],
+  [8, "Neu im Team", ["k6-wort", "k6-forum"]],
+  ["✓", "Abschluss: Spiele & Test", ["k6-test", "k6-mio", "k6-jeo", "k6-duell", "k6-quiz"]]];
+const alle = L1.bloecke; L1.bloecke = []; L1.abschnitte = [];
+PUNKTE.forEach(([nr, titel, ids]) => { const bl = ids.map(id => alle.find(B => B.id === id)).filter(Boolean);
+  bl.forEach(B => { B.titel = `${nr} · ${B.titel}`; L1.bloecke.push(B); });
+  L1.abschnitte.push({ nr, titel: nr === "✓" ? titel : `${nr} ${titel}`, text: "", bloecke: bl.map(B => B.id) }); });
+L1.minuten = L1.bloecke.reduce((a, b) => a + b.minuten, 0);
+L1.text = "8 Punkte wie im Buch · Wortschatz mit Muttersprache · Grammatik-Folien in 6 Sprachen · Wettlauf, Millionär, Jeopardy, Quiz mit Leben";
 })();

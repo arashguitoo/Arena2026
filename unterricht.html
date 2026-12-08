@@ -218,6 +218,17 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 /* Solo */
 .soloblk{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#fff;box-shadow:var(--schatten);margin-bottom:8px;cursor:pointer;border:0;width:100%;text-align:left}
 .soloblk .e{font-size:30px} .soloblk .s{margin-left:auto;font-weight:800;color:var(--ok)}
+.mtbox{margin-top:14px;border-top:2px dashed var(--line);padding-top:10px}
+.mtchips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-weight:800} .mtchips button{border:2px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px;font-weight:800;cursor:pointer} .mtchips button.an{background:var(--pri);color:#fff;border-color:var(--pri)}
+.mtgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.mtk{background:#F4F7FF;border:1px solid #D9E2F5;border-radius:12px;padding:8px 12px;font-size:clamp(14px,1.1vw,18px);line-height:1.5} .mtk b{display:block;font-size:.8em;color:var(--muted)} .mtk p{margin:2px 0}
+.mtk.gross{font-size:clamp(18px,1.8vw,28px)} .mtk[dir=rtl]{text-align:right}
+.rennen{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#FFF7E0;border:2px solid #F5C451;border-radius:14px;padding:8px 12px;margin-bottom:8px;font-size:18px} .rennen span{color:var(--muted);font-weight:700}
+.rangl{display:grid;gap:6px} .rangl>div{display:grid;grid-template-columns:56px minmax(120px,240px) 1fr 90px;gap:12px;align-items:center;font-size:clamp(18px,1.8vw,28px);padding:4px 10px;border-radius:12px;background:var(--soft)} .rangl>div.ziel{background:var(--ok-2)} .rangl .pl{font-size:1.3em;text-align:center} .rangl .wert{font-weight:900;text-align:right} .rangl .bal{height:16px;background:#E5E7EB;border-radius:9px;overflow:hidden} .rangl .bal i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.miowrap{display:grid;grid-template-columns:1fr 240px;gap:18px;align-items:start}
+.leiter{list-style:none;margin:0;padding:10px;background:#0B1446;border-radius:14px;color:#E6E9F5;font-family:var(--head);font-weight:800;font-size:clamp(14px,1.3vw,20px)} .leiter li{display:flex;gap:10px;padding:3px 10px;border-radius:8px} .leiter li span{color:#F5B83D;min-width:24px}
+.leiter li.jetzt{background:#F5B83D;color:#111} .leiter li.jetzt span{color:#111} .leiter li.vorbei{opacity:.45}
+@media (max-width:900px){ .miowrap{grid-template-columns:1fr} }
 </style>
 </head>
 <body>
@@ -234,12 +245,13 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/spiele2.js?v=20261130a"></script>
 <script src="unterricht/auto30.js?v=20261130a"></script>
 <script src="namecheck.js?v=2"></script>
-<script src="hilfe.js?v=20261204a"></script>
+<script src="hilfe.js?v=20261208a"></script>
 <script src="challenge/w1.js?v=20261130a"></script>
 <script src="unterricht/freitag.js?v=20261130a"></script>
 <script src="unterricht/freitag2.js?v=20261130a"></script>
 <script src="unterricht/tag5.js?v=20261130a"></script>
-<script src="unterricht/a2l1.js?v=20261204a"></script>
+<script src="unterricht/a2l1.js?v=20261208a"></script>
+<script src="unterricht/a2l2.js?v=20261208a"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -274,6 +286,18 @@ const paarCache={};
 function paarItems(A){ const spr=(window.HILFE&&HILFE.sprache())||""; const key=A.id+"|"+spr; if(paarCache[key]) return paarCache[key];
   const W=A.woerter.map(w=>[w.de, spr&&w[spr]?w[spr]:(w.e?w.e+" ":"")+(w.x||"")]); const n=A.proRunde||5; const out=[]; for(let i=0;i<W.length;i+=n) out.push({t:`Runde ${out.length+1}`, p:W.slice(i,i+n), spr:spr&&A.woerter.every(w=>w[spr])?spr:""});
   return paarCache[key]=out; }
+/* Tafel-Folie mit Erklärung in den Muttersprachen: F.mutter = HILFE-Thema ("weil") oder {fa:"…", ar:"…", …}
+   alle=true (Leinwand): alle Sprachen als Raster, antippbar · alle=false (Handy/zu Hause): nur die eigene Sprache */
+let mutterFokus="";
+function mutterBox(F, alle){ if(!F.mutter||!window.HILFE) return ""; const T=typeof F.mutter==="string"?HILFE.THEMEN[F.mutter]:F.mutter; if(!T) return "";
+  const SP=HILFE.SPRACHEN; const langs=Object.keys(SP).filter(l=>T[l]);
+  /* In RTL-Text deutsche Wörter isolieren (bdi), damit Satzzeichen und Reihenfolge stimmen */
+  const iso=(l,t)=>SP[l].dir==="rtl"?esc(t).replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 .,،=+/?!()…–-]*[A-Za-zÄÖÜäöüß0-9?!)]|[A-Za-zÄÖÜäöüß]/g, m=>`<bdi dir="ltr">${m}</bdi>`):esc(t);
+  const karte=(l,gross)=>`<div class="mtk ${gross?"gross":""}" lang="${l}" dir="${SP[l].dir}"><b>${esc(SP[l].n)}</b><p>${iso(l,T[l])}</p></div>`;
+  if(!alle){ const l=HILFE.sprache(); return l&&T[l]?`<div class="mtbox">${karte(l,true)}</div>`:""; }
+  const fok=langs.includes(mutterFokus)?mutterFokus:"";
+  return `<div class="mtbox"><div class="mtchips"><span>🌍 In deiner Sprache:</span>${langs.map(l=>`<button data-mtf="${l}" class="${fok===l?"an":""}">${esc(SP[l].n)}</button>`).join("")}<button data-mtf="" class="${fok?"":"an"}">alle</button></div>
+    ${fok?karte(fok,true):`<div class="mtgrid">${langs.map(l=>karte(l,false)).join("")}</div>`}</div>`; }
 const LIVE_NUR=["sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
 const TYP={chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
 const QFARBE=["q0","q1","q2","q3"], QZ=["▲","●","■","◆"];
@@ -300,7 +324,17 @@ const duellSatz=it=>it.f.replace("___", it.o[0]).replace(/\s*\([^)]*\)\s*$/,"").
 function duellStand(S, D){ const P={a:0,b:0}; for(let i=0;i<=Math.min(D.i, (D.q||[]).length-1);i++){ if(i===D.i && !D.zeigen) break; const an=(((S.du||{})[D.nr]||{})[i])||{}; const A=an[D.a], B=an[D.b];
     const ra=A&&A.o===0, rb=B&&B.o===0; if(ra&&rb){ (Number(A.t)||0)<=(Number(B.t)||0)?P.a++:P.b++; } else { if(ra) P.a++; if(rb) P.b++; } } return P; }
 /* Quiz mit Leben: wer 3 Fehler hat, ist raus. qd/{aid}/{i} = wer bei der Auflösung dabei war. */
-function quizLeben(S, A, Q){ const L=A.leben||3; const an=(S.qz||{})[A.id]||{}; const dd=(S.qd||{})[A.id]||{}; const f={}, r={};
+/* Wettlauf: Rangliste nach Zeit bis alles richtig ist */
+function rennenStand(S, A){ const ant=(S.ant||{})[A.id]||{}; const L=itemsVon(A); const t0=Number(((S.info||{}).auf||{}).t)||0;
+  const liste=Object.entries(S.spieler||{}).map(([p,x])=>{ const a=ant[p]||{}; const ok=L.filter((_,j)=>(a[j]||{}).ok).length; const fertig=ok===L.length;
+    const tend=Math.max(0,...Object.values(a).map(v=>Number(v&&v.t)||0)); return {p, name:x.name, ok, fertig, sek:fertig&&t0?Math.max(1,Math.round((tend-t0)/1000)):null, tend}; })
+    .filter(x=>x.ok>0||((S.spieler||{})[x.p]||{}).online!==false)
+    .sort((a,b)=>(b.fertig-a.fertig)||(a.fertig?a.tend-b.tend:b.ok-a.ok));
+  return {liste, n:L.length, fertig:liste.filter(x=>x.fertig).length}; }
+const MIO=["50 €","100 €","200 €","500 €","1.000 €","4.000 €","16.000 €","64.000 €","250.000 €","1 MILLION €"];
+const mioBetrag=(A,i)=>{ const n=A.items.length; const L=n<=MIO.length?MIO.slice(MIO.length-n):MIO; return L[Math.min(i,L.length-1)]; };
+function mioLeiter(A, i, zeigen){ const n=A.items.length; return `<ol class="leiter">${A.items.map((_,k)=>n-1-k).map(k=>`<li class="${k===i?"jetzt":k<i||(k===i&&zeigen)?"vorbei":""}"><span>${k+1}</span>${mioBetrag(A,k)}</li>`).join("")}</ol>`; }
+function quizLeben(S, A, Q){ const L=A.leben||(A.stil==="millionaer"?1:3); const an=(S.qz||{})[A.id]||{}; const dd=(S.qd||{})[A.id]||{}; const f={}, r={};
   const bis=Math.min(Q.zeigen?Q.i:Q.i-1, A.items.length-1);
   for(let k=0;k<=bis;k++){ Object.keys(dd[k]||{}).forEach(p=>{ if((f[p]||0)>=L) return; const a=(an[k]||{})[p]; if(a&&a.o===0) r[p]=(r[p]||0)+1; else f[p]=(f[p]||0)+1; }); }
   return {L, f, r, drin:p=>(f[p]||0)<L, herzen:p=>"❤️".repeat(Math.max(0,L-(f[p]||0)))+"🤍".repeat(Math.min(L,f[p]||0))}; }
@@ -450,7 +484,7 @@ function handy(){
   const nameVon=p=>((S.spieler||{})[p]||{}).name||"?";
   function relevant(){ const inf=S.info||{}; const au=inf.auf||{}; const A=au.id?aufgabe(au.id):null;
     const r={inf, t:S.timer, teams:S.teams, ich:(S.spieler||{})[me.pid], l:JSON.stringify(lokal)};
-    if(A){ r.ant=((S.ant||{})[A.id]||{})[me.pid]; if(["wahl","sortieren","bauen","paare"].includes(A.typ) && r.ant && aktuellerIndex(A, r.ant)<0) r.alle=spielerListe().map(([p])=>aktuellerIndex(A, ((S.ant||{})[A.id]||{})[p]||{})<0?1:0).join(""); if(A.typ==="quiz"){ r.q=S.quiz; r.qa=(((S.qz||{})[A.id]||{})[(S.quiz||{}).i]||{})[me.pid]; if(A.leben) r.ql=JSON.stringify((S.qd||{})[A.id]||{}); }
+    if(A){ r.ant=((S.ant||{})[A.id]||{})[me.pid]; if(["wahl","sortieren","bauen","paare"].includes(A.typ) && r.ant && aktuellerIndex(A, r.ant)<0) r.alle=spielerListe().map(([p])=>aktuellerIndex(A, ((S.ant||{})[A.id]||{})[p]||{})<0?1:0).join(""); if(A.typ==="quiz"){ r.q=S.quiz; r.qa=(((S.qz||{})[A.id]||{})[(S.quiz||{}).i]||{})[me.pid]; if(A.leben||A.stil) r.ql=JSON.stringify((S.qd||{})[A.id]||{}); if(A.stil) r.qj=((S.qj||{})[A.id]||{})[me.pid]; } if(A.rennen) r.rn=rennenStand(S,A).fertig;
       if(["sprechen","bewegung"].includes(A.typ)) r.z=S.zug; if(A.typ==="kugellager") r.k=S.kugel;
       if(["bingo","haelften","theater"].includes(A.typ)) r.sp=spielerListe().map(([p,x])=>p+x.name+(x.tg||"")+(x.online===false?0:1)).join();
       if(A.typ==="bingo") r.b=((S.bingo||{})[A.id]||{})[me.pid]; if(A.typ==="haelften") r.h=S.hael;
@@ -476,7 +510,7 @@ function handy(){
     if(inf.phase==="ende"){ app.innerHTML=h+`<div class="card fertig"><div class="e">🏁</div><h2>Danke für heute!</h2><p>Du kannst alles noch einmal allein üben:<br><b>Lernwelt → Wiederholung</b>.</p><a class="btn" href="unterricht.html?solo=${esc(inf.plan||"wdh1")}">Jetzt allein üben</a></div></div>`; return; }
     const au=inf.auf||{}; const A=au.id?aufgabe(au.id):null;
     if(!A){ const B=PLAN.bloecke[inf.block||0]; const F=B&&B.tafel[inf.folie||0];
-      if(inf.tafelHandy && F){ app.innerHTML=h+`<div class="card"><h2>${esc(F.titel)}</h2><div class="tafelinhalt">${F.html}</div></div></div>`; return; }
+      if(inf.tafelHandy && F){ app.innerHTML=h+`<div class="card"><h2>${esc(F.titel)}</h2><div class="tafelinhalt">${F.html}</div>${mutterBox(F,false)}</div></div>`; return; }
       app.innerHTML=h+warte("die Lehrkraft","👀 Schau zur Tafel.")+`</div>`; return; }
     const steh=!!(PLAN.bloecke[blockVon(A.id)]||{}).steh;
     if(steh) h+=`<div class="small" style="font-weight:800;margin-bottom:4px;color:var(--steh)">🚶 Steh auf!</div>`;
@@ -485,9 +519,12 @@ function handy(){
   }
   let binder=()=>{};
   function ctxFuer(A){ const alle=spielerListe().filter(([,x])=>x.online!==false); const fertig=alle.filter(([p])=>aktuellerIndex(A, ((S.ant||{})[A.id]||{})[p]||{})<0).length;
-    return {pid:me.pid, ant:((S.ant||{})[A.id]||{})[me.pid]||{}, lokal, setze:(i,v)=>schreib(`ant/${A.id}/${me.pid}/${i}`, v), neu:()=>male(true),
+    return {pid:me.pid, ant:((S.ant||{})[A.id]||{})[me.pid]||{}, lokal, setze:(i,v)=>schreib(`ant/${A.id}/${me.pid}/${i}`, Object.assign({t:DEMO?Date.now():TS()}, v)), neu:()=>male(true),
       warteHtml:warte("die Lehrkraft", `${fertig} von ${alle.length} sind fertig.<br>Hilf leise deinem Nachbarn.`)}; }
-  function uebung(A){ const c=ctxFuer(A); binder=()=>uebungBinden(A,c); return uebungHtml(A,c); }
+  function uebung(A){ const c=ctxFuer(A); binder=()=>uebungBinden(A,c); return (A.rennen?rennenKopf(A):"")+uebungHtml(A,c); }
+  function rennenKopf(A){ const R=rennenStand(S,A); const ich=R.liste.findIndex(x=>x.p===me.pid); const x=R.liste[ich];
+    if(x&&x.fertig) return `<div class="rennen"><div style="font-size:42px">${["🥇","🥈","🥉"][ich]||"🏁"}</div><b>Platz ${ich+1}!</b> <span>${x.sek} Sekunden</span></div>`;
+    return `<div class="rennen"><b>🏁 Wettlauf!</b> Wer ist zuerst fertig? <span>${R.fertig} fertig</span></div>`; }
   function quiz(A){ const Q=S.quiz||{}; binder=()=>{};
     if(Q.aid!==A.id||Q.i===undefined||Q.i<0) return warte("die Lehrkraft","⚡ Gleich kommt die erste Frage.");
     if(Q.i>=A.items.length) return `<div class="card fertig"><div class="e">🏁</div><h2>Quiz fertig!</h2></div>`+warte("die Lehrkraft");
@@ -496,10 +533,12 @@ function handy(){
       lb=`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="herzen">${LV.herzen(me.pid)}</span>${drin||Q.zeigen?"":`<b style="color:var(--bad)">💀 Du bist raus – rate trotzdem mit!</b>`}</div>`;
       if(Q.zeigen && drin && (((S.qd||{})[A.id]||{})[Q.i]||{})[me.pid] && !(mein&&mein.o===0)) lb+=`<div class="tipp" style="font-weight:800">💔 Ein Leben weg!</div>`;
       if(Q.zeigen && !drin && LV.f[me.pid]===LV.L && (((S.qd||{})[A.id]||{})[Q.i]||{})[me.pid] && !(mein&&mein.o===0)) lb+=`<div class="tipp" style="font-weight:800">💀 Das war dein letztes Leben. Rate weiter mit – nur zum Spaß!</div>`; }
-    let h=lb+`<div class="small muted" style="font-weight:800">Frage ${Q.i+1} von ${A.items.length}</div><div class="card"><div class="frage">${esc(it.f)}</div><div class="qopts">${opts.map((x,k)=>`<button class="${QFARBE[k]} ${mein&&mein.o===x.j?"gewaehlt":""}" data-q="${x.j}" ${mein||Q.zeigen?"disabled":""}>${QZ[k]} ${esc(x.o)}</button>`).join("")}</div>`;
+    const mio=A.stil==="millionaer"; const jk=(((S.qj||{})[A.id]||{})[me.pid]); const weg=mio&&Number(jk)===Q.i+1?mischS(it.o.map((_,j)=>j).filter(j=>j>0), A.id+"|j|"+Q.i).slice(0,2):[];
+    const jokerBtn=mio&&(jk===undefined||jk===null)&&!mein&&!Q.zeigen&&quizLeben(S,A,Q).drin(me.pid)?`<button class="btn ghost" id="joker" style="margin:6px 0">🎯 50:50-Joker (nur 1×)</button>`:"";
+    let h=lb+`<div class="small muted" style="font-weight:800">${mio?`💰 Frage ${Q.i+1} · um ${mioBetrag(A,Q.i)}`:`Frage ${Q.i+1} von ${A.items.length}`}</div>${jokerBtn}<div class="card"><div class="frage">${esc(it.f)}</div><div class="qopts">${opts.filter(x=>!weg.includes(x.j)).map((x,k)=>`<button class="${QFARBE[k]} ${mein&&mein.o===x.j?"gewaehlt":""}" data-q="${x.j}" ${mein||Q.zeigen?"disabled":""}>${QZ[k]} ${esc(x.o)}</button>`).join("")}</div>`;
     if(Q.zeigen){ h+= mein? (mein.o===0?`<div class="tipp" style="border-color:var(--ok);background:var(--ok-2)">✅ Richtig!</div>`:`<div class="tipp">Richtig ist: <b>${esc(it.o[0])}</b></div>`) : `<div class="tipp">Richtig ist: <b>${esc(it.o[0])}</b></div>`; h+=`</div>`+warte("die nächste Frage"); binder=()=>{}; return h; }
     else if(mein){ binder=()=>{}; return h+`</div>`+warte("die Lehrkraft","✓ Deine Antwort ist gespeichert.<br>Gleich kommt die Lösung."); }
-    binder=()=>$$("[data-q]").forEach(b=>b.onclick=()=>schreib(`qz/${A.id}/${Q.i}/${me.pid}`, {o:Number(b.dataset.q), t:DEMO?Date.now():TS()}));
+    binder=()=>{ $$("[data-q]").forEach(b=>b.onclick=()=>schreib(`qz/${A.id}/${Q.i}/${me.pid}`, {o:Number(b.dataset.q), t:DEMO?Date.now():TS()})); const j=$("#joker"); if(j) j.onclick=()=>schreib(`qj/${A.id}/${me.pid}`, Q.i+1); };
     return h+`</div>`; }
   function zug(A){ const Z=S.zug||{}; binder=()=>{}; const ich=Z.aid===A.id&&Z.pid===me.pid;
     if(A.typ==="sprechen"){ if(ich) return `<div class="dran"><div style="font-size:56px">🎤</div><h2>Du bist dran!</h2><div class="frage">${esc(A.saetze[Z.s]||"")}</div><p>Steh auf und antworte.</p></div>`;
@@ -845,7 +884,7 @@ function leitung(){
   function folie(d){ const B=PLAN.bloecke[inf().block||0]; if(!B) return; const n=(inf().folie||0)+d; if(n<0||n>=B.tafel.length) return; I("info").update({folie:n, ansicht:"tafel"}); }
   /* Aufgabe freigeben */
   async function freigeben(id){ const A=aufgabe(id), b=blockVon(id); const nr=((inf().auf||{}).nr||0)+1;
-    const up={auf:{id, nr}, ansicht:"aufgabe", block:b}; await I("info").update(up);
+    const up={auf:{id, nr, t:TS()}, ansicht:"aufgabe", block:b}; await I("info").update(up);
     if(A.minuten) timerSetze(A.minuten);
     if(A.typ==="quiz") I("quiz").set({aid:id, i:-1});
     if(A.typ==="sprechen"||A.typ==="bewegung") I("zug").remove();
@@ -970,7 +1009,8 @@ function leitung(){
       <p style="margin-top:18px"><button class="btn acc" id="starten">▶ Unterricht starten</button></p></div></div></div>`; }
   function seite(){ const i=inf(); const b=i.block||0; const auf=(i.auf||{}).id;
     return `<details style="margin-bottom:8px"><summary class="small" style="cursor:pointer;font-weight:800">👥 Anmeldung korrigieren (${spieler().length})</summary><div class="small muted" style="margin:4px 0">Falscher Name? Tippe auf ✕ – das Handy wählt dann den Namen neu.</div><div class="row">${spieler().map(([p,x])=>`<span class="chip" style="background:var(--soft);color:var(--ink)">${esc(x.name)} <button data-abm="${p}" style="border:0;background:none;cursor:pointer;color:var(--bad);font-weight:900">✕</button></span>`).join("")}</div></details>`+`<details style="margin-bottom:8px"><summary class="small" style="cursor:pointer;font-weight:800">📂 Plan wechseln (jetzt: ${esc(PLAN.titel.split(":")[0])})</summary><div class="row" style="margin-top:6px">${Object.values(PLAENE).map(pl=>`<button class="btn sm ${pl.id===PLAN.id?"gold":"ghost"}" data-plan="${pl.id}">${esc(pl.titel.split(":")[0])}</button>`).join("")}</div></details>`+`<div class="planzeit" id="planzeit">${planzeit()||"⏱ Zeitplan startet mit dem Unterricht"}</div>`+PLAN.bloecke.map((B,bi)=>{ const an=bi===b; const t0=PLAN.bloecke.slice(0,bi).reduce((a,x)=>a+x.minuten,0);
-      let h=`<div class="blk ${an?"an":""} ${B.steh?"steh":""} ${bi<b?"vorbei":""}"><div class="bh" data-block="${bi}">${B.icon} ${esc(B.titel)}<span class="m">${t0}–${t0+B.minuten}′</span></div>`;
+      const abk=(PLAN.abschnitte||[]).find(x=>x.bloecke[0]===B.id);
+      let h=(abk?`<div style="margin:12px 0 4px;font-weight:900;color:var(--pri);font-size:14px;text-transform:uppercase;letter-spacing:.5px">${esc(abk.titel)}</div>`:"")+`<div class="blk ${an?"an":""} ${B.steh?"steh":""} ${bi<b?"vorbei":""}"><div class="bh" data-block="${bi}">${B.icon} ${esc(B.titel)}<span class="m">${PLAN.abschnitte?B.minuten+"′":`${t0}–${t0+B.minuten}′`}</span></div>`;
       if(an) h+=`<div class="bi"><h4>Tafel</h4>${B.tafel.map((F,fi)=>`<div class="li ${i.ansicht!=="aufgabe"&&i.folie===fi?"an":""}" data-folie="${fi}">🖼️ ${esc(F.titel)}</div>`).join("")}
         <h4>Aufgaben</h4>${B.aufgaben.map(A=>`<div class="li ${auf===A.id?"an":""}" ${auf===A.id?'data-zeig="1"':""}>${esc(TYP[A.typ]||A.typ)}<span class="small muted">${A.minuten?A.minuten+"′":""}</span><span class="r"><button class="btn sm ghost" data-demo="${A.id}" title="Vormachen: Übungs-Handy am Beamer zeigen">🎓</button>${auf===A.id?`<button class="btn sm ghost" data-stopp="1">⏹</button>`:`<button class="btn sm ${B.steh?"steh":""}" data-frei="${A.id}">📲 frei</button>`}</span></div><div class="small muted" style="margin:-3px 0 4px 8px">${esc(A.titel)}</div>`).join("")}
         ${bi<PLAN.bloecke.length-1?`<button class="btn sm ghost wide" style="margin-top:8px" data-block="${bi+1}">Nächster Block ▶</button>`:""}</div>`;
@@ -978,7 +1018,7 @@ function leitung(){
   function haupt(){ const i=inf(); const A=aktA();
     if(i.ansicht==="aufgabe" && A) return `<div class="haupt">${leinwand(A)}</div>`;
     const B=PLAN.bloecke[i.block||0]; const F=B.tafel[i.folie||0]||B.tafel[0];
-    return `<div class="haupt"><div class="small muted" style="font-weight:800">${B.icon} ${esc(B.titel)} · Tafel ${(i.folie||0)+1}/${B.tafel.length}</div><h2>${esc(F.titel)}</h2><div class="tafelinhalt">${F.html}</div>
+    return `<div class="haupt"><div class="small muted" style="font-weight:800">${B.icon} ${esc(B.titel)} · Tafel ${(i.folie||0)+1}/${B.tafel.length}</div><h2>${esc(F.titel)}</h2><div class="tafelinhalt">${F.html}</div>${mutterBox(F,true)}
       <div class="row" style="margin-top:22px"><button class="btn ghost" data-fd="-1" ${(i.folie||0)?"":"disabled"}>◀</button><button class="btn ghost" data-fd="1" ${(i.folie||0)<B.tafel.length-1?"":"disabled"}>▶</button>
       <label class="small" style="margin-left:10px"><input type="checkbox" id="thandy" ${i.tafelHandy?"checked":""}> Tafel auch auf den Handys zeigen</label>
       ${A?`<button class="btn sm ghost" data-zeig="1" style="margin-left:auto">↩ zur laufenden Aufgabe</button>`:""}</div></div>`; }
@@ -988,10 +1028,18 @@ function leitung(){
     if(["wahl","sortieren","bauen","paare"].includes(A.typ)){ const L=itemsVon(A); const fertig=online().filter(([p])=>aktuellerIndex(A, ant[p]||{})<0).length;
       const fehler=L.map((it,k)=>({it,k,n:Object.values(ant).reduce((a,x)=>a+(x&&x[k]?Math.max(0,(x[k].n||0)-(x[k].ok?1:0)):0),0)})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,3);
       let h=kopfA(A)+`<p class="tafelinhalt"><b>${fertig}</b> von ${online().length} fertig</p>`;
+      if(A.rennen){ const R=rennenStand(S,A); return h+`<h2 style="margin:6px 0">🏁 Wettlauf</h2><div class="rangl">${R.liste.map((x,i)=>`<div class="${x.fertig?"ziel":""}"><span class="pl">${x.fertig?(["🥇","🥈","🥉"][i]||`${i+1}.`):""}</span><b>${esc(x.name)}</b><div class="bal"><i style="width:${x.ok/R.n*100}%;${x.fertig?"background:var(--ok)":""}"></i></div><span class="wert">${x.fertig?x.sek+" s":x.ok+" / "+R.n}</span></div>`).join("")}</div>`
+        +(fehler.length?`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(loesungVon(A,f.it))}</div>`).join("")}`:""); }
       if(T.length) h+=`<div class="row">${T.map(([k,t])=>{ const m=online().filter(([,x])=>x.team===k); const sum=m.reduce((a,[p])=>a+L.filter((_,j)=>((ant[p]||{})[j]||{}).ok).length,0); const pr=m.length?Math.round(sum/(m.length*L.length)*100):0; return `<div style="flex:1;min-width:160px"><b>${t.e} ${esc(t.n)}</b><div class="bz" style="grid-template-columns:1fr 50px"><div class="bal"><i style="width:${pr}%;background:${t.f}"></i></div><b>${pr}%</b></div></div>`; }).join("")}</div>`;
       h+=`<div class="balkenliste">${spieler().map(([p,x])=>{ const a=ant[p]||{}; const ok=L.filter((_,j)=>(a[j]||{}).ok).length; return `<div class="bz ${x.online===false?"off":""}"><span>${esc(x.name)}</span><div class="bal"><i style="width:${ok/L.length*100}%"></i></div><span class="small">${ok}/${L.length}</span></div>`; }).join("")}</div>`;
       if(fehler.length) h+=`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(loesungVon(A,f.it))} <span class="muted">(${f.n}× falsch)</span>${f.it.tipp?` · ${esc(f.it.tipp)}`:""}</div>`).join("")}`;
       return h; }
+    if(A.typ==="quiz"&&A.stil==="millionaer"&&!A.__ok){ const Q=S.quiz||{}; const A2=Object.assign({},A,{__ok:true, leben:1});
+      if(Q.aid===A.id&&Q.i>=A.items.length){ const LV=quizLeben(S,A2,{i:A.items.length,zeigen:false}); const L=spieler().filter(([p])=>Object.values((S.qd||{})[A.id]||{}).some(d=>d[p])).sort((a,b)=>(LV.r[b[0]]||0)-(LV.r[a[0]]||0));
+        const best=L.length?(LV.r[L[0][0]]||0):0; const sieg=L.filter(([p])=>(LV.r[p]||0)===best&&best>0);
+        return `<h2 style="font-size:clamp(28px,3.4vw,52px)">💰 ${sieg.length?sieg.map(([,x])=>esc(x.name)).join(" & ")+" – "+mioBetrag(A,best-1):"Niemand hat gewonnen"}</h2><div class="lebenraster">${L.map(([p,x])=>`<div class="${LV.drin(p)?"":"raus"}"><span>${esc(x.name)}</span><span><b>${(LV.r[p]||0)?mioBetrag(A,(LV.r[p]||0)-1):"0 €"}</b></span></div>`).join("")}</div><button class="btn ghost" data-quiz="0" style="margin-top:14px">↺ noch einmal</button>`; }
+      const inner=leinwand(A2); if(Q.aid!==A.id||Q.i<0) return `<div class="miowrap"><div>${inner}<p class="tafelinhalt">💰 Wer wird Millionär? Ein Fehler – und du bist raus. Jede Person hat <b>einen 50:50-Joker</b> am Handy.</p></div>${mioLeiter(A,-1,false)}</div>`;
+      return `<div class="miowrap"><div>${inner}</div>${mioLeiter(A,Q.i,Q.zeigen)}</div>`; }
     if(A.typ==="quiz"){ const Q=S.quiz||{}; if(Q.aid!==A.id||Q.i<0) return kopfA(A)+`<p class="tafelinhalt">${A.items.length} Fragen. Alle antworten am Handy.</p><button class="btn acc" data-quiz="0">▶ Erste Frage</button>`;
       if(Q.i>=A.items.length && A.leben){ const LV=quizLeben(S,A,{i:A.items.length,zeigen:false}); const L=spieler().filter(([p])=>Object.values((S.qd||{})[A.id]||{}).some(d=>d[p]));
         const sort=L.sort((a,b)=>(LV.f[a[0]]||0)-(LV.f[b[0]]||0)||(LV.r[b[0]]||0)-(LV.r[a[0]]||0)); const best=sort.length?[(LV.f[sort[0][0]]||0),(LV.r[sort[0][0]]||0)]:null;
@@ -1158,13 +1206,14 @@ function leitung(){
     $$("[data-demo]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); demoZeigen(b.dataset.demo); });
     $$("[data-stopp]").forEach(b=>b.onclick=e=>{ e.stopPropagation(); I("info").update({auf:null, ansicht:"tafel"}); });
     $$("[data-zeig]").forEach(b=>b.onclick=()=>I("info/ansicht").set("aufgabe"));
+    $$("[data-mtf]").forEach(b=>b.onclick=()=>{ mutterFokus=b.dataset.mtf; male(); });
     const th=$("#thandy"); if(th) th.onchange=()=>{ th.blur(); I("info/tafelHandy").set(th.checked); };
     const A=aktA(); if(!A) return;
-    $$("[data-quiz]").forEach(b=>b.onclick=()=>{ const n=Number(b.dataset.quiz); if(n===0){ I(`qz/${A.id}`).remove(); I(`qd/${A.id}`).remove(); } if(A.auto&&n<A.items.length){ autoLetzte=""; quizStart(A,n); } else I("quiz").set({aid:A.id, i:n, zeigen:false}); });
+    $$("[data-quiz]").forEach(b=>b.onclick=()=>{ const n=Number(b.dataset.quiz); if(n===0){ I(`qz/${A.id}`).remove(); I(`qd/${A.id}`).remove(); I(`qj/${A.id}`).remove(); } if(A.auto&&n<A.items.length){ autoLetzte=""; quizStart(A,n); } else I("quiz").set({aid:A.id, i:n, zeigen:false}); });
     on("#qpause", ()=>{ const Q=S.quiz||{}; const now=Date.now(); if(!Q.pause) I("quiz").update({pause:true, rest:Q.zeigen?0:Math.max(0,(Number(Q.ende)||0)-now)}); else { autoLetzte=""; I("quiz").update({pause:false, ende:now+(Number(Q.rest)||0), tz:now}); } });
     on("#qskip", ()=>{ const Q=S.quiz||{}; autoLetzte=""; if(!Q.zeigen) I("quiz").update({zeigen:true, tz:Date.now(), pause:false}); else quizStart(A, Q.i+1); });
     on("#aufloesen", ()=>{ const Q=S.quiz||{};
-      if(A.leben && Q.aid===A.id){ const LV=quizLeben(S,A,Q); const an=((S.qz||{})[A.id]||{})[Q.i]||{}; const d={};
+      if((A.leben||A.stil==="millionaer") && Q.aid===A.id){ const LV=quizLeben(S,A,Q); const an=((S.qz||{})[A.id]||{})[Q.i]||{}; const d={};
         spieler().forEach(([p,x])=>{ if(LV.drin(p) && (x.online!==false || an[p])) d[p]=true; });
         I().update({"quiz/zeigen":true, [`qd/${A.id}/${Q.i}`]:Object.keys(d).length?d:null}); }
       else I("quiz/zeigen").set(true); });
@@ -1288,7 +1337,7 @@ function solo(){
   function uebersicht(){ pos=null;
     app.innerHTML=`<div class="kopf"><div class="in"><b>🔁 ${esc(PLAN.titel)}</b><a class="r btn sm hell" href="index.html">Lernwelt</a></div></div><div class="wrap">
       ${PLAN.untertitel?`<p style="font-weight:700;margin-bottom:0">${esc(PLAN.untertitel)}</p>`:""}<p class="muted">Wähle ein Thema. Zuerst kommt die Tafel, dann die Übungen. Jede Übung hat eine kleine Anleitung.</p>
-      ${(()=>{ let abAlt=null; return bloecke().map(({B,bi})=>{ const s=st["p_"+B.id]; const ab=(PLAN.abschnitte||[]).find(x=>x.bloecke.includes(B.id)); const kopf=ab&&ab!==abAlt?`<h3 style="margin:16px 0 6px">${esc(ab.titel)} <span class="small muted">· Buch ${esc(ab.seiten)}</span></h3>`:""; abAlt=ab||abAlt; return kopf+`<button class="soloblk" data-b="${bi}"><span class="e">${B.icon}</span><span><b>${esc(B.id==="theater"&&PLAN.id==="wdh1"?"Dialoge: Party, Picknick, Weg fragen":B.titel)}</b><br><span class="small muted">${soloAufgaben(B).map(A=>({quiz:"⚡ Quiz", theater:"🎭 Dialog: Lücken & laut lesen"})[A.typ]||TYP[A.typ]).join(" · ")}</span></span>${s!==undefined?`<span class="s">✓ ${s}/10</span>`:""}</button>`; }).join(""); })()}
+      ${(()=>{ let abAlt=null; return bloecke().map(({B,bi})=>{ const s=st["p_"+B.id]; const ab=(PLAN.abschnitte||[]).find(x=>x.bloecke.includes(B.id)); const kopf=ab&&ab!==abAlt?`<h3 style="margin:16px 0 6px">${esc(ab.titel)}</h3>`:""; abAlt=ab||abAlt; return kopf+`<button class="soloblk" data-b="${bi}"><span class="e">${B.icon}</span><span><b>${esc(B.id==="theater"&&PLAN.id==="wdh1"?"Dialoge: Party, Picknick, Weg fragen":B.titel)}</b><br><span class="small muted">${soloAufgaben(B).map(A=>({quiz:"⚡ Quiz", theater:"🎭 Dialog: Lücken & laut lesen"})[A.typ]||TYP[A.typ]).join(" · ")}</span></span>${s!==undefined?`<span class="s">✓ ${s}/10</span>`:""}</button>`; }).join(""); })()}
       ${(()=>{ const zu=PLAN.bloecke.flatMap(B=>B.aufgaben).filter(A=>A.frei && !offen(A)); return zu.length?`<div class="anl" style="margin-top:14px;opacity:.8"><b>🔒 Bald</b>${zu.map(A=>esc(A.titel)).join(" · ")} – schaltet die Lehrkraft frei.</div>`:""; })()}
       ${PLAN.bloecke.some(B=>B.aufgaben.some(A=>LIVE_NUR.includes(A.typ)))?`<div class="anl steh" style="margin-top:14px"><b>🎤 Nur im Unterricht</b>${esc(PLAN.nurLive||"Sprechspiele, Bingo und Theater zu dritt machen wir zusammen im Kurs.")}</div>`:""}</div>`;
     $$("[data-b]").forEach(b=>b.onclick=()=>{ pos={b:Number(b.dataset.b), s:0}; male(); }); }
@@ -1296,7 +1345,7 @@ function solo(){
     let h=`<div class="kopf"><div class="in"><b>${B.icon} ${esc(B.titel)}</b><span class="small" style="opacity:.8">${X?`${pos.s+1}/${S.length}`:"✓"}</span><button class="r btn sm hell" id="zurueck">✕</button></div></div><div class="wrap">`;
     if(!X) return ende(B, h);
     const weiter=`<button class="btn wide" id="weiter" style="margin-top:12px">Weiter ▶</button>`;
-    if(X.art==="tafel"){ const F=B.tafel[X.i]; app.innerHTML=h+`<div class="card"><div class="small muted" style="font-weight:800">📋 Tafel</div><h2>${esc(F.titel)}</h2><div class="tafelinhalt">${F.html}</div></div>${weiter}</div>`; }
+    if(X.art==="tafel"){ const F=B.tafel[X.i]; app.innerHTML=h+`<div class="card"><div class="small muted" style="font-weight:800">📋 Tafel</div><h2>${esc(F.titel)}</h2><div class="tafelinhalt">${F.html}</div>${mutterBox(F,false)}</div>${weiter}</div>`; }
     else { const A=X.A; st.a=st.a||{};
       if(A.typ==="theater") return theaterSolo(A, h);
       const ant=st.a[A.id]||{}; const fertig=aktuellerIndex(A,ant)<0;
