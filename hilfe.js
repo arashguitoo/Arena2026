@@ -163,7 +163,28 @@ const T = {
     kmr:"Di hevoka weil de lêkera kişandî li dawiyê ye. Di Perfektê de: pêşî Partizip, paşê ist / hat. Bi lêkerên modal: pêşî rader, paşê darf / muss / will.",
     ckb:"لە ڕستەی weil دا کرداری گەردانکراو لە کۆتاییدایە. لە پێرفێکتدا: یەکەم Partizip، دواتر ist / hat. لەگەڵ کردارە مۆداڵەکان: یەکەم چاوگ، دواتر darf / muss / will.",
     uk:"У реченні з weil відмінюване дієслово стоїть у кінці. У Perfekt: спочатку Partizip, потім ist / hat. З модальним дієсловом: спочатку інфінітив, потім darf / muss / will.",
-    ru:"В предложении с weil спрягаемый глагол стоит в самом конце. В Perfekt: сначала Partizip, потом ist / hat. С модальным глаголом: сначала инфинитив, потом darf / muss / will." }
+    ru:"В предложении с weil спрягаемый глагол стоит в самом конце. В Perfekt: сначала Partizip, потом ist / hat. С модальным глаголом: сначала инфинитив, потом darf / muss / will." },
+  dass: { titel:"dass: Ich finde, dass …", de:"Nach Ich glaube, Ich finde, Ich weiß, Hast du gehört …? kann ein Satz mit dass kommen. Vor dass steht ein Komma. Im dass-Satz steht das konjugierte Verb ganz am Ende – wie bei weil.", bsp:"Alex arbeitet jetzt in Wien. → Hast du gehört, dass Alex jetzt in Wien arbeitet? · Ich finde, dass Yoga Spaß macht.",
+    fa:"بعد از Ich glaube، Ich finde، Ich weiß یا Hast du gehört …? می‌تواند جمله‌ای با dass بیاید. dass یعنی «که». قبل از dass ویرگول می‌آید. در جملهٔ dass فعل صرف‌شده در آخر جمله است – مثل weil.",
+    ar:"بعد Ich glaube وIch finde وIch weiß وHast du gehört …? يمكن أن تأتي جملة مع dass. معنى dass هو «أنَّ». قبل dass فاصلة. في جملة dass يأتي الفعل المصرَّف في آخر الجملة – مثل weil.",
+    kmr:"Piştî Ich glaube, Ich finde, Ich weiß, Hast du gehört …? hevokek bi dass (= «ku») dikare were. Berî dass bêhnok heye. Di hevoka dass de lêkera kişandî li dawiyê ye – wek weil.",
+    ckb:"دوای Ich glaube، Ich finde، Ich weiß یان Hast du gehört …? دەتوانێت ڕستەیەک بە dass بێت. dass واتە «کە». پێش dass کۆما دێت. لە ڕستەی dass دا کرداری گەردانکراو لە کۆتاییدایە – وەک weil.",
+    uk:"Після Ich glaube, Ich finde, Ich weiß, Hast du gehört …? може йти речення з dass (= «що»). Перед dass стоїть кома. У реченні з dass відмінюване дієслово стоїть у кінці – як із weil.",
+    ru:"После Ich glaube, Ich finde, Ich weiß, Hast du gehört …? может идти предложение с dass (= «что»). Перед dass ставится запятая. В предложении с dass спрягаемый глагол стоит в самом конце – как с weil." },
+  modalpraet: { titel:"wollte, musste, konnte, durfte", de:"So sprichst du über gestern mit Modalverben: wollen → wollte, müssen → musste, können → konnte, dürfen → durfte. Kein Umlaut (ä, ö, ü)! ich und er/sie/es haben dieselbe Form: ich wollte, er wollte. Das zweite Verb steht am Ende.", bsp:"Ich wollte ins Kino gehen, aber ich musste arbeiten. · Wir konnten nicht kommen. · Er durfte nicht mitspielen.",
+    fa:"با این شکل‌ها دربارهٔ گذشته با فعل‌های وجهی حرف می‌زنی: wollen → wollte = می‌خواستم، müssen → musste = مجبور بودم، können → konnte = می‌توانستم، dürfen → durfte = اجازه داشتم. اوملاوت ä ö ü ندارد! ich و er/sie/es یک شکل دارند. فعل دوم در آخر جمله می‌آید.",
+    ar:"هكذا تتحدّث عن الماضي مع الأفعال المساعدة: wollen → wollte = أردتُ، müssen → musste = اضطررتُ، können → konnte = استطعتُ، dürfen → durfte = سُمح لي. لا توجد أوملاوت ä ö ü! الشكل نفسه مع ich وer/sie/es. الفعل الثاني في آخر الجملة.",
+    kmr:"Bi lêkerên modal li ser duh wiha diaxivî: wollen → wollte, müssen → musste, können → konnte, dürfen → durfte. Bê umlaut (ä, ö, ü)! ich û er/sie/es heman form in. Lêkera duyem li dawiyê ye.",
+    ckb:"بەم شێوەیە بە کردارە مۆداڵەکان باسی ڕابردوو دەکەیت: wollen → wollte، müssen → musste، können → konnte، dürfen → durfte. ئوملاوت ä ö ü نییە! ich و er/sie/es هەمان شێوەیان هەیە. کرداری دووەم لە کۆتاییدایە.",
+    uk:"Так говорять про минуле з модальними дієсловами: wollen → wollte (хотів), müssen → musste (мусив), können → konnte (міг), dürfen → durfte (мав дозвіл). Без умлауту (ä, ö, ü)! ich і er/sie/es мають однакову форму. Друге дієслово стоїть у кінці.",
+    ru:"Так говорят о прошлом с модальными глаголами: wollen → wollte (хотел), müssen → musste (должен был), können → konnte (мог), dürfen → durfte (было можно). Без умлаута (ä, ö, ü)! У ich и er/sie/es одна и та же форма. Второй глагол стоит в конце." },
+  termine: { titel:"Termine: ab, bis, von … bis", de:"ab = Start (danach immer): ab 18 Uhr. bis = Ende: bis 20 Uhr. von … bis = Start und Ende: von 9 bis 12 Uhr. Am + Tag: am Montag. Um + Uhrzeit: um 7 Uhr.", bsp:"Hast du am Dienstag Zeit? – Ja, ab 17 Uhr. · Ich arbeite von 8 bis 16 Uhr. · Bis Freitag habe ich keine Zeit.",
+    fa:"ab = شروع، از … به بعد: ab 18 Uhr. bis = پایان، تا: bis 20 Uhr. von … bis = از … تا: von 9 bis 12 Uhr. am + روز: am Montag. um + ساعت: um 7 Uhr.",
+    ar:"ab = البداية، من … فصاعداً: ab 18 Uhr. bis = النهاية، حتى: bis 20 Uhr. von … bis = من … إلى: von 9 bis 12 Uhr. am + اليوم: am Montag. um + الساعة: um 7 Uhr.",
+    kmr:"ab = destpêk (jê pê ve): ab 18 Uhr. bis = dawî (heta): bis 20 Uhr. von … bis = ji … heta: von 9 bis 12 Uhr. am + roj: am Montag. um + saet: um 7 Uhr.",
+    ckb:"ab = دەستپێک، لە … بەدواوە: ab 18 Uhr. bis = کۆتایی، تا: bis 20 Uhr. von … bis = لە … تا: von 9 bis 12 Uhr. am + ڕۆژ: am Montag. um + کاتژمێر: um 7 Uhr.",
+    uk:"ab = початок (з … і далі): ab 18 Uhr. bis = кінець (до): bis 20 Uhr. von … bis = з … до: von 9 bis 12 Uhr. am + день: am Montag. um + година: um 7 Uhr.",
+    ru:"ab = начало (с … и дальше): ab 18 Uhr. bis = конец (до): bis 20 Uhr. von … bis = с … до: von 9 bis 12 Uhr. am + день: am Montag. um + время: um 7 Uhr." }
 };
 let SPR = "";
 function knopf(thema){ return T[thema] ? `<button class="hilfe-knopf" data-hilfe="${thema}" type="button">💡 Hilfe</button>` : ""; }

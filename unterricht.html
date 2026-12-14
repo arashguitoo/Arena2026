@@ -245,13 +245,15 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/spiele2.js?v=20261130a"></script>
 <script src="unterricht/auto30.js?v=20261130a"></script>
 <script src="namecheck.js?v=2"></script>
-<script src="hilfe.js?v=20261208a"></script>
+<script src="hilfe.js?v=20261214a"></script>
 <script src="challenge/w1.js?v=20261130a"></script>
 <script src="unterricht/freitag.js?v=20261130a"></script>
 <script src="unterricht/freitag2.js?v=20261130a"></script>
 <script src="unterricht/tag5.js?v=20261130a"></script>
-<script src="unterricht/a2l1.js?v=20261208a"></script>
-<script src="unterricht/a2l2.js?v=20261208a"></script>
+<script src="unterricht/a2l1.js?v=20261214a"></script>
+<script src="unterricht/a2l2.js?v=20261214a"></script>
+<script src="unterricht/a2l3.js?v=20261214a"></script>
+<script src="unterricht/a2wdh.js?v=20261214a"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -292,7 +294,7 @@ let mutterFokus="";
 function mutterBox(F, alle){ if(!F.mutter||!window.HILFE) return ""; const T=typeof F.mutter==="string"?HILFE.THEMEN[F.mutter]:F.mutter; if(!T) return "";
   const SP=HILFE.SPRACHEN; const langs=Object.keys(SP).filter(l=>T[l]);
   /* In RTL-Text deutsche Wörter isolieren (bdi), damit Satzzeichen und Reihenfolge stimmen */
-  const iso=(l,t)=>SP[l].dir==="rtl"?esc(t).replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 .,،=+/?!()…–-]*[A-Za-zÄÖÜäöüß0-9?!)]|[A-Za-zÄÖÜäöüß]/g, m=>`<bdi dir="ltr">${m}</bdi>`):esc(t);
+  const iso=(l,t)=>SP[l].dir==="rtl"?esc(t).replace(/[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß0-9 .,،=+/?!()…–→:-]*[A-Za-zÄÖÜäöüß0-9?!)]|[A-Za-zÄÖÜäöüß]/g, m=>`<bdi dir="ltr">${m}</bdi>`):esc(t);
   const karte=(l,gross)=>`<div class="mtk ${gross?"gross":""}" lang="${l}" dir="${SP[l].dir}"><b>${esc(SP[l].n)}</b><p>${iso(l,T[l])}</p></div>`;
   if(!alle){ const l=HILFE.sprache(); return l&&T[l]?`<div class="mtbox">${karte(l,true)}</div>`:""; }
   const fok=langs.includes(mutterFokus)?mutterFokus:"";
