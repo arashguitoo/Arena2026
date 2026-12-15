@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1E2A44">
+<meta name="robots" content="noindex, nofollow">
+<title>Lehrer-Handy – Lernwelt</title>
+<style>
+:root{ --bg:#F4F1EA; --card:#fff; --ink:#1E2A44; --muted:#6B7280; --line:#E5E0D5; --pri:#3B4FD8; --pri-2:#E8EBFF; --acc:#FF6B4A; --ok:#14A37F; --bad:#E2483D; --gold:#B45309; }
+*{box-sizing:border-box} html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.kopf{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:8px}
+.kopf b{font-size:17px} .kopf .r{margin-left:auto;font-size:13px;opacity:.85;text-align:right}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 1px 0 var(--line),0 8px 24px rgba(30,42,68,.06);margin-bottom:12px}
+h2{margin:0 0 8px;font-size:18px} .muted{color:var(--muted)} .small{font-size:13px}
+.namen{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.namen button{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px 8px;font:inherit;font-weight:800;font-size:16px;color:var(--ink);text-align:left;display:flex;align-items:center;gap:6px;min-height:52px}
+.namen button.an{border-color:var(--pri);background:var(--pri-2)} .namen button .z{margin-left:auto;font-size:13px;color:var(--gold)}
+.namen button.off{opacity:.55}
+.akt{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:10px}
+.akt button,.btn{border:0;border-radius:14px;padding:12px;font:inherit;font-weight:800;font-size:16px;background:var(--pri);color:#fff;min-height:52px}
+.akt button.psst{grid-column:1/-1;background:var(--acc);font-size:20px;min-height:60px}
+.akt button:disabled,.btn:disabled{opacity:.35}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border:2px solid var(--line);border-radius:12px}
+.zeile{display:flex;gap:8px;margin-top:8px} .zeile input{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px} td{padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:800;z-index:20}
+.err{color:var(--bad);margin-top:8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="lernwelt.js"></script>
+<script src="post.js?v=20261215a"></script>
+<script>
+/* =========================================================
+   LEHRER-HANDY: Psst und Nachrichten an einzelne Jugendliche – vom eigenen Handy,
+   damit nichts davon auf der Leinwand erscheint.
+   ========================================================= */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const app=$("#app"); const KURS=LW.KURS;
+LW.init(true); const auth=LW.auth; const db=LW.db;
+let namen={}, post={}, aktiv=null, sp={}, rc={}, auswahl=new Set(), spRef=null, rcRef=null;
+auth.onAuthStateChanged(u=>{ if(!u) return login(); start(); });
+function login(f){
+  app.innerHTML=`<div class="kopf"><b>📱 Lehrer-Handy</b></div><div class="wrap"><div class="card" style="margin-top:6vh"><h2>Anmelden</h2><p class="small muted">Mit deinem Konsolen-Login. Danach bleibst du angemeldet.</p>
+    <form id="lf"><input id="lm" type="email" placeholder="E-Mail" autocomplete="username" style="margin-bottom:8px"><input id="lp" type="password" placeholder="Passwort" autocomplete="current-password" style="margin-bottom:8px"><button class="btn" style="width:100%">Anmelden</button></form><div class="err">${esc(f||"")}</div></div></div>`;
+  $("#lf").onsubmit=e=>{ e.preventDefault(); auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value).catch(()=>login("E-Mail oder Passwort stimmt nicht.")); };
+}
+function start(){
+  LW.ref("public/names").on("value", s=>{ namen=s.val()||{}; male(); });
+  db.ref(`ligaunterricht/${KURS}_post`).on("value", s=>{ post=s.val()||{}; male(); });
+  db.ref(`ligaunterricht/${KURS}_aktiv`).on("value", s=>{ aktiv=s.val(); if(spRef) spRef.off(); if(rcRef) rcRef.off(); sp={}; rc={};
+    if(aktiv&&aktiv.pin){ spRef=db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/spieler`); spRef.on("value", x=>{ sp=x.val()||{}; male(); });
+      rcRef=db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/rc/zz-ruhe-c`); rcRef.on("value", x=>{ rc=x.val()||{}; male(); }); }
+    male(); });
+}
+const live=()=>aktiv&&aktiv.pin&&aktiv.ts&&Date.now()-aktiv.ts<6*3600e3;
+const heute=()=>{ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); };
+const psstHeute=p=>Object.values(post[p]||{}).filter(m=>m&&m.typ==="psst"&&(m.ts||0)>=heute()).length;
+function male(){
+  const ae=document.activeElement; if(ae&&ae.tagName==="INPUT"&&app.contains(ae)) return;
+  const T=POST.TYPEN; const ids=Object.keys(namen).sort((a,b)=>String(namen[a]).localeCompare(namen[b]));
+  const L=live(); const onl=p=>L&&sp[p]&&sp[p].online!==false;
+  const letzte=[]; Object.entries(post).forEach(([p,ms])=>Object.entries(ms||{}).forEach(([id,m])=>m&&(m.ts||0)>=heute()&&letzte.push({p,m}))); letzte.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
+  const selbst=Object.entries(rc).filter(([,x])=>x&&x.s>1).sort((a,b)=>b[1].s-a[1].s);
+  const uhr=ts=>{ const d=new Date(ts||0); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  app.innerHTML=`<div class="kopf"><b>📱 Lehrer-Handy</b><span class="r">${L?`🟢 Live · PIN ${esc(aktiv.pin)}<br>${esc(aktiv.plan||"")}`:"kein Live-Unterricht"}</span></div><div class="wrap">
+    <div class="card"><h2>Wem?</h2><p class="small muted" style="margin:-4px 0 10px">Tippe einen oder mehrere Namen. 🟢 = gerade im Live-Unterricht. 🤫 = Psst heute.</p>
+      <div class="namen">${ids.map(p=>{ const n=psstHeute(p); return `<button data-p="${p}" class="${auswahl.has(p)?"an":""} ${L&&!onl(p)?"off":""}">${onl(p)?"🟢":""} ${esc(namen[p])}${n?`<span class="z">🤫${n}</span>`:""}</button>`; }).join("")}</div>
+      <div class="akt"><button class="psst" data-post="psst" ${auswahl.size?"":"disabled"}>🤫 Psst!</button>
+        ${["lob","weiter","komm","handy"].map(k=>`<button data-post="${k}" ${auswahl.size?"":"disabled"}>${T[k].e} ${esc(T[k].t)}</button>`).join("")}</div>
+      <div class="zeile"><input id="txt" placeholder="Eigene Nachricht …" maxlength="200"><button class="btn" data-post="text" ${auswahl.size?"":"disabled"}>💬</button></div></div>
+    ${L&&Object.keys(rc).length?`<div class="card"><h2>🙋 Ruhe-Check: „Und du?“</h2>${selbst.length?selbst.map(([p,x])=>`<div style="padding:4px 0">${x.s===3?"🔴 gestört":"🟡 ein bisschen laut"} – <b>${esc(namen[p]||"?")}</b></div>`).join(""):'<p class="muted small" style="margin:0">Alle sagen: ich war ruhig. 😇</p>'}<p class="small muted" style="margin:8px 0 0">${Object.keys(rc).length} haben geantwortet.</p></div>`:""}
+    <div class="card"><h2>Heute gesendet</h2>${letzte.length?`<table>${letzte.slice(0,20).map(x=>{ const t=T[x.m.typ]||T.text; return `<tr><td>${uhr(x.m.ts)}</td><td><b>${esc(namen[x.p]||"?")}</b></td><td>${t.e} ${esc(x.m.typ==="text"?x.m.text:t.t)}</td><td style="color:${x.m.gelesen?"var(--ok)":"var(--muted)"};font-weight:800">${x.m.gelesen?"✓":"⏳"}</td></tr>`; }).join("")}</table><p class="small muted" style="margin:8px 0 0">✓ = gelesen · ⏳ = noch nicht</p>`:'<p class="muted small" style="margin:0">Noch nichts.</p>'}</div>
+    <p class="small muted" style="text-align:center"><a href="lehrer.html">Zur Konsole</a></p></div>`;
+  $$("[data-p]").forEach(b=>b.onclick=()=>{ const p=b.dataset.p; auswahl.has(p)?auswahl.delete(p):auswahl.add(p); male(); });
+  $$("[data-post]").forEach(b=>b.onclick=()=>senden(b.dataset.post));
+}
+async function senden(typ){
+  const P=[...auswahl]; if(!P.length) return; const text=typ==="text"?$("#txt").value.trim():""; if(typ==="text"&&!text){ $("#txt").focus(); return; }
+  const ts=firebase.database.ServerValue.TIMESTAMP; const up={};
+  P.forEach(p=>{ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6); up[`${KURS}_post/${p}/${id}`]=text?{typ,text,ts}:{typ,ts}; });
+  try{ await db.ref("ligaunterricht").update(up);
+    if(typ==="psst"&&live()) for(const p of P) await db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/psst/${p}`).transaction(x=>({n:((x&&x.n)||0)+1, t:Date.now()}));
+    try{ navigator.vibrate&&navigator.vibrate(40); }catch(e){}
+    const n=P.map(p=>namen[p]).join(", "); auswahl=new Set(); const i=$("#txt"); if(i) i.value=""; if(document.activeElement) document.activeElement.blur(); male(); toast(`✓ gesendet an ${n}`);
+  }catch(e){ toast("⚠️ Senden hat nicht geklappt"); }
+}
+function toast(t){ const d=document.createElement("div"); d.className="toast"; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(),2200); }
+</script>
+</body>
+</html>

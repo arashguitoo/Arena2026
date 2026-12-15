@@ -270,6 +270,7 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
 <script src="ampel.js?v=20261215b"></script>
+<script src="post.js?v=20261215a"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -512,10 +513,12 @@ function handy(){
   document.addEventListener("click", wachHalten, {once:true});
   function los(){ wachHalten();
     if(!SPIEGEL){ const r=I(`spieler/${me.pid}`); r.update({name:me.name, ts:TS(), online:true}); try{ r.child("online").onDisconnect().set(false); }catch(e){} if(window.HILFE) HILFE.laden(db, KURS, me.pid); }
-    I().on("value", s=>{ S=s.val()||{}; TIMER=S.timer||null; if(S.info&&S.info.plan&&PLAENE[S.info.plan]) PLAN=PLAENE[S.info.plan];
+    I().on("value", s=>{ S=s.val()||{}; TIMER=S.timer||null; if(S.info&&S.info.plan&&PLAENE[S.info.plan]) PLAN=PLAENE[S.info.plan]; psstPruefen();
       if(!SPIEGEL && me){ if((S.spieler||{})[me.pid]) gesehen=true; else if(gesehen && S.info){ /* von der Lehrkraft abgemeldet */ I().off(); try{ localStorage.removeItem(MEKEY()); }catch(e){} me=null; gesehen=false; abgemeldet=true; sig=""; return namenWahl(); } }
       male(); });
   }
+  /* 💬 Nachrichten der Lehrkraft (Psst, Lob, eigener Text) – nur auf diesem Handy, siehe post.js */
+  function psstPruefen(){ if(!me||SPIEGEL||DEMO||!window.POST) return; POST.start(db, KURS, me.pid); }
   const spielerListe=()=>Object.entries(S.spieler||{}).filter(([,x])=>x&&x.name);
   const nameVon=p=>((S.spieler||{})[p]||{}).name||"?";
   function relevant(){ const inf=S.info||{}; const au=inf.auf||{}; const A=au.id?aufgabe(au.id):null;
@@ -854,6 +857,7 @@ function leitung(){
       await I().set({info:{phase:"lobby", erstellt:TS(), pin:PIN, plan:PLAN.id, block:0, folie:0, ansicht:"tafel"}}); }
     try{ localStorage.setItem("unt_leitung_pin",PIN); }catch(e){}
     history.replaceState(null,"","?leitung=1&pin="+PIN);
+    try{ db.ref(`ligaunterricht/${KURS}_aktiv`).set({pin:PIN, plan:PLAN.titel||PLAN.id, ts:TS()}); }catch(e){}
     I().on("value", s=>{ S=s.val()||{}; TIMER=S.timer||null; if(S.info&&PLAENE[S.info.plan]) PLAN=PLAENE[S.info.plan]; pflege(); male(); einsichtMalen(); nachzuegler(); statMalen(); });
     setInterval(autoQuiz, 400); setInterval(chatTick, 800);
     setInterval(()=>{ const r=tRest(S.timer); if(S.timer&&!S.timer.pause&&r===0&&zuletztPiep!==S.timer.ende){ zuletztPiep=S.timer.ende; piep(); } const z=$("#planzeit"); if(z) z.innerHTML=planzeit(); },1000);
@@ -869,9 +873,10 @@ function leitung(){
   let ruheSig="";
   setInterval(()=>{ if(!PIN||!S.info) return; const st=window.AMPEL?AMPEL.stat():null; const rc=(S.rc||{})["zz-ruhe-c"]||{};
     const klasse={1:0,2:0,3:0}, selbst={}; Object.entries(rc).forEach(([p,x])=>{ if(!x) return; if(x.k) klasse[x.k]++; if(x.s>1) selbst[p]=x.s-1; });
-    const hat=(st&&st.g+st.y+st.r>30)||Object.keys(rc).length; if(!hat) return;
+    const psst={}; Object.entries(S.psst||{}).forEach(([p,x])=>{ if(x&&x.n) psst[p]=x.n; });
+    const hat=(st&&st.g+st.y+st.r>30)||Object.keys(rc).length||Object.keys(psst).length; if(!hat) return;
     const d=new Date(), key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_${PIN}`;
-    const v={plan:PLAN.titel||PLAN.id, ampel:st&&st.g+st.y+st.r>30?{g:st.g,y:st.y,r:st.r,rot:st.rot}:null, klasse, selbst};
+    const v={plan:PLAN.titel||PLAN.id, ampel:st&&st.g+st.y+st.r>30?{g:st.g,y:st.y,r:st.r,rot:st.rot}:null, klasse, selbst, psst};
     const sig=JSON.stringify(v); if(sig===ruheSig) return; ruheSig=sig; v.ts=TS();
     db.ref(`ligaunterricht/${KURS}_ruhe/${key}`).update(v).catch(()=>{ ruheSig=""; }); }, 20000);
   const spieler=()=>Object.entries(S.spieler||{}).filter(([p,x])=>x&&x.name&&(!KLASSE||KLASSE[p])).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));

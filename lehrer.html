@@ -116,6 +116,7 @@ details.ber{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="missionen.js?v=20261215a"></script>
+<script src="post.js?v=20261215a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
 <script>
 /* =========================================================
@@ -125,7 +126,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=LW.esc, KAT=window.LW_KATALOG||[], BER=window.LW_BEREICHE||[];
 const ZEICHEN="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const LIVE_SETS=[["unterwegs","🚆 Unterwegs (L12)"],["grammatik","🧠 Grammatik-Mix"],["warmup","🔥 Warm-up"],["haben","✋ Perfekt mit haben"],["sein","🚶 Perfekt mit sein"],["trennbar","✂️ trennbare Verben"],["mix","🌀 Perfekt-Mix"]];
-let user=null, tab="live", codes={}, pub={}, logs={}, schr={}, monat=null, malT=null, ruheOffen=false, ruheLog={}, misAuswahl=new Set(), misVorlWahl="";
+let user=null, tab="live", codes={}, pub={}, logs={}, schr={}, monat=null, malT=null, ruheOffen=false, ruheLog={}, postAlle={}, aktiv=null, aktivSp={}, postAuswahl=new Set(), misAuswahl=new Set(), misVorlWahl="";
 LW.init(true);
 const auth=LW.auth;
 auth.onAuthStateChanged(u=>{ user=u; if(!u){ $("#login").classList.remove("hidden"); $("#app").classList.add("hidden"); return; } $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); laden(); regelnPruefen(); });
@@ -139,6 +140,9 @@ function laden(){
   LW.ref("log").on("value", s=>{ logs=s.val()||{}; mal(); });
   LW.ref("schreiben").on("value", s=>{ schr=s.val()||{}; mal(); });
   LW.db.ref(`ligaunterricht/${LW.KURS}_ruhe`).limitToLast(20).on("value", s=>{ ruheLog=s.val()||{}; mal(); });
+  LW.db.ref(`ligaunterricht/${LW.KURS}_post`).on("value", s=>{ postAlle=s.val()||{}; mal(); });
+  let spRef=null; LW.db.ref(`ligaunterricht/${LW.KURS}_aktiv`).on("value", s=>{ aktiv=s.val(); if(spRef) spRef.off(); aktivSp={};
+    if(aktiv&&aktiv.pin){ spRef=LW.db.ref(`ligaunterricht/${LW.KURS}/${aktiv.pin}/spieler`); spRef.on("value", x=>{ aktivSp=x.val()||{}; mal(); }); } mal(); });
   male();
 }
 function mal(){ clearTimeout(malT); malT=setTimeout(male,80); }
@@ -189,6 +193,38 @@ function begleitKarte(zuhause){
 }
 
 
+/* 💬 Nachrichten an einzelne Handys – nur die Person sieht sie */
+function postKarte(){
+  const N=namen(); const ids=Object.keys(N).sort((a,b)=>String(N[a]).localeCompare(N[b]));
+  const live=aktiv&&aktiv.pin&&aktiv.ts&&Date.now()-aktiv.ts<6*3600e3;
+  const heute=new Date(); heute.setHours(0,0,0,0);
+  const psstHeute=p=>Object.values(postAlle[p]||{}).filter(m=>m&&m.typ==="psst"&&(m.ts||0)>=heute.getTime()).length;
+  const letzte=[]; Object.entries(postAlle).forEach(([p,ms])=>Object.entries(ms||{}).forEach(([id,m])=>m&&letzte.push({p,id,m}))); letzte.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
+  const uhr=ts=>{ if(!ts) return ""; const d=new Date(ts); return `${d.getDate()}.${d.getMonth()+1}. ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+  const T=window.POST?POST.TYPEN:{};
+  return `<div class="card" id="postK" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px"><h2 style="margin:0">💬 Nachricht an einzelne</h2>
+      <span class="small muted">${live?`🟢 Live jetzt: PIN ${esc(aktiv.pin)} · ${esc(aktiv.plan||"")}`:"Kommt im Live-Unterricht und in der Lernwelt an"} · nur die Person sieht es</span></div>
+    <div class="hinweis" style="margin-top:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div id="fernQr" style="background:#fff;padding:6px;border-radius:8px;line-height:0"></div><div style="flex:1;min-width:220px"><b>📱 Im Unterricht besser vom Handy:</b> Die Leinwand zeigt deinen Bildschirm. Scanne den Code einmal mit deinem Handy, melde dich an und speichere die Seite als Lesezeichen. Dort hast du Psst, Nachrichten und den Ruhe-Check – unsichtbar für die Klasse.<br><a href="fern.html" target="_blank" class="small">fern.html öffnen</a></div></div>
+    <div id="postWer" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${ids.map(p=>{ const on=live&&aktivSp[p]&&aktivSp[p].online!==false; const n=psstHeute(p);
+      return `<label style="border:2px solid ${postAuswahl.has(p)?"var(--pri)":"var(--line)"};background:${postAuswahl.has(p)?"var(--pri-2,#EEF2FF)":"#fff"};border-radius:99px;padding:6px 12px;cursor:pointer;font-weight:700"><input type="checkbox" value="${p}" ${postAuswahl.has(p)?"checked":""} style="display:none">${on?"🟢 ":""}${esc(N[p])}${n?` <span style="color:#B45309">🤫${n}</span>`:""}</label>`; }).join("")}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px">${["psst","lob","weiter","komm","handy"].map(k=>`<button class="btn sm ${k==="psst"?"acc":""}" data-post="${k}" ${postAuswahl.size?"":"disabled"}>${T[k]?T[k].e+" "+esc(T[k].t):k}</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px;gap:6px"><input id="postText" placeholder="Eigene Nachricht …" maxlength="200" style="flex:1"><button class="btn sm" data-post="text" ${postAuswahl.size?"":"disabled"}>💬 Senden</button></div>
+    ${letzte.length?`<details style="margin-top:10px"><summary class="small" style="cursor:pointer"><b>Zuletzt gesendet</b> (${Math.min(letzte.length,12)})</summary><table style="margin-top:6px">${letzte.slice(0,12).map(x=>{ const t=T[x.m.typ]||T.text||{e:"💬"}; return `<tr><td><b>${esc(N[x.p]||"?")}</b></td><td>${t.e} ${esc(x.m.typ==="text"?x.m.text:t.t)}</td><td class="small muted">${uhr(x.m.ts)}</td><td class="small" style="font-weight:800;color:${x.m.gelesen?"#059669":"#9CA3AF"}">${x.m.gelesen?"✓ gelesen":"⏳ noch nicht"}</td></tr>`; }).join("")}</table></details>`:""}
+  </div>`;
+}
+function postBinden(){
+  if(!$("#postK")) return;
+  const q=$("#fernQr"); if(q&&window.QRCode&&!q.childElementCount){ try{ new QRCode(q,{text:location.href.replace(/[^/]*$/,"")+"fern.html",width:96,height:96}); }catch(e){} }
+  $$("#postWer input").forEach(c=>c.onchange=()=>{ c.checked?postAuswahl.add(c.value):postAuswahl.delete(c.value); male(); });
+  $$("[data-post]").forEach(b=>b.onclick=async()=>{ const typ=b.dataset.post; const P=[...postAuswahl]; if(!P.length) return;
+    const text=typ==="text"?$("#postText").value.trim():""; if(typ==="text"&&!text){ $("#postText").focus(); return; }
+    const ts=firebase.database.ServerValue.TIMESTAMP; const up={};
+    P.forEach(p=>{ const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6); up[`${LW.KURS}_post/${p}/${id}`]=text?{typ,text,ts}:{typ,ts}; });
+    try{ await LW.db.ref("ligaunterricht").update(up);
+      if(typ==="psst"&&aktiv&&aktiv.pin) for(const p of P) await LW.db.ref(`ligaunterricht/${LW.KURS}/${aktiv.pin}/psst/${p}`).transaction(x=>({n:((x&&x.n)||0)+1, t:Date.now()}));
+      if(typ==="text") $("#postText").value=""; postAuswahl=new Set(); male(); }catch(e){ alert("Senden hat nicht geklappt."); } });
+}
+
 /* 🤫 Ruhe & Extra-Missionen – nur für die Lehrkraft */
 const RUHE_ABMACHUNG="Wer den Unterricht stört, holt die Lernzeit mit einer Extra-Mission nach: allein einen Text, zu zweit einen Dialog, zu dritt eine Szene. Ist die Klasse ruhig, spielen wir am Ende ein Spiel.";
 function ruheKarte(){
@@ -204,11 +240,11 @@ function ruheKarte(){
     <h3 style="margin:14px 0 6px">📜 Unsere Abmachung</h3><p class="small muted" style="margin:0 0 6px">Erscheint am Stundenende beim Ruhe-Check an der Leinwand – so ist es für alle transparent.</p>
     <textarea id="abm" rows="2" style="width:100%">${esc(abm)}</textarea><button class="btn sm" id="abmSp" style="margin-top:6px">Speichern</button>
     <h3 style="margin:18px 0 6px">📊 Die letzten Stunden</h3>
-    ${ruhe.length?`<div style="overflow:auto"><table><tr><th>Tag</th><th>Stunde</th><th>🚦 Ampel (Min.)</th><th>Klasse: Wie ruhig waren wir?</th><th>Selbst: „Ich habe gestört“</th></tr>${ruhe.map(([k,x])=>{ const a=x.ampel||{}; const kl=x.klasse||{}; const se=x.selbst||{};
+    ${ruhe.length?`<div style="overflow:auto"><table><tr><th>Tag</th><th>Stunde</th><th>🚦 Ampel (Min.)</th><th>Klasse: Wie ruhig waren wir?</th><th>Selbst: „Ich habe gestört“</th><th>🤫 Psst</th></tr>${ruhe.map(([k,x])=>{ const a=x.ampel||{}; const kl=x.klasse||{}; const se=x.selbst||{};
       const ja=Object.entries(se).filter(([,v])=>v===2).map(([p])=>p), bis=Object.entries(se).filter(([,v])=>v===1).map(([p])=>p);
       const nm=p=>`<button class="btn sm ghost" data-misvor="${p}" title="für eine Extra-Mission auswählen">${esc(N[p]||"?")}</button>`;
       return `<tr><td>${tag(x.ts)}</td><td class="small">${esc(x.plan||"")}</td><td>${a.g||a.y||a.r?`🟢 ${min(a.g)} · 🟡 ${min(a.y)} · 🔴 ${min(a.r)}${a.rot?` <span class="small muted">(${a.rot}× rot)</span>`:""}`:'<span class="muted">–</span>'}</td>
-        <td>${kl[1]||kl[2]||kl[3]?`😊 ${kl[1]||0} · 😐 ${kl[2]||0} · 😣 ${kl[3]||0}`:'<span class="muted">–</span>'}</td><td>${ja.length?`🔴 ${ja.map(nm).join(" ")}`:""} ${bis.length?`🟡 ${bis.map(nm).join(" ")}`:""}${!ja.length&&!bis.length?'<span class="muted">niemand</span>':""}</td></tr>`; }).join("")}</table></div>`
+        <td>${kl[1]||kl[2]||kl[3]?`😊 ${kl[1]||0} · 😐 ${kl[2]||0} · 😣 ${kl[3]||0}`:'<span class="muted">–</span>'}</td><td>${ja.length?`🔴 ${ja.map(nm).join(" ")}`:""} ${bis.length?`🟡 ${bis.map(nm).join(" ")}`:""}${!ja.length&&!bis.length?'<span class="muted">niemand</span>':""}</td><td>${Object.entries(x.psst||{}).map(([p,n])=>`${nm(p)}<span class="small">×${n}</span>`).join(" ")||'<span class="muted">–</span>'}</td></tr>`; }).join("")}</table></div>`
       :`<p class="muted small">Noch keine Daten. Im Live-Unterricht: 🚦 Ampel öffnen und am Ende den Baustein „🤫 Ruhe-Check“ freigeben.</p>`}
     <h3 style="margin:18px 0 6px">🎯 Extra-Mission vergeben</h3><p class="small muted" style="margin:0 0 6px">Wähle 1 Person (Text), 2 Personen (Dialog) oder 3 Personen (Szene). Die Mission erscheint still in ihrer Schreibwerkstatt.</p>
     <div class="chips" id="misWer" style="display:flex;flex-wrap:wrap;gap:6px">${ids.map(p=>`<label style="border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer"><input type="checkbox" value="${p}" ${misAuswahl.has(p)?"checked":""}> ${esc(N[p])}</label>`).join("")}</div>
@@ -238,6 +274,7 @@ function ruheBinden(){
 function liveSeite(){
   return `${regelnWarnung()}${regelnOk!==false&&Object.keys(namen()).length&&!schuelerLogs()?`<div class="hinweis" style="margin-bottom:14px"><b>Einmal einrichten:</b> Damit die Jugendlichen ihre Punkte speichern dürfen, müssen einmalig die neuen Firebase-Regeln eingefügt werden. <a href="#einst" data-tab-link="einst"><b>So geht's (2 Minuten) ›</b></a></div>`:""}
     ${begleitKarte(false)}
+    ${postKarte()}
     ${ruheKarte()}
     ${gruppe("🔁 Jede Woche", [
       zeile("🗞️","Wochenzeitung","5 UE pro Ausgabe: Thema der Woche, Interviews, Umfragen, Kettengeschichte – Leinwand, Live-Einblick, PDF.", link("zeitung.html?leitung=1","Öffnen","#B91C1C"), "#B91C1C"),
@@ -406,7 +443,7 @@ function neuerCode(){ let c=""; do{ c=Array.from({length:5},()=>ZEICHEN[Math.flo
 function csv(rows){ return rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(";")).join("\n"); }
 function laden_datei(name, text, typ){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:typ||"text/plain"})); a.download=name; a.click(); }
 function binden(){
-  ruheBinden();
+  ruheBinden(); postBinden();
   $$("[data-tab-link]").forEach(a=>a.onclick=e=>{ e.preventDefault(); tab=a.dataset.tabLink; male(); });
   const q=$("#quiz"); if(q) q.onclick=()=>window.open(`a1-live-perfekt.html?rolle=beamer&set=${$("#set").value}`,"_blank");
   $$("[data-akt]").forEach(c=>c.onchange=()=>LW.ref(`public/aktuell/${c.dataset.akt}`).set(c.checked?true:null));

@@ -213,6 +213,7 @@ h2{font-size:24px} h3{font-size:19px}
 <script data-goatcounter="https://aguitoo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script src="katalog.js?v=20261214a"></script>
 <script src="lernwelt.js"></script>
+<script src="post.js?v=20261215a"></script>
 <script>
 /* =========================================================
    LERNWELT · Startseite für Jugendliche
@@ -258,6 +259,7 @@ function starten(){
   LW.ref("log").on("value", s=>{ ladeFehler=false; logs=s.val()||{}; mal(); }, fehler);
   LW.ref("public").on("value", s=>{ pub=s.val()||{}; mal(); });
   LW.ref(`schreibenfb/${me.pid}`).on("value", s=>{ misFb=s.val()||{}; mal(); });
+  try{ if(window.POST) POST.start(LW.db, LW.KURS, me.pid); }catch(e){}
   window.addEventListener("hashchange", ()=>{ route(); window.scrollTo(0,0); });
   route();
 }
