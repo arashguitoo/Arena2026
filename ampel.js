@@ -18,6 +18,7 @@ let empf = Number(LS("empf")) || 0;          // −15 … +15: Feineinstellung
 let kal = Number(LS("kal")) || 0;            // Ausgleich für das Mikrofon (über „Jetzt ist es ruhig“)
 let kalMess = null;
 let pegel = 0, zustand = "g", rotSeit = 0, gelbSeit = 0, ruhig = 0, rotZahl = 0, gross = false, tLetzt = 0;
+let zeit = { g: 0, y: 0, r: 0 };   // Sekunden pro Farbe – zählt weiter, auch wenn die Ampel kurz zu ist
 
 const css = `
 #ampelBox{position:fixed;right:18px;bottom:18px;z-index:9999;background:#1F2937;color:#fff;border-radius:22px;padding:14px 16px 12px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:inherit;width:252px;user-select:none;touch-action:none}
@@ -109,9 +110,10 @@ function schleife(t){
     if (kalMess.t > 3) { const basis = kalMess.sum / kalMess.n; kal = Math.round(basis - 46); SS("kal", kal); kalMess = null; zeigeModus();
       const kb = box.querySelector('[data-a="kal"]'); if (kb) kb.textContent = "✅ Eingestellt – noch einmal?"; } }
   if (zustand === "g") ruhig += dt;
+  if (zeit[zustand] !== undefined && !kalMess) zeit[zustand] += dt;
   box.querySelector(".mess i").style.width = Math.max(0, Math.min(100, (pegel - 20) / 70 * 100)) + "%";
   box.querySelector(".mess i").style.background = zustand === "r" ? "#EF4444" : zustand === "y" ? "#FACC15" : "#22C55E";
-  if (Math.floor(t / 500) !== Math.floor((t - dt * 1000) / 500)) box.querySelector(".stat").textContent = `Ruhig: ${Math.floor(ruhig / 60)}:${String(Math.floor(ruhig % 60)).padStart(2, "0")} Min. · ${rotZahl}× rot`;
+  if (Math.floor(t / 500) !== Math.floor((t - dt * 1000) / 500)) box.querySelector(".stat").textContent = `🟢 ${Math.round(zeit.g / 60)} · 🟡 ${Math.round(zeit.y / 60)} · 🔴 ${Math.round(zeit.r / 60)} Min. · ${rotZahl}× rot`;
 }
 async function start(){
   if (!box) baue(); box.style.display = "";
@@ -131,7 +133,8 @@ function stopp(){
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   if (ctx) ctx.close().catch(() => {}); ctx = null;
   if (box) { box.remove(); box = null; }
-  gross = false; ruhig = 0; rotZahl = 0; zustand = "g";
+  gross = false; zustand = "g";
 }
-window.AMPEL = { start, stopp, toggle: () => (box ? stopp() : start()), offen: () => !!box };
+window.AMPEL = { start, stopp, toggle: () => (box ? stopp() : start()), offen: () => !!box,
+  stat: () => ({ g: Math.round(zeit.g), y: Math.round(zeit.y), r: Math.round(zeit.r), rot: rotZahl, modus, an: !!stream }) };
 })();

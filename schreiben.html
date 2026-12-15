@@ -78,6 +78,7 @@ input[type=email],input[type=password],input[type=text]{width:100%;min-height:46
 <script src="katalog.js?v=20261214a"></script>
 <script src="lernwelt.js"></script>
 <script src="schreiben/b1.js"></script>
+<script src="missionen.js?v=20261215a"></script>
 <script>
 /* =========================================================
    SCHREIBWERKSTATT B1
@@ -91,6 +92,9 @@ const P=new URLSearchParams(location.search);
 const app=$("#app");
 const woerter=t=>String(t||"").trim()?String(t).trim().split(/\s+/).length:0;
 const ZIEL=80;
+/* Extra-Missionen: still vergeben in der Konsole, gespeichert unter public/mission/{pid}/{mid}, Abgabe unter schreiben/{pid}/m-{mid} */
+const arrV=x=>Array.isArray(x)?x:x&&typeof x==="object"?Object.values(x):[];
+const missionAuf=(mid,m)=>m?{id:"m-"+mid, mission:true, icon:m.icon||"🎯", titel:m.titel||"Extra-Mission", situation:m.situation||"", punkte:arrV(m.punkte), redemittel:arrV(m.redemittel), art:m.art||"informell", ziel:m.ziel||60, dialog:!!m.dialog, mit:arrV(m.mit), muster:""}:null;
 const STATUS={neu:["neu","s-neu"], entwurf:["Entwurf","s-entwurf"], abgegeben:["abgegeben – wartet auf Korrektur","s-abgegeben"], korrigiert:["korrigiert","s-korrigiert"], zurueck:["bitte überarbeiten","s-zurueck"]};
 const istFrei=(a,frei)=>frei&&frei[a.id]!==undefined ? !!frei[a.id] : !!a.standardFrei;
 const datum=ts=>{ if(!ts) return ""; const d=new Date(ts); return `${d.getDate()}.${d.getMonth()+1}. ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
@@ -105,27 +109,33 @@ function diff(a,b){ const A=String(a).split(/(\s+)/), B=String(b).split(/(\s+)/)
    JUGENDLICHE
    ========================================================= */
 function jugendliche(){
-  LW.init(); let me=null, meine={}, fb={}, frei={}, offen=null, speicherT=null, lokal={}, versuche={};
+  LW.init(); let me=null, meine={}, fb={}, frei={}, mis={}, offen=null, speicherT=null, lokal={}, versuche={};
   (async()=>{
     me=await LW.pruefen();
     if(!me){ app.innerHTML=`<div class="wrap"><div class="card" style="margin-top:8vh;text-align:center"><div style="font-size:50px">✍️</div><h2>Schreibwerkstatt</h2><p class="muted">Bitte melde dich zuerst in der Lernwelt mit deinem Code an.</p><a class="btn" href="index.html">Zur Anmeldung</a></div></div>`; return; }
     LW.ref(`schreiben/${me.pid}`).on("value", s=>{ meine=s.val()||{}; male(); });
     LW.ref(`schreibenfb/${me.pid}`).on("value", s=>{ fb=s.val()||{}; male(); });
     LW.ref("public/schreiben").on("value", s=>{ frei=s.val()||{}; male(); });
+    LW.ref(`public/mission/${me.pid}`).on("value", s=>{ mis=s.val()||{}; male(); });
     window.addEventListener("hashchange", ()=>{ offen=location.hash.slice(1)||null; male(true); scrollTo(0,0); });
     offen=location.hash.slice(1)||null; male(true);
   })();
   const kopf=()=>`<div class="kopf"><div class="in" style="max-width:780px"><a href="${offen?"#":"index.html#ueben"}">‹ ${offen?"Alle Aufgaben":"Lernwelt"}</a><b>✍️ Schreibwerkstatt B1</b><span class="r small">${esc(me.name)}</span></div></div>`;
   function male(hart){
     const ae=document.activeElement; if(!hart && ae && ae.tagName==="TEXTAREA") return;
+    /* Während man schreibt nicht neu zeichnen – sonst geht der Tipp auf „Abgeben“ verloren */
+    if(!hart && offen && lokal[offen]!==undefined && $("#t")) return;
     if(!offen) return liste();
-    const a=AUF.find(x=>x.id===offen); if(!a || !istFrei(a,frei)){ offen=null; return liste(); }
+    const a=offen.startsWith("m-")?missionAuf(offen.slice(2), mis[offen.slice(2)]):AUF.find(x=>x.id===offen); if(!a || (!a.mission && !istFrei(a,frei))){ offen=null; return liste(); }
     aufgabe(a);
   }
   function liste(){
     const freie=AUF.filter(a=>istFrei(a,frei)), zu=AUF.length-freie.length;
+    const ms=Object.entries(mis).map(([k,m])=>missionAuf(k,m)).filter(a=>{ const x=meine[a.id]; return !(x&&x.status==="korrigiert"&&(fb[a.id]||{}).erledigt&&Date.now()-((fb[a.id]||{}).ts||0)>7*864e5); });
+    const misHtml=ms.length?`<div class="card" style="border-left:6px solid #F59E0B"><h2 style="margin:0 0 4px">🎯 Deine Extra-Mission</h2><p class="small muted" style="margin:0 0 8px">Nur du siehst diese Aufgabe. Damit holst du Lernzeit nach. 💪</p>${ms.map(a=>{ const x=meine[a.id]; const st=x?x.status:"neu"; const f=fb[a.id];
+      return `<a class="auf" href="#${a.id}"><span class="ic">${a.icon}</span><span class="tx"><b>${esc(a.titel)}</b><span class="small muted">${a.dialog?`mit ${esc(a.mit.join(", "))}`:"allein"}${x&&x.text?` · ${woerter(x.text)} Wörter`:""}</span></span><span class="status ${STATUS[st][1]}">${st==="korrigiert"&&f?"✅ erledigt":STATUS[st][0]}</span></a>`; }).join("")}</div>`:"";
     app.innerHTML=kopf()+`<div class="wrap"><div class="card"><h1>Schreibwerkstatt B1</h1><p style="margin:0">Im DTZ schreibst du eine E-Mail oder einen Brief: etwa <b>80 Wörter</b>, zu <b>vier Punkten</b>, in <b>30 Minuten</b>. Hier übst du das – und deine Lehrkraft korrigiert deinen Text persönlich. Für jeden korrigierten Text gibt es bis zu <b>20 Punkte</b>.</p></div>
-      ${freie.map(a=>{ const m=meine[a.id]; const st=m?m.status:"neu"; const f=fb[a.id];
+      ${misHtml}${freie.map(a=>{ const m=meine[a.id]; const st=m?m.status:"neu"; const f=fb[a.id];
         return `<a class="auf" href="#${a.id}"><span class="ic">${a.icon}</span><span class="tx"><b>${esc(a.titel)}</b><span class="small muted">${a.art==="formell"?"formell (Sie)":"informell (du)"}${m&&m.text?` · ${woerter(m.text)} Wörter`:""}</span></span>
           <span class="status ${STATUS[st][1]}">${st==="korrigiert"&&f?`✓ ${f.gesamt}/20`:STATUS[st][0]}</span></a>`; }).join("")||`<div class="card muted">Noch keine Aufgabe freigegeben.</div>`}
       ${zu?`<p class="muted small" style="text-align:center">🔒 ${zu} weitere ${zu===1?"Aufgabe kommt":"Aufgaben kommen"} bald.</p>`:""}</div>`;
@@ -135,17 +145,21 @@ function jugendliche(){
     const text = lokal[a.id]!==undefined ? lokal[a.id] : (m.text||"");
     let h=kopf()+`<div class="wrap"><div class="card"><div class="row" style="justify-content:space-between"><span class="small muted">${a.art==="formell"?"📨 formell – Sie":"💬 informell – du"}</span><span class="status ${STATUS[st][1]}">${STATUS[st][0]}</span></div>
       <h1>${a.icon} ${esc(a.titel)}</h1><div class="situation lesen">${esc(a.situation)}</div>
-      <div class="lp lesen"><b>Schreiben Sie etwas zu allen vier Punkten:</b>${a.punkte.map((p,i)=>`<label><input type="checkbox" ${bearbeitbar?"":"disabled"}> ${esc(p)}</label>`).join("")}</div>
-      <p class="small muted" style="margin:6px 0 0">Denken Sie an Anrede und Gruß. Ca. ${ZIEL} Wörter.</p></div>`;
+      <div class="lp lesen"><b>${a.mission?"Das muss drin sein:":"Schreiben Sie etwas zu allen vier Punkten:"}</b>${a.punkte.map((p,i)=>`<label><input type="checkbox" ${bearbeitbar?"":"disabled"}> ${esc(p)}</label>`).join("")}</div>
+      ${a.mit&&a.mit.length?`<p style="margin:8px 0 0"><b>👥 Zusammen mit:</b> ${esc(a.mit.join(", "))}</p>`:""}<p class="small muted" style="margin:6px 0 0">${a.mission&&(a.dialog||a.art!=="formell")?"":"Denken Sie an Anrede und Gruß. "}Ca. ${a.ziel||ZIEL} Wörter.</p></div>`;
     if(st==="zurueck" && f && f.kommentar) h+=`<div class="card" style="border-left:6px solid var(--bad)"><b>💬 Deine Lehrkraft:</b><p style="margin:6px 0 0;white-space:pre-wrap">${esc(f.kommentar)}</p></div>`;
     if(bearbeitbar){
       const w=woerter(text);
-      h+=`<div class="card"><textarea id="t" placeholder="${a.art==="formell"?"Sehr geehrte …":"Liebe/Lieber …"}" spellcheck="false" autocomplete="off">${esc(text)}</textarea>
-        <div class="zaehler"><span id="wz">${w} Wörter</span><span id="gs" class="muted">${m.ts?"gespeichert "+datum(m.ts):""}</span></div><div class="balken"><i id="wb" style="width:${Math.min(100,w/ZIEL*100)}%"></i></div>
+      h+=`<div class="card"><textarea id="t" placeholder="${a.dialog?"A: …\nB: …":a.mission&&a.art!=="formell"?"Schreib hier …":a.art==="formell"?"Sehr geehrte …":"Liebe/Lieber …"}" spellcheck="false" autocomplete="off">${esc(text)}</textarea>
+        <div class="zaehler"><span id="wz">${w} Wörter</span><span id="gs" class="muted">${m.ts?"gespeichert "+datum(m.ts):""}</span></div><div class="balken"><i id="wb" style="width:${Math.min(100,w/(a.ziel||ZIEL)*100)}%"></i></div>
         <details class="rm" style="margin-top:12px"><summary>🧰 Hilfe: Redemittel (antippen = einfügen)</summary><ul>${a.redemittel.map(r=>`<li data-rm="${esc(r)}">${esc(r)}</li>`).join("")}</ul></details>
         <button class="btn wide" id="abgeben" style="margin-top:14px;min-height:54px">📨 Abgeben</button><p class="small muted" style="text-align:center;margin:6px 0 0">Dein Text wird automatisch gespeichert. Kopieren und Einfügen sind ausgeschaltet. Nach dem Abgeben kannst du ihn nicht mehr ändern.</p></div>`;
     } else if(st==="abgegeben"){
       h+=`<div class="card"><h3>Dein Text</h3><div class="text">${esc(m.text)}</div><p class="small muted">${woerter(m.text)} Wörter · abgegeben ${datum(m.abgegeben||m.ts)}</p><p style="margin:0">⏳ Deine Lehrkraft korrigiert deinen Text bald.</p></div>`;
+    } else if(st==="korrigiert" && f && a.mission){
+      h+=`<div class="card" style="text-align:center;background:linear-gradient(135deg,#047857,#10B981);color:#fff"><div style="font-size:50px">✅</div><div style="font-family:var(--head);font-weight:800;font-size:34px">Mission erledigt!</div><div class="small">Danke – Lernzeit nachgeholt. 💪</div></div>
+        ${f.kommentar?`<div class="card"><b>💬 Deine Lehrkraft:</b><p style="margin:6px 0 0;white-space:pre-wrap">${esc(f.kommentar)}</p></div>`:""}
+        <div class="card"><h3>Korrektur</h3><p class="small muted" style="margin-top:0"><del style="background:var(--bad-2);color:var(--bad)">rot</del> = falsch · <ins style="background:var(--ok-2);color:var(--ok);text-decoration:none;font-weight:700">grün</ins> = so ist es richtig</p><div class="text diff">${diff(m.text, f.korrektur||m.text)}</div></div>`;
     } else if(st==="korrigiert" && f){
       h+=`<div class="card" style="text-align:center;background:linear-gradient(135deg,#5B21B6,#7C3AED);color:#fff"><div class="small">Deine Punkte</div><div style="font-family:var(--head);font-weight:800;font-size:56px;line-height:1">${f.gesamt} / 20</div>
           <div class="row" style="justify-content:center;margin-top:8px">${KRIT.map(k=>`<span class="status" style="background:rgba(255,255,255,.18);color:#fff">${esc(k.titel)}: ${(f.punkte||{})[k.id]||0}/${k.max}</span>`).join("")}</div></div>
@@ -160,13 +174,13 @@ function jugendliche(){
       t.addEventListener("contextmenu", e=>e.preventDefault());
       t.addEventListener("beforeinput", e=>{ if(/^insertFrom(Paste|Drop|Yank)/.test(e.inputType||"")) sperre(e); });
       t.addEventListener("keydown", e=>{ if((e.ctrlKey||e.metaKey) && /^[vxc]$/i.test(e.key)) sperre(e); });
-      t.oninput=()=>{ lokal[a.id]=t.value; const w=woerter(t.value); $("#wz").textContent=`${w} Wörter`; $("#wb").style.width=Math.min(100,w/ZIEL*100)+"%"; $("#gs").textContent="…"; clearTimeout(speicherT); speicherT=setTimeout(()=>speichern(a,"entwurf"),1500); };
+      t.oninput=()=>{ lokal[a.id]=t.value; const w=woerter(t.value); $("#wz").textContent=`${w} Wörter`; $("#wb").style.width=Math.min(100,w/(a.ziel||ZIEL)*100)+"%"; $("#gs").textContent="…"; clearTimeout(speicherT); speicherT=setTimeout(()=>speichern(a,"entwurf"),1500); };
       t.onblur=()=>{ if(lokal[a.id]!==undefined) speichern(a,"entwurf"); };
     }
     $$("[data-rm]").forEach(li=>li.onclick=()=>{ const t=$("#t"); const p=t.selectionStart??t.value.length; t.value=t.value.slice(0,p)+li.dataset.rm+" "+t.value.slice(p); t.focus(); t.selectionStart=t.selectionEnd=p+li.dataset.rm.length+1; t.oninput(); });
     const ab=$("#abgeben"); if(ab) ab.onclick=async()=>{ const txt=lokal[a.id]!==undefined?lokal[a.id]:(m.text||""); const w=woerter(txt);
       if(w<20){ alert("Dein Text ist noch sehr kurz. Schreib bitte mindestens 20 Wörter."); return; }
-      if(!confirm(w<ZIEL?`Dein Text hat erst ${w} Wörter (Ziel: ca. ${ZIEL}). Trotzdem abgeben?`:"Text jetzt abgeben? Danach kannst du ihn nicht mehr ändern.")) return;
+      if(!confirm(w<(a.ziel||ZIEL)?`Dein Text hat erst ${w} Wörter (Ziel: ca. ${a.ziel||ZIEL}). Trotzdem abgeben?`:"Text jetzt abgeben? Danach kannst du ihn nicht mehr ändern.")) return;
       clearTimeout(speicherT); await speichern(a,"abgegeben"); delete lokal[a.id]; male(true); };
   }
   function hinweis(txt){ let d=$("#hinweis"); if(!d){ d=document.createElement("div"); d.id="hinweis"; d.style.cssText="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1E2A44;color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;z-index:99;box-shadow:0 8px 24px rgba(0,0,0,.25)"; document.body.appendChild(d); } d.textContent=txt; clearTimeout(d._t); d._t=setTimeout(()=>d.remove(),2600); }
@@ -183,7 +197,7 @@ function jugendliche(){
    LEHRKRAFT
    ========================================================= */
 function lehrkraft(){
-  LW.init(true); const auth=LW.auth; let alle={}, fbs={}, frei={}, namen={}, tab="abgaben", offen=null, bew=null;
+  LW.init(true); const auth=LW.auth; let alle={}, fbs={}, frei={}, namen={}, misAlle={}, tab="abgaben", offen=null, bew=null;
   auth.onAuthStateChanged(u=>{ if(!u) return login(); start(); });
   function login(f){ app.innerHTML=`<div class="wrap"><div class="card" style="margin-top:8vh"><h2>✍️ Schreibwerkstatt – Lehrkraft</h2><form id="lf"><input id="lm" type="email" placeholder="E-Mail" style="margin-bottom:8px"><input id="lp" type="password" placeholder="Passwort" style="margin-bottom:8px"><button class="btn wide">Anmelden</button></form><div class="err">${esc(f||"")}</div></div></div>`;
     $("#lf").onsubmit=e=>{ e.preventDefault(); auth.signInWithEmailAndPassword($("#lm").value.trim(),$("#lp").value).catch(()=>login("E-Mail oder Passwort stimmt nicht.")); }; }
@@ -192,8 +206,10 @@ function lehrkraft(){
     LW.ref("schreibenfb").on("value", s=>{ fbs=s.val()||{}; male(); });
     LW.ref("public/schreiben").on("value", s=>{ frei=s.val()||{}; male(); });
     LW.ref("public/names").on("value", s=>{ namen=s.val()||{}; male(); });
+    LW.ref("public/mission").on("value", s=>{ misAlle=s.val()||{}; male(); });
   }
-  const abgaben=()=>{ const r=[]; Object.entries(alle).forEach(([pid,x])=>Object.entries(x||{}).forEach(([aid,e])=>r.push({pid,aid,e,a:AUF.find(y=>y.id===aid),f:(fbs[pid]||{})[aid]}))); return r.filter(x=>x.a); };
+  const aufVon=(pid,aid)=>aid.startsWith("m-")?missionAuf(aid.slice(2), (misAlle[pid]||{})[aid.slice(2)]):AUF.find(y=>y.id===aid);
+  const abgaben=()=>{ const r=[]; Object.entries(alle).forEach(([pid,x])=>Object.entries(x||{}).forEach(([aid,e])=>r.push({pid,aid,e,a:aufVon(pid,aid),f:(fbs[pid]||{})[aid]}))); return r.filter(x=>x.a); };
   function male(){
     const ae=document.activeElement; if(ae && /TEXTAREA|INPUT/.test(ae.tagName) && app.contains(ae)) return;
     const neu=abgaben().filter(x=>x.e.status==="abgegeben").length;
@@ -206,7 +222,7 @@ function lehrkraft(){
     const r=abgaben(); const warten=r.filter(x=>x.e.status==="abgegeben").sort((a,b)=>(a.e.abgegeben||0)-(b.e.abgegeben||0));
     const fertig=r.filter(x=>x.e.status==="korrigiert").sort((a,b)=>((b.f||{}).ts||0)-((a.f||{}).ts||0)).slice(0,15);
     const arbeit=r.filter(x=>x.e.status==="entwurf"||x.e.status==="zurueck");
-    const zeile=x=>`<tr><td><b>${esc(namen[x.pid]||x.e.name||"?")}</b></td><td>${x.a.icon} ${esc(x.a.titel)}</td><td>${woerter(x.e.text)} Wörter</td><td class="small muted">${datum(x.e.abgegeben||x.e.ts)}</td><td>${x.f&&x.e.status==="korrigiert"?`<b>${x.f.gesamt}/20</b>`:""}</td><td><button class="btn sm ${x.e.status==="abgegeben"?"":"ghost"}" data-oeffne="${x.pid}|${x.aid}">${x.e.status==="abgegeben"?"Korrigieren":"Ansehen"}</button></td></tr>`;
+    const zeile=x=>`<tr><td><b>${esc(namen[x.pid]||x.e.name||"?")}</b></td><td>${x.a.icon} ${esc(x.a.titel)}</td><td>${woerter(x.e.text)} Wörter</td><td class="small muted">${datum(x.e.abgegeben||x.e.ts)}</td><td>${x.f&&x.e.status==="korrigiert"?(x.a.mission?"<b>✅</b>":`<b>${x.f.gesamt}/20</b>`):x.a.mission?'<span class="small">🎯 Mission</span>':""}</td><td><button class="btn sm ${x.e.status==="abgegeben"?"":"ghost"}" data-oeffne="${x.pid}|${x.aid}">${x.e.status==="abgegeben"?"Korrigieren":"Ansehen"}</button></td></tr>`;
     return `<div class="card"><h2>📥 Neue Abgaben (${warten.length})</h2>${warten.length?`<table>${warten.map(zeile).join("")}</table>`:`<p class="muted">Keine neuen Texte. 🎉</p>`}</div>
       ${arbeit.length?`<div class="card"><h3>✏️ Wird gerade geschrieben (${arbeit.length})</h3><p class="small muted">${arbeit.map(x=>`${esc(namen[x.pid]||"?")} – ${esc(x.a.titel)} (${woerter(x.e.text)} W.${x.e.status==="zurueck"?", überarbeitet":""})`).join(" · ")}</p></div>`:""}
       ${fertig.length?`<div class="card"><h3>✓ Zuletzt korrigiert</h3><table>${fertig.map(zeile).join("")}</table></div>`:""}`;
@@ -217,14 +233,14 @@ function lehrkraft(){
         return `<div class="auf"><span class="ic">${a.icon}</span><span class="tx"><b>${esc(a.titel)}</b><span class="small muted">${a.art} · ${esc(a.situation.slice(0,90))}…${n?` · ${n} Texte`:""}</span></span><label class="schalter"><input type="checkbox" data-frei="${a.id}" ${istFrei(a,frei)?"checked":""}><span></span></label></div>`; }).join("")}</div>`;
   }
   function uebersicht(){
-    const ids=Object.keys(namen).sort((a,b)=>String(namen[a]).localeCompare(namen[b])); const fa=AUF.filter(a=>istFrei(a,frei)||abgaben().some(x=>x.aid===a.id));
+    const ids=Object.keys(namen).sort((a,b)=>String(namen[a]).localeCompare(namen[b])); const fa=AUF.filter(a=>istFrei(a,frei)||abgaben().some(x=>x.aid===a.id)); /* Missionen erscheinen hier nicht – nur im Eingang */
     return `<div class="card" style="overflow:auto"><h2>👥 Übersicht</h2><table><tr><th>Name</th>${fa.map(a=>`<th title="${esc(a.titel)}">${a.icon}</th>`).join("")}</tr>
       ${ids.map(p=>`<tr><td><b>${esc(namen[p])}</b></td>${fa.map(a=>{ const e=(alle[p]||{})[a.id], f=(fbs[p]||{})[a.id];
         const z=!e?"–":e.status==="korrigiert"&&f?`<b style="color:var(--ok)">${f.gesamt}</b>`:e.status==="abgegeben"?`<button class="btn sm" data-oeffne="${p}|${a.id}">📥</button>`:e.status==="zurueck"?"↩":"✏️";
         return `<td>${z}</td>`; }).join("")}</tr>`).join("")}</table><p class="small muted">– nicht angefangen · ✏️ schreibt gerade · 📥 wartet auf dich · ↩ überarbeitet · Zahl = Punkte</p></div>`;
   }
   function korrektur(){
-    const [pid,aid]=offen.split("|"); const e=(alle[pid]||{})[aid], a=AUF.find(x=>x.id===aid), f=(fbs[pid]||{})[aid]||{};
+    const [pid,aid]=offen.split("|"); const e=(alle[pid]||{})[aid], a=aufVon(pid,aid), f=(fbs[pid]||{})[aid]||{};
     if(!e||!a){ offen=null; return eingang(); }
     if(!bew||bew.key!==offen) bew={key:offen, punkte:Object.assign({}, f.punkte||{}), korrektur:f.korrektur||e.text, kommentar:f.kommentar||""};
     const ges=KRIT.reduce((s,k)=>s+(Number(bew.punkte[k.id])||0),0);
@@ -237,10 +253,10 @@ function lehrkraft(){
         <div class="card"><h3>So sieht die Korrektur aus</h3><div class="text diff" id="vorschau">${diff(e.text,bew.korrektur)}</div></div>
       </div><div>
         <div class="card"><h3>✏️ Korrigierte Fassung</h3><p class="small muted" style="margin-top:0">Verbessere direkt im Text – die Änderungen werden automatisch rot/grün markiert.</p><textarea id="korr" style="min-height:240px">${esc(bew.korrektur)}</textarea></div>
-        <div class="card"><h3>Bewertung</h3><div class="krit">${KRIT.map(k=>`<div class="k"><b>${esc(k.titel)}</b> <span class="small muted">– ${esc(k.text)}</span><div class="stufen">${Array.from({length:k.max+1},(_,i)=>`<button class="${Number(bew.punkte[k.id])===i&&bew.punkte[k.id]!==undefined?"an":""}" data-krit="${k.id}" data-w="${i}">${i}</button>`).join("")}</div></div>`).join("")}</div>
-          <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted">Gesamt</span><span class="gesamt">${ges} / 20</span></div></div>
+        ${a.mission?`<div class="card" style="border-left:6px solid #F59E0B"><h3 style="margin:0">🎯 Extra-Mission</h3><p class="small muted" style="margin:4px 0 0">Keine Punkte – nur „erledigt“ oder „überarbeiten“.${a.mit.length?` Zusammen mit: ${esc(a.mit.join(", "))}`:""}</p></div>`:`        <div class="card"><h3>Bewertung</h3><div class="krit">${KRIT.map(k=>`<div class="k"><b>${esc(k.titel)}</b> <span class="small muted">– ${esc(k.text)}</span><div class="stufen">${Array.from({length:k.max+1},(_,i)=>`<button class="${Number(bew.punkte[k.id])===i&&bew.punkte[k.id]!==undefined?"an":""}" data-krit="${k.id}" data-w="${i}">${i}</button>`).join("")}</div></div>`).join("")}</div>
+          <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted">Gesamt</span><span class="gesamt">${ges} / 20</span></div></div>`}
         <div class="card"><h3>💬 Kommentar</h3><div class="chips">${SCHNELL.map(t=>`<button data-schnell="${esc(t)}">${esc(t)}</button>`).join("")}</div><textarea id="kom" style="min-height:110px">${esc(bew.kommentar)}</textarea>
-          <div class="row" style="margin-top:12px"><button class="btn ok" id="fertig" ${KRIT.every(k=>bew.punkte[k.id]!==undefined)?"":"disabled"}>✓ Bewertung speichern (${ges} P)</button><button class="btn ghost" id="zurueckgeben">↩ zum Überarbeiten zurückgeben</button></div><div id="msg" class="small muted"></div></div>
+          <div class="row" style="margin-top:12px"><button class="btn ok" id="fertig" ${a.mission||KRIT.every(k=>bew.punkte[k.id]!==undefined)?"":"disabled"}>${a.mission?"✅ Mission erledigt":`✓ Bewertung speichern (${ges} P)`}</button><button class="btn ghost" id="zurueckgeben">↩ zum Überarbeiten zurückgeben</button></div><div id="msg" class="small muted"></div></div>
       </div></div>`;
   }
   function binden(){
@@ -252,7 +268,9 @@ function lehrkraft(){
     const km=$("#kom"); if(km) km.oninput=()=>{ bew.kommentar=km.value; };
     $$("[data-krit]").forEach(b=>b.onclick=()=>{ bew.punkte[b.dataset.krit]=Number(b.dataset.w); male(); });
     $$("[data-schnell]").forEach(b=>b.onclick=()=>{ bew.kommentar=(bew.kommentar?bew.kommentar.trim()+"\n":"")+b.dataset.schnell; male(); });
-    const fe=$("#fertig"); if(fe) fe.onclick=async()=>{ const [pid,aid]=offen.split("|"); const a=AUF.find(x=>x.id===aid); const ges=KRIT.reduce((s,k)=>s+(Number(bew.punkte[k.id])||0),0); const ts=firebase.database.ServerValue.TIMESTAMP;
+    const fe=$("#fertig"); if(fe) fe.onclick=async()=>{ const [pid,aid]=offen.split("|"); const a=aufVon(pid,aid);
+      if(a.mission){ const up={}; up[`schreibenfb/${pid}/${aid}`]={korrektur:bew.korrektur, kommentar:bew.kommentar, erledigt:true, ts:firebase.database.ServerValue.TIMESTAMP}; up[`schreiben/${pid}/${aid}/status`]="korrigiert";
+        try{ await LW.db.ref(LW.BASE).update(up); offen=null; bew=null; male(); }catch(e){ $("#msg").textContent="Fehler: "+(e.message||e); } return; } const ges=KRIT.reduce((s,k)=>s+(Number(bew.punkte[k.id])||0),0); const ts=firebase.database.ServerValue.TIMESTAMP;
       const up={}; up[`schreibenfb/${pid}/${aid}`]={korrektur:bew.korrektur, kommentar:bew.kommentar, punkte:bew.punkte, gesamt:ges, ts};
       up[`schreiben/${pid}/${aid}/status`]="korrigiert";
       up[`log/${pid}/schreiben-${aid}`]={code:"lehrkraft", key:"schreiben-"+aid, titel:"Schreiben: "+a.titel, art:"schreiben", p:ges, max:20, ts};

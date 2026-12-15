@@ -115,6 +115,7 @@ details.ber{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
 <script src="unterricht/a2l1.js?v=20261214a"></script>
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
+<script src="missionen.js?v=20261215a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
 <script>
 /* =========================================================
@@ -124,7 +125,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=LW.esc, KAT=window.LW_KATALOG||[], BER=window.LW_BEREICHE||[];
 const ZEICHEN="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const LIVE_SETS=[["unterwegs","🚆 Unterwegs (L12)"],["grammatik","🧠 Grammatik-Mix"],["warmup","🔥 Warm-up"],["haben","✋ Perfekt mit haben"],["sein","🚶 Perfekt mit sein"],["trennbar","✂️ trennbare Verben"],["mix","🌀 Perfekt-Mix"]];
-let user=null, tab="live", codes={}, pub={}, logs={}, monat=null, malT=null;
+let user=null, tab="live", codes={}, pub={}, logs={}, schr={}, monat=null, malT=null, ruheOffen=false, ruheLog={}, misAuswahl=new Set(), misVorlWahl="";
 LW.init(true);
 const auth=LW.auth;
 auth.onAuthStateChanged(u=>{ user=u; if(!u){ $("#login").classList.remove("hidden"); $("#app").classList.add("hidden"); return; } $("#login").classList.add("hidden"); $("#app").classList.remove("hidden"); laden(); regelnPruefen(); });
@@ -136,6 +137,8 @@ function laden(){
   LW.ref("codes").on("value", s=>{ codes=s.val()||{}; mal(); });
   LW.ref("public").on("value", s=>{ pub=s.val()||{}; mal(); });
   LW.ref("log").on("value", s=>{ logs=s.val()||{}; mal(); });
+  LW.ref("schreiben").on("value", s=>{ schr=s.val()||{}; mal(); });
+  LW.db.ref(`ligaunterricht/${LW.KURS}_ruhe`).limitToLast(20).on("value", s=>{ ruheLog=s.val()||{}; mal(); });
   male();
 }
 function mal(){ clearTimeout(malT); malT=setTimeout(male,80); }
@@ -185,9 +188,57 @@ function begleitKarte(zuhause){
     <p class="small muted" style="margin:8px 0 0">Eine Lektion = ein Plan, gegliedert nach den Punkten im Buch. ▶ startet mit Tafel und PIN, links wählst du den Baustein. Grammatik-Folien zeigen die Erklärung in allen Hilfe-Sprachen. 🌍 Muttersprachen-Übungen sehen die Jugendlichen zu Hause erst nach dem Freischalten.</p></section>`;
 }
 
+
+/* 🤫 Ruhe & Extra-Missionen – nur für die Lehrkraft */
+const RUHE_ABMACHUNG="Wer den Unterricht stört, holt die Lernzeit mit einer Extra-Mission nach: allein einen Text, zu zweit einen Dialog, zu dritt eine Szene. Ist die Klasse ruhig, spielen wir am Ende ein Spiel.";
+function ruheKarte(){
+  const N=namen(); const ids=Object.keys(N).sort((a,b)=>String(N[a]).localeCompare(N[b]));
+  const M=window.MISSIONEN||[]; const abm=((pub.regeln||{}).ruhe)||RUHE_ABMACHUNG;
+  const ruhe=Object.entries(ruheLog).sort((a,b)=>(b[1].ts||0)-(a[1].ts||0)).slice(0,8);
+  const min=s=>Math.round((Number(s)||0)/60);
+  const tag=ts=>{ if(!ts) return "–"; const d=new Date(ts); return `${["So","Mo","Di","Mi","Do","Fr","Sa"][d.getDay()]} ${d.getDate()}.${d.getMonth()+1}.`; };
+  const offen=[]; Object.entries(pub.mission||{}).forEach(([pid,ms])=>Object.entries(ms||{}).forEach(([mid,m])=>{ const e=(schr[pid]||{})["m-"+mid]; offen.push({pid,mid,m,st:e?e.status:"neu",w:e&&e.text?e.text.trim().split(/\s+/).length:0}); }));
+  offen.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
+  const ST={neu:["noch nicht angefangen","#9CA3AF"],entwurf:["schreibt gerade","#F59E0B"],abgegeben:["📥 abgegeben – korrigieren","#2563EB"],zurueck:["überarbeitet gerade","#F59E0B"],korrigiert:["✅ erledigt","#059669"]};
+  return `<details class="card" id="ruheK" ${ruheOffen?"open":""} style="margin-bottom:14px"><summary style="cursor:pointer"><b style="font-size:18px">🤫 Ruhe & Extra-Missionen</b> <span class="small muted">· nur für dich – nie an der Leinwand</span>${offen.filter(x=>x.st==="abgegeben").length?` <span class="pill" style="background:#DBEAFE;color:#1D4ED8;border-radius:99px;padding:2px 10px;font-weight:800">📥 ${offen.filter(x=>x.st==="abgegeben").length}</span>`:""}</summary>
+    <h3 style="margin:14px 0 6px">📜 Unsere Abmachung</h3><p class="small muted" style="margin:0 0 6px">Erscheint am Stundenende beim Ruhe-Check an der Leinwand – so ist es für alle transparent.</p>
+    <textarea id="abm" rows="2" style="width:100%">${esc(abm)}</textarea><button class="btn sm" id="abmSp" style="margin-top:6px">Speichern</button>
+    <h3 style="margin:18px 0 6px">📊 Die letzten Stunden</h3>
+    ${ruhe.length?`<div style="overflow:auto"><table><tr><th>Tag</th><th>Stunde</th><th>🚦 Ampel (Min.)</th><th>Klasse: Wie ruhig waren wir?</th><th>Selbst: „Ich habe gestört“</th></tr>${ruhe.map(([k,x])=>{ const a=x.ampel||{}; const kl=x.klasse||{}; const se=x.selbst||{};
+      const ja=Object.entries(se).filter(([,v])=>v===2).map(([p])=>p), bis=Object.entries(se).filter(([,v])=>v===1).map(([p])=>p);
+      const nm=p=>`<button class="btn sm ghost" data-misvor="${p}" title="für eine Extra-Mission auswählen">${esc(N[p]||"?")}</button>`;
+      return `<tr><td>${tag(x.ts)}</td><td class="small">${esc(x.plan||"")}</td><td>${a.g||a.y||a.r?`🟢 ${min(a.g)} · 🟡 ${min(a.y)} · 🔴 ${min(a.r)}${a.rot?` <span class="small muted">(${a.rot}× rot)</span>`:""}`:'<span class="muted">–</span>'}</td>
+        <td>${kl[1]||kl[2]||kl[3]?`😊 ${kl[1]||0} · 😐 ${kl[2]||0} · 😣 ${kl[3]||0}`:'<span class="muted">–</span>'}</td><td>${ja.length?`🔴 ${ja.map(nm).join(" ")}`:""} ${bis.length?`🟡 ${bis.map(nm).join(" ")}`:""}${!ja.length&&!bis.length?'<span class="muted">niemand</span>':""}</td></tr>`; }).join("")}</table></div>`
+      :`<p class="muted small">Noch keine Daten. Im Live-Unterricht: 🚦 Ampel öffnen und am Ende den Baustein „🤫 Ruhe-Check“ freigeben.</p>`}
+    <h3 style="margin:18px 0 6px">🎯 Extra-Mission vergeben</h3><p class="small muted" style="margin:0 0 6px">Wähle 1 Person (Text), 2 Personen (Dialog) oder 3 Personen (Szene). Die Mission erscheint still in ihrer Schreibwerkstatt.</p>
+    <div class="chips" id="misWer" style="display:flex;flex-wrap:wrap;gap:6px">${ids.map(p=>`<label style="border:1px solid var(--line);border-radius:99px;padding:4px 10px;cursor:pointer"><input type="checkbox" value="${p}" ${misAuswahl.has(p)?"checked":""}> ${esc(N[p])}</label>`).join("")}</div>
+    <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><select id="misVorl" style="min-width:260px">${M.map(m=>`<option value="${m.id}" data-n="${m.n}" ${misVorlWahl===m.id?"selected":""}>${m.icon} ${esc(m.titel)} · ${MISSION_KURZ(m.n)}${m.lek?` · L${m.lek}`:""}</option>`).join("")}</select><button class="btn sm acc" id="misGeben" disabled>🎯 Mission geben</button><span id="misInfo" class="small muted"></span></div>
+    <h3 style="margin:18px 0 6px">📋 Missionen</h3>
+    ${offen.length?`<table>${offen.slice(0,30).map(x=>`<tr><td><b>${esc(N[x.pid]||"?")}</b></td><td>${x.m.icon||"🎯"} ${esc(x.m.titel)}${x.m.mit&&Object.values(x.m.mit).length?` <span class="small muted">mit ${esc(Object.values(x.m.mit).join(", "))}</span>`:""}</td><td class="small" style="color:${ST[x.st][1]};font-weight:800">${ST[x.st][0]}${x.w?` · ${x.w} W.`:""}</td><td class="small muted">${tag(x.m.ts)}</td><td>${x.st==="abgegeben"?`<a class="btn sm" href="schreiben.html?leitung=1" target="_blank">Korrigieren</a>`:""}<button class="btn sm ghost" data-misweg="${x.pid}|${x.mid}" title="Mission löschen">🗑</button></td></tr>`).join("")}</table>`:`<p class="muted small">Keine Missionen.</p>`}
+  </details>`;
+}
+function ruheBinden(){
+  const k=$("#ruheK"); if(!k) return; k.ontoggle=()=>{ ruheOffen=k.open; };
+  const sp=$("#abmSp"); if(sp) sp.onclick=()=>LW.ref("public/regeln/ruhe").set($("#abm").value.trim()||null).then(()=>{ sp.textContent="✓ gespeichert"; }).catch(()=>alert("Speichern hat nicht geklappt."));
+  const wer=()=>$$("#misWer input:checked").map(c=>c.value);
+  const aktual=()=>{ misAuswahl=new Set(wer()); misVorlWahl=$("#misVorl").value; const n=wer().length, g=n>3?1:n; const sel=$("#misVorl"); let erst=null;
+    [...sel.options].forEach(o=>{ const ok=!n||Number(o.dataset.n)===g; o.hidden=!ok; o.disabled=!ok; if(ok&&!erst) erst=o; });
+    if(sel.selectedOptions[0]&&sel.selectedOptions[0].disabled&&erst) sel.value=erst.value; misVorlWahl=sel.value;
+    $("#misGeben").disabled=!n; $("#misInfo").textContent=!n?"":n>3?`${n} Personen – jede bekommt einzeln einen Text.`:n===1?"1 Person → Text":n===2?"2 Personen → Dialog zusammen":"3 Personen → Szene zusammen"; };
+  $$("#misWer input").forEach(c=>c.onchange=aktual); $("#misVorl").onchange=()=>{ misVorlWahl=$("#misVorl").value; };
+  $$("[data-misvor]").forEach(b=>b.onclick=()=>{ const c=$(`#misWer input[value="${b.dataset.misvor}"]`); if(c){ c.checked=true; aktual(); c.parentElement.scrollIntoView({block:"center"}); } });
+  const gb=$("#misGeben"); if(gb) gb.onclick=async()=>{ const P=wer(); const V=(window.MISSIONEN||[]).find(m=>m.id===$("#misVorl").value); if(!P.length||!V) return; const N=namen();
+    const zusammen=P.length<=3; const up={}; const ts=firebase.database.ServerValue.TIMESTAMP; const basis=Date.now().toString(36);
+    P.forEach((p,i)=>{ const mid=basis+(zusammen?"":i)+Math.random().toString(36).slice(2,5); const m=Object.assign({}, V, {vorlage:V.id, mit:zusammen?P.filter(q=>q!==p).map(q=>N[q]||"?"):[], ts}); delete m.id; delete m.n; delete m.lek; up[`public/mission/${p}/${mid}`]=m; });
+    if(!confirm(`${V.titel} an ${P.map(p=>N[p]).join(", ")} geben?`)) return;
+    try{ await LW.db.ref(LW.BASE).update(up); $$("#misWer input").forEach(c=>c.checked=false); misAuswahl=new Set(); aktual(); $("#misInfo").textContent="✓ vergeben – erscheint in der Schreibwerkstatt"; }catch(e){ alert("Speichern hat nicht geklappt."); } };
+  $$("[data-misweg]").forEach(b=>b.onclick=async()=>{ const [p,m]=b.dataset.misweg.split("|"); if(!confirm("Diese Mission löschen?")) return; const up={}; up[`public/mission/${p}/${m}`]=null; up[`schreiben/${p}/m-${m}`]=null; up[`schreibenfb/${p}/m-${m}`]=null; try{ await LW.db.ref(LW.BASE).update(up); }catch(e){ alert("Löschen hat nicht geklappt."); } });
+  aktual();
+}
 function liveSeite(){
   return `${regelnWarnung()}${regelnOk!==false&&Object.keys(namen()).length&&!schuelerLogs()?`<div class="hinweis" style="margin-bottom:14px"><b>Einmal einrichten:</b> Damit die Jugendlichen ihre Punkte speichern dürfen, müssen einmalig die neuen Firebase-Regeln eingefügt werden. <a href="#einst" data-tab-link="einst"><b>So geht's (2 Minuten) ›</b></a></div>`:""}
     ${begleitKarte(false)}
+    ${ruheKarte()}
     ${gruppe("🔁 Jede Woche", [
       zeile("🗞️","Wochenzeitung","5 UE pro Ausgabe: Thema der Woche, Interviews, Umfragen, Kettengeschichte – Leinwand, Live-Einblick, PDF.", link("zeitung.html?leitung=1","Öffnen","#B91C1C"), "#B91C1C"),
       zeile("🏆","Jeopardy-Show","Glücksrad, Joker, 2 Runden + Finale. Wissen: Allgemein- und Deutschlandwissen. Grammatik: alle antworten mit und können Punkte klauen – Sätze bauen, Wörter bauen, zuordnen, ordnen, lesen.", link("jeopardy.html?show=1","🌍 Wissen","#0B1446")+link("grammatik-jeopardy.html?show=1","🧩 Grammatik","#0B1446"), "#0B1446"),
@@ -355,6 +406,7 @@ function neuerCode(){ let c=""; do{ c=Array.from({length:5},()=>ZEICHEN[Math.flo
 function csv(rows){ return rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(";")).join("\n"); }
 function laden_datei(name, text, typ){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:typ||"text/plain"})); a.download=name; a.click(); }
 function binden(){
+  ruheBinden();
   $$("[data-tab-link]").forEach(a=>a.onclick=e=>{ e.preventDefault(); tab=a.dataset.tabLink; male(); });
   const q=$("#quiz"); if(q) q.onclick=()=>window.open(`a1-live-perfekt.html?rolle=beamer&set=${$("#set").value}`,"_blank");
   $$("[data-akt]").forEach(c=>c.onchange=()=>LW.ref(`public/aktuell/${c.dataset.akt}`).set(c.checked?true:null));

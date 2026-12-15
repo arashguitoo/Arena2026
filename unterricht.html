@@ -269,7 +269,7 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
-<script src="ampel.js?v=20261215a"></script>
+<script src="ampel.js?v=20261215b"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -298,6 +298,12 @@ const P=new URLSearchParams(location.search); let PIN=(P.get("pin")||"").replace
 const I=p=>db.ref(`${ROOT}/${PIN}${p?"/"+p:""}`);
 const app=$("#app");
 const PLAENE=window.UNTERRICHT_PLAENE||{};
+/* Jede Live-Stunde endet mit dem Ruhe-Check (nicht im Solo-Modus) */
+if(!P.get("solo")) Object.values(PLAENE).forEach(PL=>{ if(!PL||!Array.isArray(PL.bloecke)||PL.bloecke.some(B=>B.id==="zz-ruhe")) return;
+  PL.bloecke.push({id:"zz-ruhe", icon:"🤫", titel:"Stundenende: Ruhe-Check", minuten:3,
+    tafel:[{titel:"🤫 Wie ruhig waren wir heute?", html:`<p>Am Handy beantwortet ihr zwei kurze Fragen. Die erste ist für die ganze Klasse. Die zweite ist nur für mich – niemand sonst sieht deine Antwort.</p><div class="chips"><span>😊 sehr ruhig</span><span>😐 es ging</span><span>😣 zu laut</span></div>`}],
+    aufgaben:[{id:"zz-ruhe-c", typ:"ruhecheck", titel:"Ruhe-Check", minuten:3, anleitung:"Zwei kurze Fragen. Die zweite sieht nur die Lehrkraft."}]});
+  if(Array.isArray(PL.abschnitte)&&PL.abschnitte.length) PL.abschnitte.push({nr:"🤫", titel:"🤫 Stundenende", text:"", bloecke:["zz-ruhe"]}); });
 let PLAN=PLAENE[P.get("plan")||P.get("solo")||"wdh1"]||PLAENE.wdh1;
 /* Wörter-Paare: items aus „woerter“ (Muttersprache, wenn eingestellt – sonst Bild + Erklärung) */
 const paarCache={};
@@ -316,8 +322,9 @@ function mutterBox(F, alle){ if(!F.mutter||!window.HILFE) return ""; const T=typ
   const fok=langs.includes(mutterFokus)?mutterFokus:"";
   return `<div class="mtbox"><div class="mtchips"><span>🌍 In deiner Sprache:</span>${langs.map(l=>`<button data-mtf="${l}" class="${fok===l?"an":""}">${esc(SP[l].n)}</button>`).join("")}<button data-mtf="" class="${fok?"":"an"}">alle</button></div>
     ${fok?karte(fok,true):`<div class="mtgrid">${langs.map(l=>karte(l,false)).join("")}</div>`}</div>`; }
-const LIVE_NUR=["sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
-const TYP={chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
+const LIVE_NUR=["ruhecheck","sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
+const RUHE_STANDARD="Wer den Unterricht stört, holt die Lernzeit mit einer Extra-Mission nach: allein einen Text, zu zweit einen Dialog, zu dritt eine Szene. Ist die Klasse ruhig, spielen wir am Ende ein Spiel."; let RUHE_ABM=RUHE_STANDARD;
+const TYP={ruhecheck:"🤫 Ruhe-Check", chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
 const QFARBE=["q0","q1","q2","q3"], QZ=["▲","●","■","◆"];
 function aufgabe(id){ for(const B of PLAN.bloecke) for(const A of B.aufgaben) if(A.id===id) return A; return null; }
 function blockVon(id){ return PLAN.bloecke.findIndex(B=>B.aufgaben.some(A=>A.id===id)); }
@@ -527,7 +534,8 @@ function handy(){
       if(A.typ==="chat"){ const g=chatGruppe(S, me.pid); r.cg=S.cg; r.cs=g?(S.cs||{})[g]:null; r.cv=g?JSON.stringify((S.cv||{})[g]||{}):""; r.sp=spielerListe().map(([p,x])=>p+x.name).join(); }
       if(A.typ==="gespraech"){ const G=S.gd||{}; r.g=G; r.gv=((S.gv||{})[G.nr]||{})[me.pid]; r.sp=spielerListe().map(([p,x])=>p+x.name).join(); }
       if(A.typ==="duell"){ r.du=S.duell; r.da=(S.du||{})[(S.duell||{}).nr]; r.sp=spielerListe().map(([p,x])=>p+x.name).join(); }
-      if(A.typ==="schlange"){ r.sc=S.sch; r.sa=((S.sp||{})[A.id]||{})[me.pid]; } }
+      if(A.typ==="schlange"){ r.sc=S.sch; r.sa=((S.sp||{})[A.id]||{})[me.pid]; }
+      if(A.typ==="ruhecheck") r.rc=((S.rc||{})[A.id]||{})[me.pid]; }
     return JSON.stringify(r); }
   function male(force){
     if(!S.info){ app.innerHTML=`<div class="wrap"><div class="card">Dieser Unterricht ist beendet. Danke!</div></div>`; return; }
@@ -543,7 +551,7 @@ function handy(){
       app.innerHTML=h+warte("die Lehrkraft","👀 Schau zur Tafel.")+`</div>`; return; }
     const steh=!!(PLAN.bloecke[blockVon(A.id)]||{}).steh;
     if(steh) h+=`<div class="small" style="font-weight:800;margin-bottom:4px;color:var(--steh)">🚶 Steh auf!</div>`;
-    const fn={wahl:uebung, sortieren:uebung, bauen:uebung, paare:uebung, quiz:quiz, sprechen:zug, bewegung:zug, bingo:bingo, kugellager:kugel, haelften:haelften, theater:theater, partner:partner, schlange:schlange, duell:duell, werbinich:werbinich, luege:luege, maler:maler, kette:kette, gespraech:gespraech, chat:chat}[A.typ];
+    const fn={wahl:uebung, sortieren:uebung, bauen:uebung, paare:uebung, quiz:quiz, sprechen:zug, bewegung:zug, bingo:bingo, kugellager:kugel, haelften:haelften, theater:theater, partner:partner, schlange:schlange, duell:duell, werbinich:werbinich, luege:luege, maler:maler, kette:kette, gespraech:gespraech, chat:chat, ruhecheck:ruhecheck}[A.typ];
     app.innerHTML=h+(fn?fn(A):"")+`</div>`; binder(A);
   }
   let binder=()=>{};
@@ -713,6 +721,12 @@ function handy(){
       <div class="wbi">${W.wahl.map(i=>`<button data-wbi="${i}" class="${mein===i?"an":""}"><span>${B[i].e}</span>${esc(B[i].n)}</button>`).join("")}</div>`;
     binder=()=>$$("[data-wbi]").forEach(b=>b.onclick=()=>schreib(`wg/${W.nr}/${me.pid}`, Number(b.dataset.wbi)));
     return h; }
+  function ruhecheck(A){ const R=((S.rc||{})[A.id]||{})[me.pid]||{};
+    binder=()=>$$("[data-rc]").forEach(b=>b.onclick=()=>{ const [f,v]=b.dataset.rc.split(":"); schreib(`rc/${A.id}/${me.pid}`, Object.assign({}, R, {[f]:Number(v)})); });
+    const knopf=(f,v,t,farbe)=>`<button class="btn wide" data-rc="${f}:${v}" style="min-height:64px;font-size:20px;margin-top:8px;background:${farbe}">${t}</button>`;
+    if(!R.k) return `<div class="card"><h2 style="margin-top:0">🤫 Wie ruhig waren WIR heute?</h2><p class="muted">Denk an die ganze Klasse.</p>${knopf("k",1,"😊 sehr ruhig","#059669")}${knopf("k",2,"😐 es ging","#D97706")}${knopf("k",3,"😣 zu laut","#DC2626")}</div>`;
+    if(!R.s) return `<div class="card"><h2 style="margin-top:0">🙋 Und du – ganz ehrlich?</h2><p class="muted">🔒 Das sieht <b>nur die Lehrkraft</b>. Ehrlich sein ist gut!</p>${knopf("s",1,"😇 Ich war ruhig","#059669")}${knopf("s",2,"🤏 Ich war ein bisschen laut","#D97706")}${knopf("s",3,"🙈 Ich habe gestört","#DC2626")}</div>`;
+    return `<div class="card fertig"><div class="e">🙏</div><h2>Danke!</h2><p>Schau zur Leinwand.</p></div>`; }
   function luege(A){ const L=S.lu||{}; binder=()=>{};
     if(L.aid!==A.id||!L.pid) return warte("die Lehrkraft","🤥 Gleich ziehe ich eine Person.");
     const geheim=(S.lg||{})[L.nr]; const st=(S.lv||{})[L.nr]||{}; const n=nameVon(L.pid);
@@ -850,6 +864,16 @@ function leitung(){
   const inf=()=>S.info||{};
   /* Nur wer in der Klassenliste steht (gelöschte Personen erscheinen nicht mehr). Demo-Personen bleiben. */
   let KLASSE=null; try{ db.ref(`jugendliga/${KURS}/public/names`).on("value", s=>{ KLASSE=s.val()||{}; }); }catch(e){}
+  try{ db.ref(`jugendliga/${KURS}/public/regeln/ruhe`).on("value", s=>{ RUHE_ABM=s.val()||RUHE_STANDARD; }); }catch(e){}
+  /* Ruhe-Protokoll: Ampel-Minuten + Ruhe-Check, alle 20 s gespeichert (nur Lehrkraft-Gerät) */
+  let ruheSig="";
+  setInterval(()=>{ if(!PIN||!S.info) return; const st=window.AMPEL?AMPEL.stat():null; const rc=(S.rc||{})["zz-ruhe-c"]||{};
+    const klasse={1:0,2:0,3:0}, selbst={}; Object.entries(rc).forEach(([p,x])=>{ if(!x) return; if(x.k) klasse[x.k]++; if(x.s>1) selbst[p]=x.s-1; });
+    const hat=(st&&st.g+st.y+st.r>30)||Object.keys(rc).length; if(!hat) return;
+    const d=new Date(), key=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}_${PIN}`;
+    const v={plan:PLAN.titel||PLAN.id, ampel:st&&st.g+st.y+st.r>30?{g:st.g,y:st.y,r:st.r,rot:st.rot}:null, klasse, selbst};
+    const sig=JSON.stringify(v); if(sig===ruheSig) return; ruheSig=sig; v.ts=TS();
+    db.ref(`ligaunterricht/${KURS}_ruhe/${key}`).update(v).catch(()=>{ ruheSig=""; }); }, 20000);
   const spieler=()=>Object.entries(S.spieler||{}).filter(([p,x])=>x&&x.name&&(!KLASSE||KLASSE[p])).sort((a,b)=>String(a[1].name).localeCompare(b[1].name));
   const online=()=>spieler().filter(([,x])=>x.online!==false);
   const nm=p=>esc(((S.spieler||{})[p]||{}).name||"?");
@@ -1063,6 +1087,13 @@ function leitung(){
       { const R=rennenStand(S,A); const off=p=>((S.spieler||{})[p]||{}).online===false; h+=rennbahn(spieler().map(([p,x])=>{ const r=R.liste.find(y=>y.p===p)||{}; const ok=L.filter((_,j)=>((ant[p]||{})[j]||{}).ok).length; return {p,name:x.name,ok,n:L.length,fertig:ok===L.length,platz:ok===L.length?R.liste.filter(y=>y.fertig).indexOf(r):-1,off:off(p)}; }), Object.keys(S.spieler||{}).sort()); }
       if(fehler.length) h+=`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(loesungVon(A,f.it))} <span class="muted">(${f.n}× falsch)</span>${f.it.tipp?` · ${esc(f.it.tipp)}`:""}</div>`).join("")}`;
       return h; }
+    if(A.typ==="ruhecheck"){ const an=(S.rc||{})[A.id]||{}; const da=online(); const k=[1,2,3].map(v=>Object.values(an).filter(x=>x&&x.k===v).length); const n=k[0]+k[1]+k[2]; const st=window.AMPEL?AMPEL.stat():{g:0,y:0,r:0};
+      const bal=(t,v,f)=>`<div class="bz" style="grid-template-columns:170px 1fr 60px;font-size:clamp(18px,1.8vw,28px)"><span>${t}</span><div class="bal" style="height:26px"><i style="width:${n?v/n*100:0}%;background:${f}"></i></div><b>${v}</b></div>`;
+      return kopfA(A)+`<h2 style="margin:6px 0">🤫 Wie ruhig waren wir heute?</h2><p class="tafelinhalt"><b>${n}</b> von ${da.length} haben abgestimmt.</p>
+        <div style="display:grid;gap:10px;max-width:760px">${bal("😊 sehr ruhig",k[0],"#10B981")}${bal("😐 es ging",k[1],"#F59E0B")}${bal("😣 zu laut",k[2],"#EF4444")}</div>
+        ${st.g+st.y+st.r>60?`<div class="card" style="margin-top:16px;font-size:clamp(18px,1.8vw,28px)"><b>🚦 Unsere Ampel heute:</b> 🟢 ${Math.round(st.g/60)} Min. · 🟡 ${Math.round(st.y/60)} Min. · 🔴 ${Math.round(st.r/60)} Min.</div>`:""}
+        ${RUHE_ABM?`<div class="tipp" style="margin-top:16px;font-size:clamp(17px,1.6vw,24px)"><b>📜 Unsere Abmachung:</b> ${esc(RUHE_ABM)}</div>`:""}
+        <p class="small muted" style="margin-top:14px">🔒 Die Antworten auf „Und du?“ sieht nur die Lehrkraft.</p>`; }
     if(A.typ==="quiz"&&A.stil==="millionaer"&&!A.__ok){ const Q=S.quiz||{}; const A2=Object.assign({},A,{__ok:true, leben:1});
       if(Q.aid===A.id&&Q.i>=A.items.length){ const LV=quizLeben(S,A2,{i:A.items.length,zeigen:false}); const L=spieler().filter(([p])=>Object.values((S.qd||{})[A.id]||{}).some(d=>d[p])).sort((a,b)=>(LV.r[b[0]]||0)-(LV.r[a[0]]||0));
         const best=L.length?(LV.r[L[0][0]]||0):0; const sieg=L.filter(([p])=>(LV.r[p]||0)===best&&best>0);
