@@ -269,6 +269,7 @@ body.beamer .layout{grid-template-columns:1fr} body.beamer .seite{display:none}
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
+<script src="ampel.js?v=20261215a"></script>
 <script src="nachzuegler.js?v=20261130a"></script>
 <script src="lernwelt.js?v=20261130a"></script>
 <script>
@@ -1018,7 +1019,7 @@ function leitung(){
     const i=inf(); const ph=i.phase; const da=online().length;
     let h=`<div class="bkopf"><h1>🎓 ${esc(PLAN.titel)}</h1><span class="chip gold">PIN ${PIN}</span><span class="chip">👥 ${da} da</span>
       <span class="row" style="flex-wrap:nowrap">${timerHtml(S.timer)}<span class="tsteuer">${[1,2,3,5,10].map(m=>`<button data-t="${m}">${m}′</button>`).join("")}<button data-t="+1">+1</button><button data-t="-1">−1</button>${S.timer?`<button data-t="p">${S.timer.pause?"▶":"⏸"}</button><button data-t="x">✕</button>`:""}</span>
-      ${ph==="lauf"?`<button class="btn sm hell" id="statK" title="Wer macht mit? Wer ist gut?">📊 Wer macht mit?</button><button class="btn sm hell" id="einsicht" title="Handys der Lernenden sehen">👁 Einsicht</button><button class="btn sm hell" id="beamerK" title="Taste B: Seitenleiste aus/an">⛶</button><button class="btn sm hell" id="beenden" title="Unterricht beenden">🏁</button>`:""}<button class="btn sm hell" id="neu" title="Neuer Unterricht">＋</button></span></div>`;
+      ${ph==="lauf"?`<button class="btn sm hell" id="statK" title="Wer macht mit? Wer ist gut?">📊 Wer macht mit?</button><button class="btn sm hell" id="einsicht" title="Handys der Lernenden sehen">👁 Einsicht</button><button class="btn sm hell" onclick="AMPEL.toggle()" title="Geräuschampel (Mikrofon)">🚦</button><button class="btn sm hell" id="beamerK" title="Taste B: Seitenleiste aus/an">⛶</button><button class="btn sm hell" id="beenden" title="Unterricht beenden">🏁</button>`:""}<button class="btn sm hell" id="neu" title="Neuer Unterricht">＋</button></span></div>`;
     if(ph==="lobby") h+=`<div style="padding:14px">${lobby()}</div>`;
     else if(ph==="ende") h+=`<div style="padding:14px"><div class="haupt" style="text-align:center"><div style="font-size:80px">🏁</div><h2>Danke für heute!</h2><p class="tafelinhalt">Alles noch einmal allein üben: <b>Lernwelt → Wiederholung</b></p><button class="btn" id="weiter">↩ weitermachen</button></div></div>`;
     else h+=`<div class="layout"><div class="seite">${seite()}</div><div>${haupt()}</div></div>`;
