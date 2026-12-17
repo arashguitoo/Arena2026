@@ -266,6 +266,10 @@ function starten(){
 function route(){ const h=(location.hash||"#start").slice(1).split("?")[0]; ansicht=["start","ueben","arena","rang","ich"].includes(h)?h:"start"; jetztMalen(); }
 let misFb={};
 /* Extra-Mission: nur die eigene, nur auf dem eigenen Handy */
+/* ❄️ Winter-Challenge 18.12.–06.01. */
+function winterBanner(){ const h=new Date(); h.setHours(0,0,0,0); const st=new Date(2026,11,18), end=new Date(2027,0,10); if(h<st||h>end) return "";
+  const tag=Math.round((h-st)/864e5)+1; const los=!!((pub.winter||{}).los)||tag>1;
+  return `<a class="card dtz" href="unterricht.html?solo=winter" style="background:linear-gradient(135deg,#0E3B2E,#14523F 55%,#8A1C2B)"><span class="gross">❄️</span><span><h3>Winter-Challenge${tag<=20?` · Türchen ${tag}`:""}</h3><span>${tag>20?"Die Challenge ist vorbei – schau dir die Rangliste an! 🏆":los?"Heute machen = doppelte Punkte! 🎁":"Startet heute nach dem Kurs! 🎄"}</span></span></a>`; }
 function missionBanner(){ const ms=Object.entries(((pub.mission||{})[me&&me.pid])||{}).filter(([k])=>!((misFb["m-"+k]||{}).erledigt)); if(!ms.length) return "";
   const [k,m]=ms[0]; return `<a class="card dtz" href="schreiben.html#m-${k}" style="background:linear-gradient(135deg,#B45309,#F59E0B)"><span class="gross">🎯</span><span><h3>Deine Extra-Mission${ms.length>1?` (${ms.length})`:""}</h3><span>${esc(m.icon||"")} ${esc(m.titel||"")} – damit holst du Lernzeit nach. Nur du siehst das.</span></span></a>`; }
 function mal(){ clearTimeout(malTimer); malTimer=setTimeout(jetztMalen, 60); }
@@ -307,7 +311,7 @@ function start(W){
   if(!aktuell.length){ const offen=KAT.filter(u=>W.best[u.key]===undefined); const ord=["a2l3","a2l2","a2l1","wdh","l12","l11","l10","pt","lesen","l9","l8","grund"]; offen.sort((a,b)=>ord.indexOf(a.bereich)-ord.indexOf(b.bereich)); vorschlag=offen.slice(0,4); }
   const naechster=LW.meilensteine(E,{sieger:istSieger()}).find(x=>!x.ok);
   const tage=tageBisMonatsende();
-  return `${missionBanner()}<section class="held">
+  return `${winterBanner()}${missionBanner()}<section class="held">
       <div style="position:relative;z-index:1"><div class="small" style="opacity:.8">Hallo</div><h1>${esc(me.name)} 👋</h1>
         <span class="lvl">${L.icon} Level ${L.nr} · ${esc(L.name)}</span>
         <div class="xp"><i style="width:${Math.round(L.anteil*100)}%"></i></div>
@@ -335,7 +339,7 @@ function ueben(W){
     const pfad=BER.map(b=>{ const us=KAT.filter(u=>u.bereich===b.id); const f=us.filter(u=>W.best[u.key]!==undefined).length; const nie=us.filter(u=>alle[u.key]===undefined).length;
       return `<button class="pfadk" data-filter="${b.id}"><span class="ic">${b.icon}</span><span class="tx"><b>${esc(b.titel)}</b><span class="small muted">${esc(b.text)}</span>
         <span class="bar"><i style="width:${f/us.length*100}%"></i></span><span class="small muted">${f} von ${us.length} diesen Monat${nie?` · <span style="color:var(--acc);font-weight:800">${nie} neu</span>`:""}</span></span><span class="pf">›</span></button>`; }).join("");
-    return `${missionBanner()}<a class="card dtz" href="dtz.html"><span class="gross">🎓</span><span><h3>DTZ-Training · Prüfungsvorbereitung</h3><span>Hören · Lesen · Schreiben · Sprechen – im Format der Prüfung.</span></span></a>
+    return `${winterBanner()}${missionBanner()}<a class="card dtz" href="dtz.html"><span class="gross">🎓</span><span><h3>DTZ-Training · Prüfungsvorbereitung</h3><span>Hören · Lesen · Schreiben · Sprechen – im Format der Prüfung.</span></span></a>
     <a class="card dtz" href="schreiben.html" style="background:linear-gradient(135deg,#5B21B6,#7C3AED)"><span class="gross">✍️</span><span><h3>Schreibwerkstatt B1</h3><span>E-Mails und Briefe wie im DTZ – deine Lehrkraft korrigiert persönlich. Bis 20 Punkte pro Text.</span></span></a>
     <a class="card dtz" href="stadt.html" style="background:linear-gradient(135deg,#0F766E,#14A37F)"><span class="gross">🏙️</span><span><h3>Stadt-Präsentation</h3><span>Stellt in eurer Gruppe eine Stadt vor: Folie für Folie, mit Satzanfängen und euren Bildern.</span></span></a>
       <div class="chips">${chips.map(([id,t])=>`<button class="chip ${filter===id?"on":""}" data-filter="${id}">${esc(t)}</button>`).join("")}</div>
@@ -347,7 +351,7 @@ function ueben(W){
     const alleB=KAT.filter(u=>u.bereich===b.id); const fertig=alleB.filter(u=>W.best[u.key]!==undefined).length;
     return `<div class="bereich"><span class="ic">${b.icon}</span><div style="flex:1"><h2 style="margin:0">${esc(b.titel)}</h2><div class="small muted">${esc(b.text)}</div></div><div class="small muted" style="text-align:right">${fertig}/${alleB.length}<div class="bar"><i style="width:${fertig/alleB.length*100}%"></i></div></div></div>
       <div class="liste">${us.map(u=>ueKarte(u,W,alle)).join("")}</div>`; }).join("");
-  return `${missionBanner()}<a class="card dtz" href="dtz.html"><span class="gross">🎓</span><span><h3>DTZ-Training · Prüfungsvorbereitung</h3><span>Hören · Lesen · Schreiben · Sprechen – im Format der Prüfung.</span></span></a>
+  return `${winterBanner()}${missionBanner()}<a class="card dtz" href="dtz.html"><span class="gross">🎓</span><span><h3>DTZ-Training · Prüfungsvorbereitung</h3><span>Hören · Lesen · Schreiben · Sprechen – im Format der Prüfung.</span></span></a>
     <a class="card dtz" href="schreiben.html" style="background:linear-gradient(135deg,#5B21B6,#7C3AED)"><span class="gross">✍️</span><span><h3>Schreibwerkstatt B1</h3><span>E-Mails und Briefe wie im DTZ – deine Lehrkraft korrigiert persönlich. Bis 20 Punkte pro Text.</span></span></a>
     <a class="card dtz" href="stadt.html" style="background:linear-gradient(135deg,#0F766E,#14A37F)"><span class="gross">🏙️</span><span><h3>Stadt-Präsentation</h3><span>Stellt in eurer Gruppe eine Stadt vor: Folie für Folie, mit Satzanfängen und euren Bildern.</span></span></a>
     <div class="chips">${chips.map(([id,t])=>`<button class="chip ${filter===id?"on":""}" data-filter="${id}">${esc(t)}</button>`).join("")}</div>

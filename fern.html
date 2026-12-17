@@ -46,7 +46,7 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const app=$("#app"); const KURS=LW.KURS;
 LW.init(true); const auth=LW.auth; const db=LW.db;
-let namen={}, post={}, aktiv=null, sp={}, rc={}, auswahl=new Set(), spRef=null, rcRef=null;
+let namen={}, post={}, aktiv=null, sp={}, rc={}, kf={}, auswahl=new Set(), spRef=null, rcRef=null, kfRef=null;
 auth.onAuthStateChanged(u=>{ if(!u) return login(); start(); });
 function login(f){
   app.innerHTML=`<div class="kopf"><b>📱 Lehrer-Handy</b></div><div class="wrap"><div class="card" style="margin-top:6vh"><h2>Anmelden</h2><p class="small muted">Mit deinem Konsolen-Login. Danach bleibst du angemeldet.</p>
@@ -57,7 +57,9 @@ function start(){
   LW.ref("public/names").on("value", s=>{ namen=s.val()||{}; male(); });
   db.ref(`ligaunterricht/${KURS}_post`).on("value", s=>{ post=s.val()||{}; male(); });
   db.ref(`ligaunterricht/${KURS}_aktiv`).on("value", s=>{ aktiv=s.val(); if(spRef) spRef.off(); if(rcRef) rcRef.off(); sp={}; rc={};
-    if(aktiv&&aktiv.pin){ spRef=db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/spieler`); spRef.on("value", x=>{ sp=x.val()||{}; male(); });
+    if(kfRef) kfRef.off(); kf={};
+    if(aktiv&&aktiv.pin){ kfRef=db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/kf`); kfRef.on("value", x=>{ kf=x.val()||{}; male(); });
+      spRef=db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/spieler`); spRef.on("value", x=>{ sp=x.val()||{}; male(); });
       rcRef=db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/rc/zz-ruhe-c`); rcRef.on("value", x=>{ rc=x.val()||{}; male(); }); }
     male(); });
 }
@@ -71,7 +73,11 @@ function male(){
   const letzte=[]; Object.entries(post).forEach(([p,ms])=>Object.entries(ms||{}).forEach(([id,m])=>m&&(m.ts||0)>=heute()&&letzte.push({p,m}))); letzte.sort((a,b)=>(b.m.ts||0)-(a.m.ts||0));
   const selbst=Object.entries(rc).filter(([,x])=>x&&x.s>1).sort((a,b)=>b[1].s-a[1].s);
   const uhr=ts=>{ const d=new Date(ts||0); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
-  app.innerHTML=`<div class="kopf"><b>📱 Lehrer-Handy</b><span class="r">${L?`🟢 Live · PIN ${esc(aktiv.pin)}<br>${esc(aktiv.plan||"")}`:"kein Live-Unterricht"}</span></div><div class="wrap">
+  const fotos=Object.entries(kf).filter(([,x])=>x&&x.d).sort((a,b)=>(a[1].ok==null?0:1)-(b[1].ok==null?0:1)||(a[1].ts||0)-(b[1].ts||0));
+  const kfHtml=L&&fotos.length?`<div class="card" style="border:3px solid #F59E0B"><h2>📸 Kinderfotos prüfen</h2><p class="small muted" style="margin:-4px 0 10px">Nur hier sichtbar. Erst freigegebene Fotos kommen ins Ratespiel.</p>
+    ${fotos.map(([p,x])=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)"><img src="${x.d}" alt="" style="width:92px;height:92px;object-fit:cover;border-radius:12px"><div style="flex:1"><b>${esc(namen[p]||(sp[p]&&sp[p].name)||"?")}</b><div class="small" style="font-weight:800;color:${x.ok===true?"var(--ok)":x.ok===false?"var(--bad)":"var(--gold)"}">${x.ok===true?"✅ freigegeben":x.ok===false?"❌ abgelehnt":"⏳ wartet"}</div></div>
+      <div style="display:grid;gap:6px"><button class="btn" data-kf="${p}" data-v="1" style="background:var(--ok);min-height:44px;padding:8px 14px">✅</button><button class="btn" data-kf="${p}" data-v="0" style="background:var(--bad);min-height:44px;padding:8px 14px">❌</button></div></div>`).join("")}</div>`:"";
+  app.innerHTML=`<div class="kopf"><b>📱 Lehrer-Handy</b><span class="r">${L?`🟢 Live · PIN ${esc(aktiv.pin)}<br>${esc(aktiv.plan||"")}`:"kein Live-Unterricht"}</span></div><div class="wrap">${kfHtml}
     <div class="card"><h2>Wem?</h2><p class="small muted" style="margin:-4px 0 10px">Tippe einen oder mehrere Namen. 🟢 = gerade im Live-Unterricht. 🤫 = Psst heute.</p>
       <div class="namen">${ids.map(p=>{ const n=psstHeute(p); return `<button data-p="${p}" class="${auswahl.has(p)?"an":""} ${L&&!onl(p)?"off":""}">${onl(p)?"🟢":""} ${esc(namen[p])}${n?`<span class="z">🤫${n}</span>`:""}</button>`; }).join("")}</div>
       <div class="akt"><button class="psst" data-post="psst" ${auswahl.size?"":"disabled"}>🤫 Psst!</button>
@@ -82,6 +88,7 @@ function male(){
     <p class="small muted" style="text-align:center"><a href="lehrer.html">Zur Konsole</a></p></div>`;
   $$("[data-p]").forEach(b=>b.onclick=()=>{ const p=b.dataset.p; auswahl.has(p)?auswahl.delete(p):auswahl.add(p); male(); });
   $$("[data-post]").forEach(b=>b.onclick=()=>senden(b.dataset.post));
+  $$("[data-kf]").forEach(b=>b.onclick=()=>{ db.ref(`ligaunterricht/${KURS}/${aktiv.pin}/kf/${b.dataset.kf}/ok`).set(b.dataset.v==="1").then(()=>toast(b.dataset.v==="1"?"✅ freigegeben":"❌ abgelehnt")).catch(()=>toast("⚠️ ging nicht")); });
 }
 async function senden(typ){
   const P=[...auswahl]; if(!P.length) return; const text=typ==="text"?$("#txt").value.trim():""; if(typ==="text"&&!text){ $("#txt").focus(); return; }

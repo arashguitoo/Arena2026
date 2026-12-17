@@ -118,6 +118,8 @@ details.ber{border:1px solid var(--line);border-radius:12px;padding:8px 12px;mar
 <script src="missionen.js?v=20261215a"></script>
 <script src="post.js?v=20261215a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
+<script src="unterricht/weihnacht.js?v=20261217b"></script>
+<script src="unterricht/winter.js?v=20261217b"></script>
 <script>
 /* =========================================================
    LERNWELT · Lehrer-Seite (einfach): Heute · Aktuelle Übungen · Klasse · Monat · Einstellungen
@@ -192,6 +194,23 @@ function begleitKarte(zuhause){
     <p class="small muted" style="margin:8px 0 0">Eine Lektion = ein Plan, gegliedert nach den Punkten im Buch. ▶ startet mit Tafel und PIN, links wählst du den Baustein. Grammatik-Folien zeigen die Erklärung in allen Hilfe-Sprachen. 🌍 Muttersprachen-Übungen sehen die Jugendlichen zu Hause erst nach dem Freischalten.</p></section>`;
 }
 
+
+/* 🎄 Weihnachtsstunde + ❄️ Winter-Challenge */
+function winterKarte(){ const W=window.UNTERRICHT_PLAENE&&UNTERRICHT_PLAENE.winter; const los=!!((pub.winter||{}).los);
+  const h=new Date(); h.setHours(0,0,0,0); const st=new Date(2026,11,18); const tag=Math.round((h-st)/864e5)+1; const N=namen();
+  const stand=Object.entries(logs||{}).map(([pid,L])=>{ const best={}; Object.values(L||{}).forEach(e=>{ if(e&&String(e.key||"").startsWith("winter-")) best[e.key]=Math.max(best[e.key]||0,Number(e.p)||0); }); return {pid,p:Object.values(best).reduce((a,b)=>a+b,0),t:Object.keys(best).length}; }).filter(x=>x.t).sort((a,b)=>b.p-a.p);
+  const ende=new Date(2027,0,10); if(h>ende) return "";
+  return `<div class="card" style="margin-bottom:14px;background:linear-gradient(135deg,#0E3B2E,#14523F 60%,#8A1C2B);color:#fff">
+    <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0;color:#fff">🎄 Weihnachtsstunde & ❄️ Winter-Challenge</h2></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:10px">
+      <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:12px"><b>🎄 Weihnachtsstunde (5 UE)</b><p class="small" style="margin:4px 0 8px;opacity:.9">Wettlauf · 📸 Kinderfotos · Steh auf! · E-Mail-Werkstatt · Rückendiktat · Pantomime · Millionär · Theater · Lügendetektor · Duell · Wer überlebt? · Jeopardy</p>
+        <a class="btn sm" href="unterricht.html?leitung=1&plan=weihnacht" style="background:#C8253A;color:#fff">▶ Live starten</a> <a class="btn sm" href="fern.html" target="_blank" style="background:#fff;color:#14523F">📱 Lehrer-Handy (Fotos prüfen)</a></div>
+      <div style="background:rgba(255,255,255,.1);border-radius:14px;padding:12px"><b>❄️ Winter-Challenge · 18.12.–06.01.</b><p class="small" style="margin:4px 0 8px;opacity:.9">20 Türchen, je 3 Aufgaben (1× Übersetzen). Am eigenen Tag ×2, dann ×1, ×½, ×¼. ${tag>=1&&tag<=20?`Heute: Türchen ${tag}.`:""} ${stand.length?`${stand.length} machen mit.`:""}</p>
+        <label class="small" style="display:flex;gap:6px;align-items:center;margin-bottom:8px"><input type="checkbox" id="winterLos" ${los?"checked":""}> Türchen 1 schon heute öffnen (nach dem Kurs anhaken)</label>
+        <a class="btn sm" href="unterricht.html?solo=winter" target="_blank" style="background:#fff;color:#14523F">👁 Schülersicht</a>
+        ${stand.length?`<details style="margin-top:8px"><summary class="small" style="cursor:pointer">🏆 Rangliste</summary><table style="margin-top:6px;color:#fff">${stand.slice(0,20).map((x,i)=>`<tr><td>${i+1}.</td><td><b>${esc(N[x.pid]||"?")}</b></td><td class="small">${x.t} ${x.t===1?"Tag":"Tage"}</td><td style="text-align:right"><b>${x.p}</b></td></tr>`).join("")}</table></details>`:""}</div>
+    </div></div>`; }
+function winterBinden(){ const c=$("#winterLos"); if(c) c.onchange=()=>LW.ref("public/winter/los").set(c.checked||null).catch(()=>alert("Speichern hat nicht geklappt.")); }
 
 /* 💬 Nachrichten an einzelne Handys – nur die Person sieht sie */
 function postKarte(){
@@ -274,6 +293,7 @@ function ruheBinden(){
 function liveSeite(){
   return `${regelnWarnung()}${regelnOk!==false&&Object.keys(namen()).length&&!schuelerLogs()?`<div class="hinweis" style="margin-bottom:14px"><b>Einmal einrichten:</b> Damit die Jugendlichen ihre Punkte speichern dürfen, müssen einmalig die neuen Firebase-Regeln eingefügt werden. <a href="#einst" data-tab-link="einst"><b>So geht's (2 Minuten) ›</b></a></div>`:""}
     ${begleitKarte(false)}
+    ${winterKarte()}
     ${postKarte()}
     ${ruheKarte()}
     ${gruppe("🔁 Jede Woche", [
@@ -443,7 +463,7 @@ function neuerCode(){ let c=""; do{ c=Array.from({length:5},()=>ZEICHEN[Math.flo
 function csv(rows){ return rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(";")).join("\n"); }
 function laden_datei(name, text, typ){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([text],{type:typ||"text/plain"})); a.download=name; a.click(); }
 function binden(){
-  ruheBinden(); postBinden();
+  ruheBinden(); postBinden(); winterBinden();
   $$("[data-tab-link]").forEach(a=>a.onclick=e=>{ e.preventDefault(); tab=a.dataset.tabLink; male(); });
   const q=$("#quiz"); if(q) q.onclick=()=>window.open(`a1-live-perfekt.html?rolle=beamer&set=${$("#set").value}`,"_blank");
   $$("[data-akt]").forEach(c=>c.onchange=()=>LW.ref(`public/aktuell/${c.dataset.akt}`).set(c.checked?true:null));
