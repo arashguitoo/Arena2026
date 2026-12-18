@@ -294,6 +294,7 @@ details.box summary{cursor:pointer;font-weight:700}
 </style>
 </head>
 <body>
+<div style="position:sticky;top:0;z-index:99999;background:#B91C1C;color:#fff;padding:14px 18px;font:700 16px/1.4 system-ui,sans-serif;text-align:center">⛔ Alte Liga-Konsole – nur noch Archiv. Sie schreibt nichts mehr in die Lernwelt. Klasse, Codes und Sprachen bitte nur in der <a href="lehrer.html" style="color:#FDE68A">neuen Konsole</a> verwalten.</div>
 <div style="background:#F5B82E;color:#1E2A44;padding:10px 16px;font-weight:700;text-align:center;font-family:system-ui,sans-serif">Diese alte Liga-Konsole ist im Archiv. Bitte die neue <a href="lehrer.html" style="color:#1E2A44">Lehrer-Seite</a> benutzen – hier nichts mehr speichern oder veröffentlichen.</div>
 
 <div class="gate" id="gate">
@@ -1765,6 +1766,9 @@ function codesMap(){
   return m;
 }
 function publish(){
+  /* ABGESCHALTET (18.12.2026): Die alte Konsole hat hier den ganzen Bereich „public“ und alle Codes überschrieben –
+     gelöschte Namen kamen zurück, Hilfe-Sprachen, Missionen usw. gingen verloren. Verwaltet wird nur noch in lehrer.html. */
+  return Promise.resolve(false);
   if(!fb||!currentUser||!syncReady) return Promise.resolve(false);
   return kursRef().update({public:publicSnapshot(), codes:codesMap()}).then(()=>true)
     .catch(e=>{ console.warn(e); toast("Aktualisieren der Arena fehlgeschlagen."); return false; });

@@ -138,7 +138,7 @@ $("#tabs").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; t
 if(location.hash) tab=location.hash.slice(1); if(tab==="heute") tab="live"; if(tab==="uebungen") tab="zuhause";
 function laden(){
   LW.ref("codes").on("value", s=>{ codes=s.val()||{}; mal(); });
-  LW.ref("public").on("value", s=>{ pub=s.val()||{}; mal(); });
+  LW.ref("public").on("value", s=>{ pub=s.val()||{}; sprSichern(); mal(); });
   LW.ref("log").on("value", s=>{ logs=s.val()||{}; mal(); });
   LW.ref("schreiben").on("value", s=>{ schr=s.val()||{}; mal(); });
   LW.db.ref(`ligaunterricht/${LW.KURS}_ruhe`).limitToLast(20).on("value", s=>{ ruheLog=s.val()||{}; mal(); });
@@ -358,10 +358,14 @@ function heuteKarten(){
     </div>`;
 }
 
+/* 🌍 Sicherung der Hilfe-Sprachen auf diesem Gerät – falls sie verloren gehen, kann man sie mit einem Klick zurückholen */
+function sprSichern(){ try{ const h=pub.hilfe||{}; if(!Object.keys(h).length) return; const alt=JSON.parse(localStorage.getItem("hilfe_sicherung")||"{}"); localStorage.setItem("hilfe_sicherung", JSON.stringify(Object.assign({}, alt, h))); }catch(e){} }
+function sprFehlen(){ try{ const b=JSON.parse(localStorage.getItem("hilfe_sicherung")||"{}"); const h=pub.hilfe||{}, n=pub.names||{}; return Object.entries(b).filter(([p,v])=>n[p]&&v&&!h[p]); }catch(e){ return []; } }
 /* ---------- Klasse ---------- */
 function klasse(){
   const n=namen(); const m=MON(); const ids=Object.keys(n).sort((a,b)=>String(n[a]).localeCompare(n[b]));
-  return `<h1 style="margin:6px 0 12px">👥 Klasse</h1>${heuteKarten()}
+  const fehl=sprFehlen();
+  return `<h1 style="margin:6px 0 12px">👥 Klasse</h1>${fehl.length?`<div class="card" style="border:3px solid var(--gold,#E9B949)"><b>🌍 ${fehl.length} Hilfe-Sprache(n) fehlen</b> – auf diesem Gerät gibt es eine Sicherung: ${fehl.map(([p,v])=>`${esc(n[p])} → ${esc(((window.HILFE||{}).SPRACHEN||{})[v]?HILFE.SPRACHEN[v].n:v)}`).join(", ")} <button class="btn sm acc" id="sprZurueck">Wiederherstellen</button></div>`:""}${heuteKarten()}
     <div class="card"><table><tr><th>Name</th><th>Code</th><th>Punkte ${esc(LW.monatName(m).split(" ")[0])}</th><th>XP · Level</th><th>Serie</th><th>Zuletzt</th><th title="Zweite Sprache für die Grammatik-Hilfe (💡)">🌍 Hilfe-Sprache</th><th></th></tr>
     ${ids.map(p=>{ const E=LW.eintraege(logs[p]); const w=LW.monatsWertung(E,m); const x=LW.xp(E), L=LW.level(x); const last=E.length?new Date(E[E.length-1].ts):null;
       return `<tr><td><b>${esc(n[p])}</b></td><td><span class="code">${esc(codeVon(p))}</span></td><td class="z">${w.gesamt}</td><td>${x} · ${L.icon} ${L.nr}</td><td>${LW.serie(E)?"🔥"+LW.serie(E):"–"}</td><td class="small muted">${last?`${last.getDate()}.${last.getMonth()+1}.`:"nie"}</td>
@@ -455,7 +459,7 @@ function einst(){
       <p class="small muted">Darin: Die Jugendlichen dürfen ihre eigenen Ergebnisse speichern (nur mit gültigem Code, nur 0–100 Punkte, nur mit aktueller Uhrzeit) und ihre Texte in der Schreibwerkstatt (nur solange sie noch nicht abgegeben sind). Alles andere bleibt geschützt. <b>Nach jeder Erweiterung bitte neu einfügen.</b></p>
       <button class="btn" id="kopieren">📋 Regeln kopieren</button> <span id="kop-msg" class="small muted"></span><pre id="regeln">${esc(regeln())}</pre></div>
     <div class="card"><h2>2 · Sicherung</h2><p class="small muted">Lädt alle Ergebnisse, Namen und Codes als Datei herunter.</p><button class="btn ghost" id="sicherung">⬇ Sicherung herunterladen</button></div>
-    <div class="card"><h2>Archiv</h2><p class="small muted">Die alte Liga mit Teams ist abgeschaltet. Bitte nicht mehr benutzen – sie kann Namen und Codes überschreiben.</p><a class="btn ghost sm" href="konsole.html" target="_blank">Alte Liga-Konsole</a> <a class="btn ghost sm" href="liga.html" target="_blank">Alte Arena</a></div>`;
+    <div class="card"><h2>Archiv</h2><p class="small muted">Die alte Liga mit Teams ist abgeschaltet. Bitte nicht mehr benutzen – sie kann Namen und Codes überschreiben.</p><a class="btn ghost sm" href="konsole.html" target="_blank">Alte Liga-Konsole (nur lesen)</a> <a class="btn ghost sm" href="liga.html" target="_blank">Alte Arena</a></div>`;
 }
 
 /* ---------- Aktionen ---------- */
@@ -475,7 +479,8 @@ function binden(){
   const an=$("#anlegen"); if(an) an.onclick=async()=>{ const liste=$("#neu").value.split("\n").map(s=>s.trim()).filter(Boolean); if(!liste.length) return;
     const up={}; liste.forEach(name=>{ const pid="s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); const c=neuerCode(); codes[c]={pid,name}; up[`codes/${c}`]={pid,name}; up[`public/names/${pid}`]=name; });
     await LW.db.ref(LW.BASE).update(up); $("#neu").value=""; male(); };
-  $$("[data-spr]").forEach(s=>s.onchange=()=>LW.ref(`public/hilfe/${s.dataset.spr}`).set(s.value||null).catch(()=>alert("Speichern hat nicht geklappt.")));
+  const sz=$("#sprZurueck"); if(sz) sz.onclick=()=>{ const up={}; sprFehlen().forEach(([p,v])=>up[`public/hilfe/${p}`]=v); LW.db.ref(LW.BASE).update(up).catch(()=>alert("Speichern hat nicht geklappt.")); };
+  $$("[data-spr]").forEach(s=>s.onchange=()=>(()=>{ try{ const b=JSON.parse(localStorage.getItem("hilfe_sicherung")||"{}"); if(s.value) b[s.dataset.spr]=s.value; else delete b[s.dataset.spr]; localStorage.setItem("hilfe_sicherung", JSON.stringify(b)); }catch(e){} return LW.ref(`public/hilfe/${s.dataset.spr}`).set(s.value||null); })().catch(()=>alert("Speichern hat nicht geklappt.")));
   $$("[data-umb]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.umb; const neu=prompt("Neuer Vorname:", namen()[p]); if(!neu||!neu.trim()) return; const up={[`public/names/${p}`]:neu.trim()}; const c=codeVon(p); if(c) up[`codes/${c}/name`]=neu.trim(); await LW.db.ref(LW.BASE).update(up); });
   $$("[data-neucode]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.neucode; if(!confirm(`Neuer Code für ${namen()[p]}? Der alte Code gilt dann nicht mehr. Punkte bleiben.`)) return; const alt=codeVon(p), c=neuerCode(); const up={[`codes/${c}`]:{pid:p,name:namen()[p]}}; if(alt) up[`codes/${alt}`]=null; await LW.db.ref(LW.BASE).update(up); alert(`Neuer Code: ${c}`); });
   $$("[data-weg]").forEach(b=>b.onclick=async()=>{ const p=b.dataset.weg; if(!confirm(`${namen()[p]} aus der Klasse entfernen? Der Code gilt dann nicht mehr. (Die Ergebnisse bleiben gespeichert.)`)) return; const up={[`public/names/${p}`]:null}; Object.keys(codes).forEach(c=>{ if(codes[c]&&codes[c].pid===p) up[`codes/${c}`]=null; }); await LW.db.ref(LW.BASE).update(up); });
