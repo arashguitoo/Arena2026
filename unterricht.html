@@ -319,7 +319,7 @@ table.rang{width:100%;border-collapse:collapse} table.rang td{padding:7px 4px;bo
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
-<script src="unterricht/weihnacht.js?v=20261217b"></script>
+<script src="unterricht/weihnacht.js?v=20261218a"></script>
 <script src="unterricht/winter.js?v=20261218a"></script>
 <script src="ampel.js?v=20261215b"></script>
 <script src="post.js?v=20261215a"></script>
@@ -389,9 +389,9 @@ function mutterBox(F, alle){ if(!F.mutter||!window.HILFE) return ""; const T=typ
   const fok=langs.includes(mutterFokus)?mutterFokus:"";
   return `<div class="mtbox"><div class="mtchips"><span>🌍 In deiner Sprache:</span>${langs.map(l=>`<button data-mtf="${l}" class="${fok===l?"an":""}">${esc(SP[l].n)}</button>`).join("")}<button data-mtf="" class="${fok?"":"an"}">alle</button></div>
     ${fok?karte(fok,true):`<div class="mtgrid">${langs.map(l=>karte(l,false)).join("")}</div>`}</div>`; }
-const LIVE_NUR=["ruhecheck","stehauf","ruecken","kindfoto","sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
+const LIVE_NUR=["malen","ruhecheck","stehauf","ruecken","kindfoto","sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
 const RUHE_STANDARD="Wer den Unterricht stört, holt die Lernzeit mit einer Extra-Mission nach: allein einen Text, zu zweit einen Dialog, zu dritt eine Szene. Ist die Klasse ruhig, spielen wir am Ende ein Spiel."; let RUHE_ABM=RUHE_STANDARD;
-const TYP={kindfoto:"📸 Wer ist das?", ruhecheck:"🤫 Ruhe-Check", stehauf:"🧍 Steh auf!", ruecken:"🔙 Rückendiktat", chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
+const TYP={malen:"🎨 Malen & Raten", kindfoto:"📸 Wer ist das?", ruhecheck:"🤫 Ruhe-Check", stehauf:"🧍 Steh auf!", ruecken:"🔙 Rückendiktat", chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
 const QFARBE=["q0","q1","q2","q3"], QZ=["▲","●","■","◆"];
 function aufgabe(id){ for(const B of PLAN.bloecke) for(const A of B.aufgaben) if(A.id===id) return A; return null; }
 function blockVon(id){ return PLAN.bloecke.findIndex(B=>B.aufgaben.some(A=>A.id===id)); }
@@ -499,6 +499,9 @@ function uebungHtml(A, ctx){
       <div class="row"><button class="btn ok" id="pruef" ${L2.gelegt.length===it.w.length?"":"disabled"}>Prüfen</button><button class="btn ghost" id="leeren">↺ Neu</button></div></div>`; }
   return h;
 }
+/* 🎨 Striche zeichnen (Malen & Raten) – Koordinaten 0–1000 × 0–750 */
+function malStriche(g,W,H,Z){ g.strokeStyle="#16233A"; g.lineWidth=W/120; g.lineCap="round"; g.lineJoin="round";
+  Object.keys(Z).sort((a,b)=>a-b).forEach(k=>{ const P=String(Z[k]).split(" ").map(x=>x.split(",").map(Number)); if(!P.length) return; g.beginPath(); P.forEach(([x,y],j)=>{ const X=x/1000*W, Y=y/750*H; j?g.lineTo(X,Y):g.moveTo(X,Y); }); if(P.length===1) g.lineTo(P[0][0]/1000*W+.1,P[0][1]/750*H); g.stroke(); }); }
 /* Prompt beim Sätze-Bauen: it.m = Satz in der Muttersprache (Übersetzen) – sonst it.t */
 function promptVon(it){ const spr=it.m&&window.HILFE&&HILFE.sprache(); if(spr&&it.m[spr]){ const S2=(HILFE.SPRACHEN||{})[spr]||{};
     return `<div class="small muted" style="font-weight:800">🌍 Übersetze ins Deutsche:</div><div class="frage" style="font-size:22px" lang="${spr}" dir="${S2.dir||"auto"}">${esc(it.m[spr])}</div>`; }
@@ -600,6 +603,7 @@ function handy(){
       if(A.typ==="theater"){ r.th=S.theater; r.tw=((S.th||{})[A.id]||{})[me.pid]; }
       if(A.typ==="partner"||A.typ==="ruecken"){ r.pa=S.paar; r.sp=spielerListe().map(([p,x])=>p+x.name).join(); }
       if(A.typ==="stehauf") r.st=S.steh;
+      if(A.typ==="malen"){ r.ml=S.mal; r.mg=((S.malg||{})[(S.mal||{}).i]||{})[me.pid]; }
       if(A.typ==="kindfoto"){ const K=(S.kf||{})[me.pid]; r.kf=K?[K.ok,K.ts]:0; r.ks=S.kfs; r.kg=((S.kg||{})[(S.kfs||{}).i]||{})[me.pid]; r.sp=spielerListe().map(([p])=>p).join(); }
       if(A.typ==="werbinich"){ const W=S.wbi||{}; r.w=W; r.wg=((S.wg||{})[W.nr]||{})[me.pid]; }
       if(A.typ==="luege"){ const L=S.lu||{}; r.l=L; r.lg=(S.lg||{})[L.nr]; r.lv=((S.lv||{})[L.nr]||{})[me.pid]; if(L.pid===me.pid) r.lvn=Object.keys((S.lv||{})[L.nr]||{}).length; }
@@ -626,7 +630,7 @@ function handy(){
       app.innerHTML=h+warte("die Lehrkraft","👀 Schau zur Tafel.")+`</div>`; return; }
     const steh=!!(PLAN.bloecke[blockVon(A.id)]||{}).steh;
     if(steh) h+=`<div class="small" style="font-weight:800;margin-bottom:4px;color:var(--steh)">🚶 Steh auf!</div>`;
-    const fn={wahl:uebung, sortieren:uebung, bauen:uebung, paare:uebung, quiz:quiz, sprechen:zug, bewegung:zug, bingo:bingo, kugellager:kugel, haelften:haelften, theater:theater, partner:partner, schlange:schlange, duell:duell, werbinich:werbinich, luege:luege, maler:maler, kette:kette, gespraech:gespraech, chat:chat, ruhecheck:ruhecheck, stehauf:stehaufH, ruecken:ruecken, kindfoto:kindfoto}[A.typ];
+    const fn={wahl:uebung, sortieren:uebung, bauen:uebung, paare:uebung, quiz:quiz, sprechen:zug, bewegung:zug, bingo:bingo, kugellager:kugel, haelften:haelften, theater:theater, partner:partner, schlange:schlange, duell:duell, werbinich:werbinich, luege:luege, maler:maler, kette:kette, gespraech:gespraech, chat:chat, ruhecheck:ruhecheck, stehauf:stehaufH, ruecken:ruecken, kindfoto:kindfoto, malen:malen}[A.typ];
     app.innerHTML=h+(fn?fn(A):"")+`</div>`; binder(A);
   }
   let binder=()=>{};
@@ -831,6 +835,31 @@ function handy(){
       <div class="pool">${misch0.map(q=>`<button class="kachel ${L.gelegt.includes(q.j)?"weg":""}" data-rkein="${q.j}">${esc(q.w)}</button>`).join("")}</div>
       <div class="row"><button class="btn ok" id="rkpruef" ${L.gelegt.length?"":"disabled"}>Prüfen</button><button class="btn ghost" id="rkleer">↺ Neu</button></div></div>
       <div class="card"><b>Frag nach:</b><div class="sprech">💬 Kannst du das bitte wiederholen?</div><div class="sprech">💬 Wie schreibt man das?</div></div>`; }
+  /* 🎨 Malen & Raten: eine Person malt ein zusammengesetztes Wort, alle anderen bauen es aus zwei Teilen */
+  function malTeile(A,i){ const it=A.items[i]; const andere=A.items.filter((_,j)=>j!==i).flatMap(x=>x.t); const dis=mischS(andere.filter(t=>!it.t.includes(t)), A.id+"d"+i).slice(0,4); return mischS([...it.t,...dis], A.id+"p"+i); }
+  function malen(A){ const M=S.mal||{}; if(M.aid!==A.id||M.i===undefined||M.i<0||!M.wer){ binder=()=>{}; return warte("die Lehrkraft","🎨 Gleich wird gezogen: Wer malt?"); }
+    const i=M.i, it=A.items[i];
+    if(M.wer===me.pid){
+      binder=()=>{ const c=$("#malC"); if(!c) return; const g=c.getContext("2d"); const W=c.width, H=c.height; const zeichne=()=>{ g.fillStyle="#fff"; g.fillRect(0,0,W,H); malStriche(g,W,H,((S.malz||{})[i])||{}); }; zeichne();
+        let pkt=null, k=Object.keys(((S.malz||{})[i])||{}).length+Math.floor(Math.random()*1000)*1000, t0=0;
+        const pos=e=>{ const b=c.getBoundingClientRect(); return [Math.round((e.clientX-b.left)/b.width*1000), Math.round((e.clientY-b.top)/b.height*750)]; };
+        const senden=()=>{ if(pkt&&pkt.length) schreib(`malz/${i}/${k}`, pkt.map(p=>p.join(",")).join(" ")); };
+        c.onpointerdown=e=>{ e.preventDefault(); c.setPointerCapture(e.pointerId); pkt=[pos(e)]; k++; };
+        c.onpointermove=e=>{ if(!pkt) return; const p=pos(e); const l=pkt[pkt.length-1]; g.strokeStyle="#16233A"; g.lineWidth=W/120; g.lineCap="round"; g.beginPath(); g.moveTo(l[0]/1000*W,l[1]/750*H); g.lineTo(p[0]/1000*W,p[1]/750*H); g.stroke(); pkt.push(p); if(Date.now()-t0>250){ t0=Date.now(); senden(); } };
+        c.onpointerup=c.onpointercancel=()=>{ senden(); pkt=null; };
+        const lo=$("#malWeg"); if(lo) lo.onclick=()=>{ I(`malz/${i}`).remove(); g.fillStyle="#fff"; g.fillRect(0,0,W,H); }; };
+      return `<div class="card" style="text-align:center;padding:12px"><div class="small muted" style="font-weight:800">🤫 Geheim! Mal dieses Wort – ohne Buchstaben:</div><div style="font-family:var(--head);font-size:30px;font-weight:800;margin:4px 0">${esc(it.w)}</div><div class="small">${esc(it.t.join(" + "))}</div></div>
+        <canvas id="malC" width="1000" height="750" style="width:100%;aspect-ratio:4/3;background:#fff;border-radius:16px;touch-action:none;box-shadow:0 4px 14px rgba(0,0,0,.2)"></canvas>
+        <div class="row" style="justify-content:center;margin-top:8px"><button class="btn ghost" id="malWeg">🧽 Alles löschen</button></div>`; }
+    const G=((S.malg||{})[i]||{})[me.pid]; const teile=malTeile(A,i);
+    lokal.mg=lokal.mg&&lokal.mg.i===i?lokal.mg:{i, gew:[]}; const L=lokal.mg;
+    if(M.zeigen){ binder=()=>{}; return `<div class="card" style="text-align:center"><h2>Das Wort war:</h2><div style="font-family:var(--head);font-size:30px;font-weight:800">${esc(it.art)} ${esc(it.w)}</div><div style="font-size:54px">${G&&G.ok?"🎉":"🙂"}</div><p>${G&&G.ok?"Richtig geraten!":"Nächstes Mal!"}</p></div>`; }
+    if(G&&G.ok){ binder=()=>{}; return `<div class="card fertig"><div class="e">🎉</div><h2>Richtig!</h2><p style="font-size:20px"><b>${esc(it.w)}</b></p><p class="muted">Warte auf die Auflösung.</p></div>`; }
+    binder=()=>{ $$("[data-mt]").forEach(b=>b.onclick=()=>{ const t=b.dataset.mt; if(L.gew.length>=2) L.gew=[]; L.gew.push(t); if(L.gew.length===2){ const w=L.gew[0]+L.gew[1].toLowerCase(); const ok=w===it.w;
+        if(ok) toast("✓ Richtig!"); else toast("Noch nicht – versuch es weiter!"); schreib(`malg/${i}/${me.pid}`, {w, ok, t:TS(), n:((G&&G.n)||0)+1}); if(!ok) setTimeout(()=>{ L.gew=[]; male(); },700); } male(); }); };
+    return `<div class="card"><div class="small muted" style="font-weight:800">🎨 Schau zur Leinwand! Was malt ${esc(nameVon(M.wer))}?</div><h2 style="margin:6px 0">Bau das Wort aus 2 Teilen:</h2>
+      <div class="linie" style="min-height:56px;font-size:24px;font-weight:800;justify-content:center">${L.gew.length?esc(L.gew[0]+(L.gew[1]?L.gew[1].toLowerCase():"…")):"<span class='muted' style='font-size:16px'>Teil 1 + Teil 2</span>"}</div>
+      <div class="pool">${teile.map(t=>`<button class="kachel" data-mt="${esc(t)}">${esc(t)}</button>`).join("")}</div>${G&&!G.ok?`<p class="small muted">Versuche: ${G.n}</p>`:""}</div>`; }
   /* 📸 Kinderfotos: hochladen → Lehrkraft prüft (Lehrer-Handy) → Ratespiel „Wer ist das?“ */
   function bildKlein(file){ return new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>{ const img=new Image(); img.onload=()=>{ const m=640, f=Math.min(1, m/Math.max(img.width,img.height)); const w=Math.round(img.width*f), h=Math.round(img.height*f);
       const c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").drawImage(img,0,0,w,h); let q=.78, d=c.toDataURL("image/jpeg",q); while(d.length>220000&&q>.35){ q-=.1; d=c.toDataURL("image/jpeg",q); } res(d); }; img.onerror=rej; img.src=fr.result; }; fr.onerror=rej; fr.readAsDataURL(file); }); }
@@ -1073,6 +1102,7 @@ function leitung(){
     if(A.typ==="partner"||A.typ==="ruecken") paareBilden(A);
     if(A.typ==="stehauf") I("steh").set({aid:id, i:-1, zeigen:false});
     if(A.typ==="kindfoto"&&(S.kfs||{}).aid!==id) I("kfs").set({aid:id, phase:"laden"});
+    if(A.typ==="malen"&&(S.mal||{}).aid!==id){ I("mal").set({aid:id, i:-1}); I("malz").remove(); I("malg").remove(); }
     if(A.typ==="duell") I("duell").set({aid:id, nr:(S.duell||{}).nr||0});
     if(A.typ==="werbinich") I("wbi").set({aid:id, nr:(S.wbi||{}).nr||0});
     if(A.typ==="luege") I("lu").set({aid:id, nr:(S.lu||{}).nr||0});
@@ -1215,6 +1245,18 @@ function leitung(){
       if(T.length) h+=`<div class="row">${T.map(([k,t])=>{ const m=online().filter(([,x])=>x.team===k); const sum=m.reduce((a,[p])=>a+L.filter((_,j)=>((ant[p]||{})[j]||{}).ok).length,0); const pr=m.length?Math.round(sum/(m.length*L.length)*100):0; return `<div style="flex:1;min-width:160px"><b>${t.e} ${esc(t.n)}</b><div class="bz" style="grid-template-columns:1fr 50px"><div class="bal"><i style="width:${pr}%;background:${t.f}"></i></div><b>${pr}%</b></div></div>`; }).join("")}</div>`;
       { const R=rennenStand(S,A); const off=p=>((S.spieler||{})[p]||{}).online===false; h+=rennbahn(spieler().map(([p,x])=>{ const r=R.liste.find(y=>y.p===p)||{}; const ok=L.filter((_,j)=>((ant[p]||{})[j]||{}).ok).length; return {p,name:x.name,ok,n:L.length,fertig:ok===L.length,platz:ok===L.length?R.liste.filter(y=>y.fertig).indexOf(r):-1,off:off(p)}; }), Object.keys(S.spieler||{}).sort()); }
       if(fehler.length) h+=`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(loesungVon(A,f.it))} <span class="muted">(${f.n}× falsch)</span>${f.it.tipp?` · ${esc(f.it.tipp)}`:""}</div>`).join("")}`;
+      return h; }
+    if(A.typ==="malen"){ const M=S.mal||{}; let h=kopfA(A); const on_=M.aid===A.id&&M.i>=0&&M.wer;
+      if(!on_) return h+`<div style="text-align:center;margin:20px 0"><div style="font-size:90px">🎨</div><h2>Malen & Raten: zusammengesetzte Wörter</h2><p class="tafelinhalt">Eine Person malt. Alle anderen bauen das Wort aus zwei Teilen.</p>
+        <div class="row" style="justify-content:center"><button class="btn acc" id="malZieh" style="font-size:22px;min-height:60px">🎲 Wer malt? (Wort ${Math.min((M.aid===A.id?(M.i||0)+1:1),A.items.length)} von ${A.items.length})</button></div></div>`;
+      const it=A.items[M.i]; const G=(S.malg||{})[M.i]||{}; const rich=Object.entries(G).filter(([,x])=>x&&x.ok).sort((a,b)=>(a[1].t||0)-(b[1].t||0));
+      setTimeout(()=>{ const c=document.getElementById("malLW"); if(c){ const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); malStriche(g,c.width,c.height,((S.malz||{})[M.i])||{}); } },20);
+      h+=`<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start"><canvas id="malLW" width="1000" height="750" style="width:100%;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.25);border:6px solid #fff"></canvas>
+        <div><div class="small" style="font-weight:800">Wort ${M.i+1} von ${A.items.length} · 🎨 ${esc(nm(M.wer))} malt</div>
+          ${M.zeigen?`<h2 style="font-size:clamp(30px,3.4vw,56px);margin:6px 0">${esc(it.art)} <span style="color:var(--pri)">${esc(it.w)}</span></h2><div class="tipp" style="font-size:clamp(18px,1.8vw,28px)">${it.ta.map((a,j)=>`${esc(a)} <b>${esc(it.t[j])}</b>`).join(" + ")} = ${esc(it.art)} <b>${esc(it.w)}</b><br>💡 Das <b>letzte</b> Wort bestimmt den Artikel!</div>`
+            :`<h2 style="font-size:clamp(30px,3.4vw,56px);margin:6px 0">Was ist das? 🤔</h2><p class="tafelinhalt">Baut das Wort am Handy aus <b>2 Teilen</b>.</p>`}
+          <p class="tafelinhalt">✅ ${rich.length} richtig${rich.length?": "+rich.slice(0,8).map(([p])=>esc(nm(p))).join(", "):""}</p>
+          <div class="row" style="margin-top:10px">${M.zeigen?(M.i+1<A.items.length?`<button class="btn acc" id="malZieh" style="font-size:20px;min-height:56px">🎲 Nächstes Wort – wer malt?</button>`:`<span class="tipp">🎉 Das war das letzte Wort!</span>`):`<button class="btn ok" id="malZeig" style="font-size:20px;min-height:56px">✅ Auflösen</button>`}</div></div></div>`;
       return h; }
     if(A.typ==="kindfoto"){ const K=S.kfs||{}; const F=S.kf||{}; const alle=Object.entries(F).filter(([,x])=>x&&x.d); const ok=alle.filter(([,x])=>x.ok===true); const wart=alle.filter(([,x])=>x.ok==null).length; let h=kopfA(A);
       if(K.phase!=="raten") return h+`<div style="text-align:center;margin:20px 0"><div style="font-size:90px">📸</div><h2>Wer ist das? – Kinderfotos</h2>
@@ -1434,6 +1476,10 @@ function leitung(){
     on("#neuePaare", ()=>paareBilden(A));
     on("#stWeiter", ()=>{ const T=S.steh||{}; I("steh").set({aid:A.id, i:(T.aid===A.id&&T.i>=0?T.i:-1)+1, zeigen:false}); });
     on("#stZeig", ()=>I("steh/zeigen").set(true));
+    on("#malZieh", ()=>{ const M=S.mal||{}; const i=M.aid===A.id&&M.i>=0?(M.wer?M.i+1:M.i):0; if(i>=A.items.length) return; const schon=new Set(Object.values(M.schon||{}));
+      const da=online().map(([p])=>p); const frei=da.filter(p=>!schon.has(p)); const wer=(frei.length?frei:da)[Math.floor(Math.random()*(frei.length||da.length||1))]; if(!wer) return;
+      I("mal").set({aid:A.id, i, wer, zeigen:false, schon:Object.assign({}, M.aid===A.id?M.schon:{}, {[i]:wer})}); });
+    on("#malZeig", ()=>I("mal/zeigen").set(true));
     on("#kfStart", ()=>{ const ok=Object.entries(S.kf||{}).filter(([,x])=>x&&x.ok===true).map(([p])=>p); I("kfs").set({aid:A.id, phase:"raten", ord:mische(ok), i:0, zeigen:false}); I("kg").remove(); });
     on("#kfZeig", ()=>I("kfs/zeigen").set(true));
     on("#kfWeiter", ()=>{ const K=S.kfs||{}; I("kfs").update({i:(K.i||0)+1, zeigen:false}); });

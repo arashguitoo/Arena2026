@@ -146,6 +146,32 @@ station("🎅", "Pantomime", [
       ] }] }
 ]);
 
+/* ---------- 🎨 Malen & Raten: zusammengesetzte Wörter ---------- */
+station("🎨", "Malen & Raten", [
+  { id: "malen", icon: "🎨", titel: "Malen & Raten: Wörter-Puzzle", minuten: 20,
+    tafel: [schritte("🎨 So geht Malen & Raten", ["Ich ziehe eine Person. Sie <b>malt am Handy</b> ein geheimes Wort – <b>ohne Buchstaben</b>!", "Alle sehen das Bild <b>live an der Leinwand</b>.", "Am Handy baut ihr das Wort aus <b>2 Teilen</b>: z. B. <b>Schnee + Mann</b>.", "Ich löse auf. Dann malt die nächste Person."]),
+      { titel: "🧩 Zusammengesetzte Wörter", html: `<table><tr><th>Teil 1</th><th></th><th>Teil 2</th><th></th><th>neues Wort</th></tr>
+        <tr><td>der Schnee</td><td>+</td><td><b>der</b> Mann</td><td>=</td><td><b>der</b> Schneemann ⛄</td></tr>
+        <tr><td>das Haus</td><td>+</td><td><b>die</b> Tür</td><td>=</td><td><b>die</b> Haustür 🚪</td></tr>
+        <tr><td>der Schnee</td><td>+</td><td><b>die</b> Flocke</td><td>=</td><td><b>die</b> Schneeflocke ❄️</td></tr></table>
+        <p class="hinweis">💡 Das <b>letzte</b> Wort bestimmt den Artikel!</p>` }],
+    aufgaben: [{ id: "ml", typ: "malen", titel: "🎨 Malen & Raten", minuten: 18, anleitung: "Eine Person malt am Handy. Alle anderen bauen das Wort aus 2 Teilen.",
+      items: [
+        { w: "Schneemann", t: ["Schnee", "Mann"], ta: ["der", "der"], art: "der" },
+        { w: "Weihnachtsbaum", t: ["Weihnachts", "Baum"], ta: ["die", "der"], art: "der" },
+        { w: "Handschuh", t: ["Hand", "Schuh"], ta: ["die", "der"], art: "der" },
+        { w: "Schneeflocke", t: ["Schnee", "Flocke"], ta: ["der", "die"], art: "die" },
+        { w: "Feuerwerk", t: ["Feuer", "Werk"], ta: ["das", "das"], art: "das" },
+        { w: "Fußball", t: ["Fuß", "Ball"], ta: ["der", "der"], art: "der" },
+        { w: "Haustür", t: ["Haus", "Tür"], ta: ["das", "die"], art: "die" },
+        { w: "Kühlschrank", t: ["Kühl", "Schrank"], ta: ["kühl", "der"], art: "der" },
+        { w: "Zahnbürste", t: ["Zahn", "Bürste"], ta: ["der", "die"], art: "die" },
+        { w: "Regenschirm", t: ["Regen", "Schirm"], ta: ["der", "der"], art: "der" },
+        { w: "Hallenbad", t: ["Hallen", "Bad"], ta: ["die Halle", "das"], art: "das" },
+        { w: "Sonnenbrille", t: ["Sonnen", "Brille"], ta: ["die Sonne", "die"], art: "die" }
+      ] }] }
+]);
+
 /* ---------- 💰 Weihnachts-Millionär ---------- */
 station("💰", "Weihnachts-Millionär", [
   { id: "mio", icon: "💰", titel: "Wer wird Weihnachts-Millionär?", minuten: 15,
