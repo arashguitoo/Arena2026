@@ -127,7 +127,7 @@ station("✉️", "E-Mail-Werkstatt (DTZ)", [
 
 /* ---------- 🎨🎭 Malen oder Pantomime: zusammengesetzte Wörter ---------- */
 station("🎨", "Malen oder Pantomime", [
-  { id: "malen", icon: "🎨", titel: "Malen oder Pantomime: Wörter-Puzzle", minuten: 25,
+  { id: "malen", icon: "🎨", titel: "Malen oder Pantomime: Wörter-Puzzle", minuten: 30,
     tafel: [schritte("🎨🎭 So geht es", ["Ich ziehe eine Person. Sie sieht am Handy ein <b>geheimes Wort</b>.", "Sie wählt: <b>🎨 malen</b> (am Handy, ohne Buchstaben) oder <b>🎭 vorspielen</b> (aufstehen, ohne Worte).", "Alle anderen schauen hin – das Bild kommt <b>live an die Leinwand</b>.", "Am Handy baut ihr das Wort aus <b>2 Teilen</b>: z. B. <b>Fuß + Ball</b>.", "Ich löse auf. Dann ist die nächste Person dran."]),
       { titel: "🧩 Zusammengesetzte Wörter", html: `<table><tr><th>Teil 1</th><th></th><th>Teil 2</th><th></th><th>neues Wort</th></tr>
         <tr><td>der Fuß</td><td>+</td><td><b>der</b> Ball</td><td>=</td><td><b>der</b> Fußball ⚽</td></tr>
@@ -151,7 +151,25 @@ station("🎨", "Malen oder Pantomime", [
         { w: "Krankenhaus", t: ["Kranken", "Haus"], ta: ["krank", "das"], art: "das" },
         { w: "Schreibtisch", t: ["Schreib", "Tisch"], ta: ["schreiben", "der"], art: "der" },
         { w: "Hausaufgabe", t: ["Haus", "Aufgabe"], ta: ["das", "die"], art: "die" },
-        { w: "Bahnhof", t: ["Bahn", "Hof"], ta: ["die", "der"], art: "der" }
+        { w: "Bahnhof", t: ["Bahn", "Hof"], ta: ["die", "der"], art: "der" },
+        { w: "Hausschuh", t: ["Haus", "Schuh"], ta: ["das", "der"], art: "der" },
+        { w: "Schlafzimmer", t: ["Schlaf", "Zimmer"], ta: ["der Schlaf", "das"], art: "das" },
+        { w: "Bushaltestelle", t: ["Bus", "Haltestelle"], ta: ["der", "die"], art: "die" },
+        { w: "Fahrkarte", t: ["Fahr", "Karte"], ta: ["fahren", "die"], art: "die" },
+        { w: "Kinderwagen", t: ["Kinder", "Wagen"], ta: ["die Kinder", "der"], art: "der" },
+        { w: "Handtuch", t: ["Hand", "Tuch"], ta: ["die", "das"], art: "das" },
+        { w: "Tischtennis", t: ["Tisch", "Tennis"], ta: ["der", "das"], art: "das" },
+        { w: "Taschenlampe", t: ["Taschen", "Lampe"], ta: ["die Tasche", "die"], art: "die" },
+        { w: "Apfelsaft", t: ["Apfel", "Saft"], ta: ["der", "der"], art: "der" },
+        { w: "Wohnzimmer", t: ["Wohn", "Zimmer"], ta: ["wohnen", "das"], art: "das" },
+        { w: "Teelöffel", t: ["Tee", "Löffel"], ta: ["der", "der"], art: "der" },
+        { w: "Briefmarke", t: ["Brief", "Marke"], ta: ["der", "die"], art: "die" },
+        { w: "Haustier", t: ["Haus", "Tier"], ta: ["das", "das"], art: "das" },
+        { w: "Kaffeemaschine", t: ["Kaffee", "Maschine"], ta: ["der", "die"], art: "die" },
+        { w: "Zahnarzt", t: ["Zahn", "Arzt"], ta: ["der", "der"], art: "der" },
+        { w: "Mülleimer", t: ["Müll", "Eimer"], ta: ["der", "der"], art: "der" },
+        { w: "Flugzeug", t: ["Flug", "Zeug"], ta: ["der Flug", "das Zeug"], art: "das" },
+        { w: "Schneeball", t: ["Schnee", "Ball"], ta: ["der", "der"], art: "der" }
       ] }] }
 ]);
 

@@ -322,7 +322,7 @@ table.rang{width:100%;border-collapse:collapse} table.rang td{padding:7px 4px;bo
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
-<script src="unterricht/weihnacht.js?v=20261218b"></script>
+<script src="unterricht/weihnacht.js?v=20261218c"></script>
 <script src="unterricht/winter.js?v=20261218a"></script>
 <script src="ampel.js?v=20261215b"></script>
 <script src="post.js?v=20261215a"></script>
@@ -839,7 +839,7 @@ function handy(){
       <div class="row"><button class="btn ok" id="rkpruef" ${L.gelegt.length?"":"disabled"}>Prüfen</button><button class="btn ghost" id="rkleer">↺ Neu</button></div></div>
       <div class="card"><b>Frag nach:</b><div class="sprech">💬 Kannst du das bitte wiederholen?</div><div class="sprech">💬 Wie schreibt man das?</div></div>`; }
   /* 🎨 Malen & Raten: eine Person malt ein zusammengesetztes Wort, alle anderen bauen es aus zwei Teilen */
-  function malTeile(A,i){ const it=A.items[i]; const andere=A.items.filter((_,j)=>j!==i).flatMap(x=>x.t); const dis=mischS(andere.filter(t=>!it.t.includes(t)), A.id+"d"+i).slice(0,4); return mischS([...it.t,...dis], A.id+"p"+i); }
+  function malTeile(A,i){ const it=A.items[i]; const andere=A.items.filter((_,j)=>j!==i).flatMap(x=>x.t); const dis=mischS([...new Set(andere)].filter(t=>!it.t.includes(t)), A.id+"d"+i).slice(0,4); return mischS([...it.t,...dis], A.id+"p"+i); }
   function malen(A){ const M=S.mal||{}; if(M.aid!==A.id||M.i===undefined||M.i<0||!M.wer){ binder=()=>{}; return warte("die Lehrkraft","🎨 Gleich wird gezogen: Wer malt?"); }
     const i=M.i, it=A.items[i];
     if(M.wer===me.pid&&!M.modus){ binder=()=>$$("[data-mmod]").forEach(b=>b.onclick=()=>schreib("mal/modus", b.dataset.mmod));
