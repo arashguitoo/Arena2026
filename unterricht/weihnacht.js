@@ -15,7 +15,7 @@ const DDD = [{ k: "der", t: "der" }, { k: "die", t: "die" }, { k: "das", t: "das
 
 const P = { id: "weihnacht", titel: "🎄 Weihnachtsstunde", kurz: "🎄 Weihnachten", thema: "winter",
   untertitel: "Letzter Tag vor den Ferien · 5 UE · nur Spiele", nurLive: "Das ist eine Spielestunde im Kurs.",
-  text: "Wettlauf, Steh auf!, E-Mail-Werkstatt (DTZ), Rückendiktat, Pantomime, Millionär, Theater, Lügendetektor, Duell, Wer überlebt?, Jeopardy",
+  text: "Wettlauf, Kinderfotos, Steh auf!, E-Mail-Werkstatt (DTZ), Rückendiktat, Malen oder Pantomime, Millionär, Theater, Lügendetektor, Duell, Wer überlebt?, Jeopardy",
   bloecke: [], abschnitte: [] };
 window.UNTERRICHT_PLAENE[P.id] = P;
 const station = (nr, titel, bloecke) => { P.bloecke.push(...bloecke); P.abschnitte.push({ nr, titel: `${nr} ${titel}`, text: "", bloecke: bloecke.map(B => B.id) }); };
@@ -25,18 +25,19 @@ station("🎄", "Start", [
   { id: "start", icon: "🎄", titel: "Willkommen zur Weihnachtsstunde!", minuten: 8,
     tafel: [
       { titel: "🎄 Heute: nur Spiele!", html: `<p style="font-size:1.2em">Heute ist der letzte Tag vor den Ferien. Wir spielen den ganzen Tag – und wiederholen dabei.</p>
-        <div class="chips"><span>🏁 Wettlauf</span><span>🧍 Steh auf!</span><span>✉️ E-Mail-Werkstatt</span><span>🔙 Rückendiktat</span><span>🎭 Pantomime</span><span>💰 Millionär</span><span>🎭 Theater</span><span>🤥 Lügendetektor</span><span>⚔️ Duell</span><span>❤️ Wer überlebt?</span><span>🏆 Jeopardy</span></div>
+        <div class="chips"><span>🏁 Wettlauf</span><span>🧍 Steh auf!</span><span>✉️ E-Mail-Werkstatt</span><span>🔙 Rückendiktat</span><span>🎨🎭 Malen oder Pantomime</span><span>💰 Millionär</span><span>🎭 Theater</span><span>🤥 Lügendetektor</span><span>⚔️ Duell</span><span>❤️ Wer überlebt?</span><span>🏆 Jeopardy</span></div>
         <p class="hinweis">Ab morgen gibt es die <b>❄️ Winter-Challenge</b>: jeden Tag ein Türchen bis zum 6. Januar!</p>` },
       { titel: "🎤 Blitzrunde: Deine Ferien", html: `<p>Ich ziehe eine Person. Sie antwortet mit einem Satz.</p><div class="bsp">In den Ferien möchte ich … · Ich fahre zu … · Ich treffe mich mit …</div>` }],
     aufgaben: [{ id: "s1", typ: "sprechen", titel: "Blitzrunde: Ferien", minuten: 5, anleitung: "Wer gezogen wird, antwortet mit einem ganzen Satz.",
       saetze: ["Was machst du in den Ferien?", "Was isst du gern im Winter?", "Was ist dein Lieblingsgeschenk?", "Feierst du Silvester? Wie?", "Was hast du letzte Woche gemacht?", "Wen möchtest du in den Ferien treffen?", "Was machst du am 31. Dezember um Mitternacht?", "Magst du Schnee? Warum (nicht)?"] }] },
-  { id: "woerter", icon: "❄️", titel: "Winter-Wörter: Wettlauf", minuten: 10,
+  { id: "woerter", icon: "❄️", titel: "Wörter-Wettlauf: Bilder & Artikel", minuten: 10,
     tafel: [{ titel: "❄️ Winter-Wörter", html: `<table class="wortliste"><tr><td>der Schnee · schneien</td><td><i>Es schneit! ❄️</i></td></tr><tr><td>der Schneemann</td><td><i>Wir bauen einen Schneemann. ⛄</i></td></tr><tr><td>die Mütze · der Schal · die Handschuhe</td><td><i>Mir ist kalt! 🧣🧤</i></td></tr><tr><td>das Geschenk · schenken</td><td><i>Ich schenke dir ein Buch. 🎁</i></td></tr><tr><td>der Weihnachtsbaum · die Kerze</td><td><i>🎄🕯️</i></td></tr><tr><td>Silvester · das Feuerwerk</td><td><i>Frohes neues Jahr! 🎆</i></td></tr><tr><td>Ski fahren · Schlittschuh laufen</td><td><i>⛷️ ⛸️</i></td></tr><tr><td>frieren · Mir ist kalt.</td><td><i>🥶</i></td></tr></table>` },
       schritte("🏁 So geht der Wettlauf", ["Alle bekommen dieselbe Aufgabe am Handy.", "Wer zuerst <b>alles richtig</b> hat, gewinnt.", "Schau auf die Leinwand: Deine Figur läuft mit!"])],
     aufgaben: [
-      { id: "w1", typ: "paare", rennen: true, titel: "🏁 Wettlauf: Winter-Bilder", anleitung: "Wettlauf! Tippe links das Wort, dann rechts das Bild.",
+      { id: "w1", typ: "paare", rennen: true, titel: "🏁 Wettlauf: Wörter-Bilder", anleitung: "Wettlauf! Tippe links das Wort, dann rechts das Bild.",
         items: [{ t: "Runde 1", p: [["der Schneemann", "⛄"], ["die Handschuhe", "🧤"], ["der Schal", "🧣"], ["das Geschenk", "🎁"], ["die Kerze", "🕯️"]] },
-          { t: "Runde 2", p: [["Ski fahren", "⛷️"], ["Schlittschuh laufen", "⛸️"], ["das Feuerwerk", "🎆"], ["frieren", "🥶"], ["der Weihnachtsbaum", "🎄"]] }] },
+          { t: "Runde 2", p: [["die Werkstatt", "🔧"], ["angeln", "🎣"], ["der Kühlschrank", "🧊"], ["die Couch", "🛋️"], ["der Kalender", "🗓️"]] },
+          { t: "Runde 3", p: [["Ski fahren", "⛷️"], ["schwimmen", "🏊"], ["das Feuerwerk", "🎆"], ["der Arzt", "🩺"], ["das Fahrrad", "🚲"]] }] },
       { id: "w2", typ: "sortieren", rennen: true, titel: "🏁 Wettlauf: der, die oder das?", hilfe: "artikel", anleitung: "Wettlauf! Tippe den richtigen Artikel.", hinweis: "Nomen immer mit Artikel lernen!",
         koerbe: DDD, items: [S_("Schnee", "der"), S_("Mütze", "die"), S_("Geschenk", "das"), S_("Kerze", "die"), S_("Feuerwerk", "das"), S_("Schal", "der"), S_("Termin", "der"), S_("Werkstatt", "die"), S_("Büro", "das"), S_("Verein", "der"), S_("Kantine", "die"), S_("Schnäppchen", "das")] }
     ] }
@@ -124,59 +125,41 @@ station("✉️", "E-Mail-Werkstatt (DTZ)", [
       ] }] }
 ]);
 
-/* ---------- 🎭 Pantomime ---------- */
-station("🎅", "Pantomime", [
-  { id: "panto", icon: "🎅", titel: "Pantomime: Was macht sie/er?", minuten: 15,
-    tafel: [schritte("🎅 So geht die Pantomime", ["Ich ziehe eine Person. Sie <b>steht auf</b>.", "Am Handy sieht sie einen <b>geheimen Auftrag</b>.", "Sie spielt ihn vor – <b>ohne zu sprechen</b>!", "Die Klasse rät mit einem ganzen Satz: <b>Sie fährt Ski. / Er hat …</b>"],
-      `<div class="bsp">⛷️ → „Er fährt Ski!“ · 🎁 → „Sie packt ein Geschenk ein!“</div>`)],
-    aufgaben: [{ id: "pa", typ: "bewegung", titel: "🎅 Pantomime: Winter & Freizeit", minuten: 13, anleitung: "1. Ich ziehe eine Person. 2. Sie liest ihren geheimen Auftrag am Handy und spielt ihn – ohne zu sprechen. 3. Die Klasse rät mit einem ganzen Satz.",
-      items: [
-        { befehl: "Fahr Ski! ⛷️ (ohne Worte)", frage: "Was macht sie/er?", antwort: "Sie/Er fährt Ski." },
-        { befehl: "Bau einen Schneemann! ⛄", frage: "Was macht sie/er?", antwort: "Sie/Er baut einen Schneemann." },
-        { befehl: "Pack ein Geschenk ein! 🎁", frage: "Was macht sie/er?", antwort: "Sie/Er packt ein Geschenk ein." },
-        { befehl: "Lauf Schlittschuh! ⛸️", frage: "Was macht sie/er?", antwort: "Sie/Er läuft Schlittschuh." },
-        { befehl: "Dir ist sehr kalt! Du frierst. 🥶", frage: "Wie geht es ihr/ihm?", antwort: "Ihr/Ihm ist kalt. Sie/Er friert." },
-        { befehl: "Back Plätzchen! 🍪", frage: "Was macht sie/er?", antwort: "Sie/Er backt Plätzchen." },
-        { befehl: "Angle am See! 🎣", frage: "Was macht sie/er?", antwort: "Sie/Er angelt." },
-        { befehl: "Schreib eine E-Mail und schick sie ab! ✉️", frage: "Was macht sie/er?", antwort: "Sie/Er schreibt eine E-Mail." },
-        { befehl: "Ruf an und mach einen Termin! 📞", frage: "Was macht sie/er?", antwort: "Sie/Er telefoniert und macht einen Termin." },
-        { befehl: "Spiel Gitarre! 🎸", frage: "Was macht sie/er?", antwort: "Sie/Er spielt Gitarre." },
-        { befehl: "Schau um Mitternacht das Feuerwerk an! 🎆", frage: "Was macht sie/er?", antwort: "Sie/Er schaut das Feuerwerk an." },
-        { befehl: "Zieh Mütze, Schal und Handschuhe an! 🧣", frage: "Was macht sie/er?", antwort: "Sie/Er zieht Mütze, Schal und Handschuhe an." }
-      ] }] }
-]);
-
-/* ---------- 🎨 Malen & Raten: zusammengesetzte Wörter ---------- */
-station("🎨", "Malen & Raten", [
-  { id: "malen", icon: "🎨", titel: "Malen & Raten: Wörter-Puzzle", minuten: 20,
-    tafel: [schritte("🎨 So geht Malen & Raten", ["Ich ziehe eine Person. Sie <b>malt am Handy</b> ein geheimes Wort – <b>ohne Buchstaben</b>!", "Alle sehen das Bild <b>live an der Leinwand</b>.", "Am Handy baut ihr das Wort aus <b>2 Teilen</b>: z. B. <b>Schnee + Mann</b>.", "Ich löse auf. Dann malt die nächste Person."]),
+/* ---------- 🎨🎭 Malen oder Pantomime: zusammengesetzte Wörter ---------- */
+station("🎨", "Malen oder Pantomime", [
+  { id: "malen", icon: "🎨", titel: "Malen oder Pantomime: Wörter-Puzzle", minuten: 25,
+    tafel: [schritte("🎨🎭 So geht es", ["Ich ziehe eine Person. Sie sieht am Handy ein <b>geheimes Wort</b>.", "Sie wählt: <b>🎨 malen</b> (am Handy, ohne Buchstaben) oder <b>🎭 vorspielen</b> (aufstehen, ohne Worte).", "Alle anderen schauen hin – das Bild kommt <b>live an die Leinwand</b>.", "Am Handy baut ihr das Wort aus <b>2 Teilen</b>: z. B. <b>Fuß + Ball</b>.", "Ich löse auf. Dann ist die nächste Person dran."]),
       { titel: "🧩 Zusammengesetzte Wörter", html: `<table><tr><th>Teil 1</th><th></th><th>Teil 2</th><th></th><th>neues Wort</th></tr>
-        <tr><td>der Schnee</td><td>+</td><td><b>der</b> Mann</td><td>=</td><td><b>der</b> Schneemann ⛄</td></tr>
+        <tr><td>der Fuß</td><td>+</td><td><b>der</b> Ball</td><td>=</td><td><b>der</b> Fußball ⚽</td></tr>
         <tr><td>das Haus</td><td>+</td><td><b>die</b> Tür</td><td>=</td><td><b>die</b> Haustür 🚪</td></tr>
-        <tr><td>der Schnee</td><td>+</td><td><b>die</b> Flocke</td><td>=</td><td><b>die</b> Schneeflocke ❄️</td></tr></table>
+        <tr><td>fahren</td><td>+</td><td><b>das</b> Rad</td><td>=</td><td><b>das</b> Fahrrad 🚲</td></tr></table>
         <p class="hinweis">💡 Das <b>letzte</b> Wort bestimmt den Artikel!</p>` }],
-    aufgaben: [{ id: "ml", typ: "malen", titel: "🎨 Malen & Raten", minuten: 18, anleitung: "Eine Person malt am Handy. Alle anderen bauen das Wort aus 2 Teilen.",
+    aufgaben: [{ id: "ml", typ: "malen", titel: "🎨🎭 Malen oder Pantomime", minuten: 22, anleitung: "Eine Person malt oder spielt vor. Alle anderen bauen das Wort aus 2 Teilen.",
       items: [
-        { w: "Schneemann", t: ["Schnee", "Mann"], ta: ["der", "der"], art: "der" },
-        { w: "Weihnachtsbaum", t: ["Weihnachts", "Baum"], ta: ["die", "der"], art: "der" },
-        { w: "Handschuh", t: ["Hand", "Schuh"], ta: ["die", "der"], art: "der" },
-        { w: "Schneeflocke", t: ["Schnee", "Flocke"], ta: ["der", "die"], art: "die" },
-        { w: "Feuerwerk", t: ["Feuer", "Werk"], ta: ["das", "das"], art: "das" },
         { w: "Fußball", t: ["Fuß", "Ball"], ta: ["der", "der"], art: "der" },
-        { w: "Haustür", t: ["Haus", "Tür"], ta: ["das", "die"], art: "die" },
-        { w: "Kühlschrank", t: ["Kühl", "Schrank"], ta: ["kühl", "der"], art: "der" },
         { w: "Zahnbürste", t: ["Zahn", "Bürste"], ta: ["der", "die"], art: "die" },
         { w: "Regenschirm", t: ["Regen", "Schirm"], ta: ["der", "der"], art: "der" },
-        { w: "Hallenbad", t: ["Hallen", "Bad"], ta: ["die Halle", "das"], art: "das" },
-        { w: "Sonnenbrille", t: ["Sonnen", "Brille"], ta: ["die Sonne", "die"], art: "die" }
+        { w: "Fahrrad", t: ["Fahr", "Rad"], ta: ["fahren", "das"], art: "das" },
+        { w: "Kopfhörer", t: ["Kopf", "Hörer"], ta: ["der", "der"], art: "der" },
+        { w: "Schneemann", t: ["Schnee", "Mann"], ta: ["der", "der"], art: "der" },
+        { w: "Haustür", t: ["Haus", "Tür"], ta: ["das", "die"], art: "die" },
+        { w: "Kühlschrank", t: ["Kühl", "Schrank"], ta: ["kühl", "der"], art: "der" },
+        { w: "Waschmaschine", t: ["Wasch", "Maschine"], ta: ["waschen", "die"], art: "die" },
+        { w: "Sonnenbrille", t: ["Sonnen", "Brille"], ta: ["die Sonne", "die"], art: "die" },
+        { w: "Handschuh", t: ["Hand", "Schuh"], ta: ["die", "der"], art: "der" },
+        { w: "Geburtstag", t: ["Geburts", "Tag"], ta: ["die Geburt", "der"], art: "der" },
+        { w: "Krankenhaus", t: ["Kranken", "Haus"], ta: ["krank", "das"], art: "das" },
+        { w: "Schreibtisch", t: ["Schreib", "Tisch"], ta: ["schreiben", "der"], art: "der" },
+        { w: "Hausaufgabe", t: ["Haus", "Aufgabe"], ta: ["das", "die"], art: "die" },
+        { w: "Bahnhof", t: ["Bahn", "Hof"], ta: ["die", "der"], art: "der" }
       ] }] }
 ]);
 
 /* ---------- 💰 Weihnachts-Millionär ---------- */
-station("💰", "Weihnachts-Millionär", [
-  { id: "mio", icon: "💰", titel: "Wer wird Weihnachts-Millionär?", minuten: 15,
-    tafel: [{ titel: "💰 Wer wird Weihnachts-Millionär?", html: `<p>10 Fragen aus Lektion 1, 2 und 3. Ein Fehler – raus (du rätst weiter mit). Jede Person hat <b>einen 50:50-Joker</b>.</p>` }],
-    aufgaben: [{ id: "m", typ: "quiz", stil: "millionaer", leben: 1, titel: "💰 Wer wird Weihnachts-Millionär?", anleitung: "Lies die Frage und tippe. Ein Fehler – raus! Du hast einen 50:50-Joker.",
+station("💰", "Millionär", [
+  { id: "mio", icon: "💰", titel: "Wer wird Millionär?", minuten: 15,
+    tafel: [{ titel: "💰 Wer wird Millionär?", html: `<p>10 Fragen aus Lektion 1, 2 und 3. Ein Fehler – raus (du rätst weiter mit). Jede Person hat <b>einen 50:50-Joker</b>.</p>` }],
+    aufgaben: [{ id: "m", typ: "quiz", stil: "millionaer", leben: 1, titel: "💰 Wer wird Millionär?", anleitung: "Lies die Frage und tippe. Ein Fehler – raus! Du hast einen 50:50-Joker.",
       items: [
         { f: "🎁 Was bekommt man zu Weihnachten?", o: ["ein Geschenk", "einen Termin", "eine Schicht", "eine Miete"] },
         { f: "Mir ist kalt. Ich ziehe … an.", o: ["Handschuhe", "Sandalen", "eine Badehose", "eine Sonnenbrille"] },
@@ -192,20 +175,20 @@ station("💰", "Weihnachts-Millionär", [
 ]);
 
 /* ---------- 🎭 Theater ---------- */
-const THT = { titel: "🎭 Theater zu dritt: So geht es", html: `<ol class="schritte"><li><b>Schritt 1 · Lücken (4 Min.):</b> Lies deine Sätze. Wähle die richtigen Wörter.</li><li><b>Schritt 2 · Üben (6 Min.):</b> Lest den Dialog zusammen – zweimal.</li><li><b>Schritt 3 · Vorspielen:</b> Wer möchte, spielt vor der Klasse.</li></ol><div class="chips"><span>🎄 Weihnachtsmarkt</span><span>🎆 Silvester</span><span>🎁 Geschenke</span></div>` };
+const THT = { titel: "🎭 Theater zu dritt: So geht es", html: `<ol class="schritte"><li><b>Schritt 1 · Lücken (4 Min.):</b> Lies deine Sätze. Wähle die richtigen Wörter.</li><li><b>Schritt 2 · Üben (6 Min.):</b> Lest den Dialog zusammen – zweimal.</li><li><b>Schritt 3 · Vorspielen:</b> Wer möchte, spielt vor der Klasse.</li></ol><div class="chips"><span>⚽ Sportverein</span><span>🎆 Silvesterparty</span><span>🎁 Geschenke</span></div>` };
 station("🎭", "Theater", [
-  { id: "theater", icon: "🎭", titel: "Theater: Winter-Szenen", minuten: 20, tafel: [THT],
-    aufgaben: [{ id: "t", typ: "theater", minuten: 4, schrittMin: [4, 6, 2], titel: "🎭 Theater: Winter-Szenen", anleitung: "Jede Gruppe bekommt eine Szene. Die Lehrkraft sagt, wann der nächste Schritt beginnt.",
+  { id: "theater", icon: "🎭", titel: "Theater: Drei Szenen", minuten: 20, tafel: [THT],
+    aufgaben: [{ id: "t", typ: "theater", minuten: 4, schrittMin: [4, 6, 2], titel: "🎭 Theater: Drei Szenen", anleitung: "Jede Gruppe bekommt eine Szene. Die Lehrkraft sagt, wann der nächste Schritt beginnt.",
       szenen: [
-        { id: "markt", icon: "🎄", titel: "Auf dem Weihnachtsmarkt", situation: "Drei Freunde sind auf dem Weihnachtsmarkt. Sie wollen etwas essen und ein Geschenk kaufen.", rollen: ["Lena", "Ali", "Verkäuferin"],
-          zeilen: [[0, "Guck mal, hier gibt es {heiße|heißer} Schokolade!"], [1, "Super! Mir {ist|bin} so kalt."], [2, "Guten Tag! Was {möchten|möchtet} Sie?"], [0, "Zwei Tassen Schokolade, {bitte|danke}."],
-            [2, "Das {kostet|kosten} 6 Euro."], [1, "Und was kostet {der|die} Schal da?"], [2, "Der Schal kostet 12 Euro. Er ist {aus|mit} Wolle."], [1, "Den kaufe ich. Den schenke ich {meiner|meine} Mutter!"]] },
+        { id: "verein", icon: "⚽", titel: "Im Sportverein", situation: "Ali und Mina wollen in einen Sportverein. Sie fragen den Trainer.", rollen: ["Ali", "Mina", "Trainer"],
+          zeilen: [[0, "Guten Tag! Wir {möchten|möchtet} gern Volleyball spielen."], [2, "Super! Das Training ist {am|um} Mittwoch."], [1, "Um wie viel Uhr {fängt|anfängt} es an?"], [2, "Es geht {von|ab} 18 bis 20 Uhr."],
+            [0, "Was {kostet|kosten} der Mitgliedsbeitrag?"], [2, "Für Jugendliche 8 Euro {im|am} Monat."], [1, "Können wir zuerst ein Probetraining {machen|macht}?"], [2, "Ja, klar! Ich glaube, {dass|weil} es euch gefällt."]] },
         { id: "silv", icon: "🎆", titel: "Die Silvesterparty", situation: "Omid plant eine Silvesterparty. Mina und Jonas haben nicht sicher Zeit.", rollen: ["Omid", "Mina", "Jonas"],
           zeilen: [[0, "Ich mache eine Silvesterparty! {Kommt|Kommen} ihr?"], [1, "Toll! {Wann|Wo} fängt die Party an?"], [0, "Sie geht {von|ab} 20 Uhr bis 2 Uhr."], [2, "Ich muss leider {bis|ab} 22 Uhr arbeiten."],
             [0, "Kein Problem. Komm {danach|davor}!"], [1, "Soll ich etwas {mitbringen|mitbringt}?"], [0, "Ja, bring bitte Chips {mit|ab}."], [2, "Ich glaube, {dass|weil} das eine super Party wird!"]] },
-        { id: "gesch", icon: "🎁", titel: "Das Geschenke-Chaos", situation: "Drei Geschwister haben Geschenke gekauft. Aber wer bekommt was?", rollen: ["Sara", "Tarek", "Nora"],
+        { id: "gesch", icon: "🎁", titel: "Das Geschenke-Chaos", situation: "Mama hat Geburtstag. Drei Geschwister haben Geschenke gekauft. Aber wer bekommt was?", rollen: ["Sara", "Tarek", "Nora"],
           zeilen: [[0, "Was schenkst du {Mama|Mamas}?"], [1, "Ich schenke {ihr|sie} eine Kerze."], [2, "Oh nein! Ich habe {ihr|sie} auch eine Kerze gekauft!"], [0, "Dann schenkst du {Papa|Papas} die Kerze."],
-            [2, "Papa {mag|mögt} keine Kerzen. Er mag Fußball."], [1, "Dann kaufen wir {ihm|ihn} ein Trikot!"], [0, "Gute Idee! Wir {gehen|geht} morgen zusammen in die Stadt."], [2, "{Frohe|Frohes} Weihnachten! 🎄"]] }
+            [2, "Papa {mag|mögt} keine Kerzen. Er mag Fußball."], [1, "Dann kaufen wir {ihm|ihn} ein Trikot!"], [0, "Gute Idee! Wir {gehen|geht} morgen zusammen in die Stadt."], [2, "Alles Gute zum {Geburtstag|Geburtstags}, Mama! 🎂"]] }
       ] }] }
 ]);
 

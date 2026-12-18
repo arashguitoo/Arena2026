@@ -214,6 +214,9 @@ html.winter .soloblk{background:#FBFDFF;color:#16233A}
 html.winter .anl{background:#EAF4FF;color:#16233A;border-left-color:var(--gold)}
 #schnee{position:fixed;inset:0;pointer-events:none;z-index:1}
 html.winter,html.winter body{min-height:100vh}
+html.winter .dialog,html.winter .dialog .z,html.winter .luecke button,html.winter .anl,html.winter .tipp,html.winter .bsp,html.winter .hinweis,html.winter .sprech,html.winter .box-blau,html.winter .box-gruen,html.winter .dran,html.winter .chips span,html.winter .linie,html.winter .wortliste td,html.winter table td,html.winter table th{color:#16233A}
+html.winter .dialog .z{background:#F1F5FB} html.winter .dialog .z.mein{background:#E6EFFF;border-left-color:#2F6FDB} html.winter .dialog .z .wer{color:#64748B} html.winter .dialog .z.mein .wer{color:#2F6FDB}
+html.winter .mitte,html.winter p.mitte{color:#EAF2FF} html.winter .card .mitte,html.winter .card p.mitte{color:#16233A}
 html.winter .abkopf{color:#F6D27A!important;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 html.winter .zeile-klein,html.winter .zeile-klein span{color:#fff!important}
 html.winter .seite details summary,html.winter .seite>div>.small{color:#EAF2FF}
@@ -319,7 +322,7 @@ table.rang{width:100%;border-collapse:collapse} table.rang td{padding:7px 4px;bo
 <script src="unterricht/a2l2.js?v=20261214a"></script>
 <script src="unterricht/a2l3.js?v=20261214a"></script>
 <script src="unterricht/a2wdh.js?v=20261214a"></script>
-<script src="unterricht/weihnacht.js?v=20261218a"></script>
+<script src="unterricht/weihnacht.js?v=20261218b"></script>
 <script src="unterricht/winter.js?v=20261218a"></script>
 <script src="ampel.js?v=20261215b"></script>
 <script src="post.js?v=20261215a"></script>
@@ -391,7 +394,7 @@ function mutterBox(F, alle){ if(!F.mutter||!window.HILFE) return ""; const T=typ
     ${fok?karte(fok,true):`<div class="mtgrid">${langs.map(l=>karte(l,false)).join("")}</div>`}</div>`; }
 const LIVE_NUR=["malen","ruhecheck","stehauf","ruecken","kindfoto","sprechen","bewegung","bingo","kugellager","haelften","partner","schlange","duell","werbinich","maler","luege","kette","gespraech","chat"];
 const RUHE_STANDARD="Wer den Unterricht stört, holt die Lernzeit mit einer Extra-Mission nach: allein einen Text, zu zweit einen Dialog, zu dritt eine Szene. Ist die Klasse ruhig, spielen wir am Ende ein Spiel."; let RUHE_ABM=RUHE_STANDARD;
-const TYP={malen:"🎨 Malen & Raten", kindfoto:"📸 Wer ist das?", ruhecheck:"🤫 Ruhe-Check", stehauf:"🧍 Steh auf!", ruecken:"🔙 Rückendiktat", chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
+const TYP={malen:"🎨🎭 Malen oder Pantomime", kindfoto:"📸 Wer ist das?", ruhecheck:"🤫 Ruhe-Check", stehauf:"🧍 Steh auf!", ruecken:"🔙 Rückendiktat", chat:"💬 WhatsApp-Planung in Gruppen", gespraech:"🎭 Gesprächs-Duell 2 gegen 2", wahl:"✅ Auswählen", sortieren:"🧺 Sortieren", bauen:"🧩 Sätze bauen", paare:"🔗 Paare finden", quiz:"⚡ Quiz für alle", sprechen:"🎤 Blitzrunde", bewegung:"🤫 Bewegungsspiel", bingo:"🚶 Bingo im Raum", kugellager:"🚶 Kugellager", haelften:"🚶 Satzhälften", theater:"🎭 Theater", partner:"🗣️ Partner-Karten", schlange:"🚶 Schlangen-Puzzle", duell:"⚔️ Duell 1 gegen 1", werbinich:"❓ Wer bin ich?", maler:"🎨 Montagsmaler", luege:"🤥 Lügendetektor", kette:"📖 Kettengeschichte"};
 const QFARBE=["q0","q1","q2","q3"], QZ=["▲","●","■","◆"];
 function aufgabe(id){ for(const B of PLAN.bloecke) for(const A of B.aufgaben) if(A.id===id) return A; return null; }
 function blockVon(id){ return PLAN.bloecke.findIndex(B=>B.aufgaben.some(A=>A.id===id)); }
@@ -839,6 +842,12 @@ function handy(){
   function malTeile(A,i){ const it=A.items[i]; const andere=A.items.filter((_,j)=>j!==i).flatMap(x=>x.t); const dis=mischS(andere.filter(t=>!it.t.includes(t)), A.id+"d"+i).slice(0,4); return mischS([...it.t,...dis], A.id+"p"+i); }
   function malen(A){ const M=S.mal||{}; if(M.aid!==A.id||M.i===undefined||M.i<0||!M.wer){ binder=()=>{}; return warte("die Lehrkraft","🎨 Gleich wird gezogen: Wer malt?"); }
     const i=M.i, it=A.items[i];
+    if(M.wer===me.pid&&!M.modus){ binder=()=>$$("[data-mmod]").forEach(b=>b.onclick=()=>schreib("mal/modus", b.dataset.mmod));
+      return `<div class="card" style="text-align:center"><div class="small muted" style="font-weight:800">🤫 Du bist dran! Dein geheimes Wort:</div><div style="font-family:var(--head);font-size:32px;font-weight:800;margin:6px 0">${esc(it.w)}</div><h2 style="margin:10px 0">Wie zeigst du es?</h2>
+        <button class="btn wide" data-mmod="malen" style="min-height:70px;font-size:22px;margin-top:6px">🎨 Ich male es</button><button class="btn wide" data-mmod="panto" style="min-height:70px;font-size:22px;margin-top:10px;background:var(--ok)">🎭 Ich spiele es vor</button></div>`; }
+    if(M.wer===me.pid&&M.modus==="panto"){ binder=()=>{};
+      return `<div class="card" style="text-align:center"><div style="font-size:64px">🎭</div><div class="small muted" style="font-weight:800">🤫 Geheim! Spiel dieses Wort vor:</div><div style="font-family:var(--head);font-size:32px;font-weight:800;margin:6px 0">${esc(it.w)}</div>
+        <ol class="schritte" style="text-align:left"><li><b>Steh auf.</b></li><li>Spiel es vor – <b>ohne zu sprechen</b>!</li><li>Du darfst zeigen: Wie viele Teile? ✌️</li></ol></div>`; }
     if(M.wer===me.pid){
       binder=()=>{ const c=$("#malC"); if(!c) return; const g=c.getContext("2d"); const W=c.width, H=c.height; const zeichne=()=>{ g.fillStyle="#fff"; g.fillRect(0,0,W,H); malStriche(g,W,H,((S.malz||{})[i])||{}); }; zeichne();
         let pkt=null, k=Object.keys(((S.malz||{})[i])||{}).length+Math.floor(Math.random()*1000)*1000, t0=0;
@@ -857,7 +866,8 @@ function handy(){
     if(G&&G.ok){ binder=()=>{}; return `<div class="card fertig"><div class="e">🎉</div><h2>Richtig!</h2><p style="font-size:20px"><b>${esc(it.w)}</b></p><p class="muted">Warte auf die Auflösung.</p></div>`; }
     binder=()=>{ $$("[data-mt]").forEach(b=>b.onclick=()=>{ const t=b.dataset.mt; if(L.gew.length>=2) L.gew=[]; L.gew.push(t); if(L.gew.length===2){ const w=L.gew[0]+L.gew[1].toLowerCase(); const ok=w===it.w;
         if(ok) toast("✓ Richtig!"); else toast("Noch nicht – versuch es weiter!"); schreib(`malg/${i}/${me.pid}`, {w, ok, t:TS(), n:((G&&G.n)||0)+1}); if(!ok) setTimeout(()=>{ L.gew=[]; male(); },700); } male(); }); };
-    return `<div class="card"><div class="small muted" style="font-weight:800">🎨 Schau zur Leinwand! Was malt ${esc(nameVon(M.wer))}?</div><h2 style="margin:6px 0">Bau das Wort aus 2 Teilen:</h2>
+    if(!M.modus){ binder=()=>{}; return warte(nameVon(M.wer), "🎨 oder 🎭? Gleich malt oder spielt die Person ein Wort."); }
+    return `<div class="card"><div class="small muted" style="font-weight:800">${M.modus==="panto"?`🎭 Schau hin! Was spielt ${esc(nameVon(M.wer))} vor?`:`🎨 Schau zur Leinwand! Was malt ${esc(nameVon(M.wer))}?`}</div><h2 style="margin:6px 0">Bau das Wort aus 2 Teilen:</h2>
       <div class="linie" style="min-height:56px;font-size:24px;font-weight:800;justify-content:center">${L.gew.length?esc(L.gew[0]+(L.gew[1]?L.gew[1].toLowerCase():"…")):"<span class='muted' style='font-size:16px'>Teil 1 + Teil 2</span>"}</div>
       <div class="pool">${teile.map(t=>`<button class="kachel" data-mt="${esc(t)}">${esc(t)}</button>`).join("")}</div>${G&&!G.ok?`<p class="small muted">Versuche: ${G.n}</p>`:""}</div>`; }
   /* 📸 Kinderfotos: hochladen → Lehrkraft prüft (Lehrer-Handy) → Ratespiel „Wer ist das?“ */
@@ -1247,12 +1257,15 @@ function leitung(){
       if(fehler.length) h+=`<h3 style="margin-top:18px">Hier gab es die meisten Fehler</h3>${fehler.map(f=>`<div class="tipp" style="font-size:clamp(16px,1.5vw,22px)"><b>${esc(f.it.f||f.it.t||f.it.w.join(" "))}</b> → ${esc(loesungVon(A,f.it))} <span class="muted">(${f.n}× falsch)</span>${f.it.tipp?` · ${esc(f.it.tipp)}`:""}</div>`).join("")}`;
       return h; }
     if(A.typ==="malen"){ const M=S.mal||{}; let h=kopfA(A); const on_=M.aid===A.id&&M.i>=0&&M.wer;
-      if(!on_) return h+`<div style="text-align:center;margin:20px 0"><div style="font-size:90px">🎨</div><h2>Malen & Raten: zusammengesetzte Wörter</h2><p class="tafelinhalt">Eine Person malt. Alle anderen bauen das Wort aus zwei Teilen.</p>
+      if(!on_) return h+`<div style="text-align:center;margin:20px 0"><div style="font-size:90px">🎨🎭</div><h2>Malen oder Pantomime: zusammengesetzte Wörter</h2><p class="tafelinhalt">Eine Person malt oder spielt vor. Alle anderen bauen das Wort aus zwei Teilen.</p>
         <div class="row" style="justify-content:center"><button class="btn acc" id="malZieh" style="font-size:22px;min-height:60px">🎲 Wer malt? (Wort ${Math.min((M.aid===A.id?(M.i||0)+1:1),A.items.length)} von ${A.items.length})</button></div></div>`;
       const it=A.items[M.i]; const G=(S.malg||{})[M.i]||{}; const rich=Object.entries(G).filter(([,x])=>x&&x.ok).sort((a,b)=>(a[1].t||0)-(b[1].t||0));
       setTimeout(()=>{ const c=document.getElementById("malLW"); if(c){ const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,c.width,c.height); malStriche(g,c.width,c.height,((S.malz||{})[M.i])||{}); } },20);
-      h+=`<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start"><canvas id="malLW" width="1000" height="750" style="width:100%;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.25);border:6px solid #fff"></canvas>
-        <div><div class="small" style="font-weight:800">Wort ${M.i+1} von ${A.items.length} · 🎨 ${esc(nm(M.wer))} malt</div>
+      const buehne=!M.modus?`<div class="stehkarte" style="min-height:44vh;display:flex;flex-direction:column;justify-content:center"><div style="font-size:90px">⏳</div>${esc(nm(M.wer))} wählt:<br>🎨 malen oder 🎭 vorspielen?</div>`
+        :M.modus==="panto"?`<div class="stehkarte" style="min-height:44vh;display:flex;flex-direction:column;justify-content:center"><div style="font-size:110px">🎭</div>${esc(nm(M.wer))} spielt vor.<br>Schaut genau hin!</div>`
+        :`<canvas id="malLW" width="1000" height="750" style="width:100%;background:#fff;border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.25);border:6px solid #fff"></canvas>`;
+      h+=`<div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start">${buehne}
+        <div><div class="small" style="font-weight:800">Wort ${M.i+1} von ${A.items.length} · ${M.modus==="panto"?"🎭":"🎨"} ${esc(nm(M.wer))}</div>
           ${M.zeigen?`<h2 style="font-size:clamp(30px,3.4vw,56px);margin:6px 0">${esc(it.art)} <span style="color:var(--pri)">${esc(it.w)}</span></h2><div class="tipp" style="font-size:clamp(18px,1.8vw,28px)">${it.ta.map((a,j)=>`${esc(a)} <b>${esc(it.t[j])}</b>`).join(" + ")} = ${esc(it.art)} <b>${esc(it.w)}</b><br>💡 Das <b>letzte</b> Wort bestimmt den Artikel!</div>`
             :`<h2 style="font-size:clamp(30px,3.4vw,56px);margin:6px 0">Was ist das? 🤔</h2><p class="tafelinhalt">Baut das Wort am Handy aus <b>2 Teilen</b>.</p>`}
           <p class="tafelinhalt">✅ ${rich.length} richtig${rich.length?": "+rich.slice(0,8).map(([p])=>esc(nm(p))).join(", "):""}</p>
