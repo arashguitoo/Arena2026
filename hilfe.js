@@ -6,7 +6,7 @@
    Hinweis: Kurmancî und Soranî bitte von einer Muttersprachlerin / einem Muttersprachler gegenlesen lassen.
    ========================================================= */
 (function(){
-const SPRACHEN = { fa:{n:"فارسی", dir:"rtl"}, ar:{n:"العربية", dir:"rtl"}, kmr:{n:"Kurmancî", dir:"ltr"}, ckb:{n:"کوردی (سۆرانی)", dir:"rtl"}, uk:{n:"Українська", dir:"ltr"}, ru:{n:"Русский", dir:"ltr"} };
+const SPRACHEN = { fa:{n:"فارسی", dir:"rtl"}, ar:{n:"العربية", dir:"rtl"}, kmr:{n:"Kurmancî", dir:"ltr"}, ckb:{n:"کوردی (سۆرانی)", dir:"rtl"}, uk:{n:"Українська", dir:"ltr"}, ru:{n:"Русский", dir:"ltr"}, it:{n:"Italiano", dir:"ltr"} };
 const T = {
   verb: { titel:"Das Verb (Tu-Wort)", de:"Ein Verb sagt: Was macht man? Zum Beispiel: gehen, essen, spielen. Im Satz steht das Verb an Platz 2.", bsp:"Ich spiele Fußball. – Heute spiele ich Fußball.",
     fa:"فعل می‌گوید چه کاری انجام می‌شود: رفتن، خوردن، بازی کردن. در جملهٔ آلمانی فعل همیشه در جایگاه دوم می‌آید.",

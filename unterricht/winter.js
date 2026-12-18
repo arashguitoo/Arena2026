@@ -168,5 +168,33 @@ const mtS = (titel, items) => ({ typ: "bauen", titel: "🌍 " + titel, anleitung
     MS(["Ich", "bin", "stolz", "auf", "mich"], "🏆 Ich finde mich super!", "به خودم افتخار می‌کنم.", "أنا فخور بنفسي.", "Ez bi xwe serbilind im.", "شانازی بە خۆمەوە دەکەم.", "Я пишаюся собою.", "Я горжусь собой."),
     MS(["Bis", "bald", "im", "Kurs"], "👋 Wir sehen uns im Kurs.", "به زودی در کلاس می‌بینمت!", "إلى اللقاء قريباً في الدورة!", "Heta demeke nêzîk di kursê de!", "بەم زووانە لە خولەکەدا دەتبینمەوە!", "До зустрічі на курсі!", "До встречи на курсе!", "!")])
 ]);
+
+/* 🇮🇹 Italienisch (ergänzt 18.12.) – Wörter nach dem deutschen Wort, Sätze nach dem deutschen Satz */
+const IT = {
+  "der Schnee": "la neve", "das Geschenk": "il regalo", "die Ferien": "le vacanze", "kalt": "freddo", "das neue Jahr": "l'anno nuovo",
+  "müde": "stanco", "krank": "malato", "warum?": "perché?", "weil": "poiché", "die Zeit": "il tempo",
+  "bitte": "per favore", "danke": "grazie", "Entschuldigung!": "Scusi!", "gern": "volentieri", "leider": "purtroppo",
+  "der Schrank": "l'armadio", "das Bett": "il letto", "der Tisch": "il tavolo", "der Stuhl": "la sedia", "die Lampe": "la lampada",
+  "stellen": "mettere – in piedi", "legen": "mettere – sdraiato", "hängen": "appendere", "sich setzen": "sedersi", "die Wand": "la parete",
+  "billig": "economico", "teuer": "caro", "kaufen": "comprare", "verkaufen": "vendere", "gebraucht": "usato",
+  "der Beruf": "la professione", "die Arbeitszeit": "l'orario di lavoro", "der Kunde": "il cliente", "verdienen": "guadagnare", "die Werkstatt": "l'officina",
+  "der Termin": "l'appuntamento", "der Kalender": "il calendario", "absagen": "disdire", "morgen": "domani", "der Feierabend": "la fine del lavoro",
+  "Frohes neues Jahr!": "Buon anno!", "das Feuerwerk": "i fuochi d'artificio", "der Wunsch": "il desiderio", "die Gesundheit": "la salute", "das Glück": "la fortuna",
+  "der Verein": "il club", "die Mannschaft": "la squadra", "das Training": "l'allenamento", "das Mitglied": "il socio", "schwimmen": "nuotare",
+  "Ich bin neu hier": "Sono nuovo qui.", "Wie heißen Sie": "Come si chiama?", "Ich wohne in Plön": "Abito a Plön.",
+  "Ich habe Deutsch gelernt": "Ho studiato il tedesco.", "Wir sind nach Kiel gefahren": "Siamo andati a Kiel.", "Er ist früh aufgestanden": "Si è alzato presto.",
+  "Ich helfe dir": "Ti aiuto.", "Das gefällt mir": "Mi piace.", "Ich schenke meiner Mutter eine Kerze": "Regalo una candela a mia madre.",
+  "Das Buch liegt auf dem Tisch": "Il libro è sul tavolo.", "Die Katze ist unter dem Bett": "Il gatto è sotto il letto.", "Ich wohne in einer WG": "Vivo in un appartamento condiviso.",
+  "Ich bringe den Müll weg": "Porto fuori la spazzatura.", "Wer ist heute dran": "Di chi è il turno oggi?", "Die Miete ist zu teuer": "L'affitto è troppo caro.",
+  "In meiner Freizeit spiele ich Fußball": "Nel tempo libero gioco a calcio.", "Tanzen macht mir Spaß": "Mi piace ballare.", "Am Wochenende treffe ich Freunde": "Nel fine settimana incontro gli amici.",
+  "Ich glaube, dass er kommt": "Credo che venga.", "Hast du gehört, dass Lena krank ist": "Hai sentito che Lena è malata?", "Ich finde, dass Deutsch schön ist": "Trovo che il tedesco sia bello.",
+  "Ich musste arbeiten": "Dovevo lavorare.", "Wir wollten ins Kino gehen": "Volevamo andare al cinema.", "Ich konnte nicht kommen": "Non sono potuto venire.",
+  "Vielen Dank für Ihre E-Mail": "Grazie mille per la Sua e-mail.", "Leider kann ich nicht kommen": "Purtroppo non posso venire.", "Ich freue mich auf Ihre Antwort": "Attendo con piacere la Sua risposta.",
+  "Ich lerne jeden Tag Deutsch": "Studio il tedesco ogni giorno.", "Ich bin stolz auf mich": "Sono orgoglioso di me.", "Bis bald im Kurs": "A presto al corso!"
+};
+P.bloecke.forEach(B => B.aufgaben.forEach(A => {
+  (A.woerter || []).forEach(w => { if (IT[w.de]) w.it = IT[w.de]; });
+  (A.items || []).forEach(x => { if (x.m && x.w) { const k = x.w.join(" "); if (IT[k]) x.m.it = IT[k]; } });
+}));
 P.abschnitte = [{ nr: "❄️", titel: "❄️ 20 Türchen", text: "", bloecke: P.bloecke.map(B => B.id) }];
 })();
